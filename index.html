@@ -5610,6 +5610,15 @@ function showPage(
     addHistory = true
 ){
 
+    // Close the standalone APPSC overlay before navigating to any normal site page.
+    // This prevents the fixed APPSC layer from covering Home, Store, Jobs, Profile or Admin.
+    if(typeof window.vkAppscClose === "function"){
+        window.vkAppscClose();
+    }else{
+        const appscOverlay = document.getElementById("vkAppscOverlay");
+        if(appscOverlay) appscOverlay.remove();
+    }
+
     document
         .querySelectorAll(".page")
         .forEach(
