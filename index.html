@@ -19222,6 +19222,27 @@ window.vkIpStartTest = async function(id) {
 @media(max-width:370px){#vkAppscOverlay .va-topic-grid{grid-template-columns:1fr!important}}
 
 </style>
+
+<style id="vk-appsc-grid-test-cards-only">
+#vkAppscOverlay .va-topic-page-title{margin:4px 0 20px;padding:0;background:transparent;color:#14213d}
+#vkAppscOverlay .va-topic-page-title h1{margin:0 0 5px;color:#14213d;font-size:clamp(22px,2.6vw,29px);font-weight:950;line-height:1.2}
+#vkAppscOverlay .va-topic-page-title p{margin:0;color:#52627a;font-size:14px}
+#vkAppscOverlay .va-tests-loading{padding:16px;color:#52627a}
+#vkAppscOverlay .va-tests-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;color:#14213d}
+#vkAppscOverlay .va-tests-heading strong{font-size:16px;font-weight:900}
+#vkAppscOverlay .va-tests-heading span{font-size:12px;color:#64748b}
+#vkAppscOverlay .va-tests-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 28px}
+#vkAppscOverlay .va-test-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:205px;padding:16px;border:1px solid #d9e5f1;border-radius:16px;background:linear-gradient(145deg,#eef6ff,#fff);color:#172b4d;box-shadow:0 7px 20px rgba(27,55,90,.10)}
+#vkAppscOverlay .va-test-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
+#vkAppscOverlay .va-test-number{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#2459bd;color:#fff;font-weight:900}
+#vkAppscOverlay .va-test-status{padding:5px 9px;border-radius:999px;background:#d9fbe9;color:#087443;font-size:11px;font-weight:900}
+#vkAppscOverlay .va-test-card h3{margin:14px 0 6px;color:#142d53;font-size:16px;font-weight:900;line-height:1.3}
+#vkAppscOverlay .va-test-card p{margin:0 0 14px;color:#52627a;font-size:12px}
+#vkAppscOverlay .va-test-card button{margin-top:auto;padding:10px 15px;border:0;border-radius:999px;background:linear-gradient(100deg,#2459bd,#7545d9);color:#fff;font-weight:900;cursor:pointer}
+@media(max-width:950px){#vkAppscOverlay .va-tests-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#vkAppscOverlay .va-tests-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#vkAppscOverlay .va-test-card{min-height:190px;padding:12px}#vkAppscOverlay .va-test-card h3{font-size:13px}}
+@media(max-width:360px){#vkAppscOverlay .va-tests-grid{grid-template-columns:1fr}}
+</style>
 <script id="vk-appsc-module-v1">
 (function(){
 'use strict';
@@ -19299,20 +19320,10 @@ window.vkAppscPaper=async id=>{
  if(!pkg?.id||(!admin&&!pkg.is_published)){status('APPSC package is not published yet.');return;}
  selectedPaper=id;const p=papers.find(x=>x.id===id);
  if(!p){status('This section is not configured yet. Please reload the APPSC page after the database setup.');return;}
- const allPaperTopics=topics.filter(t=>t.paper_id===id).sort((a,b)=>(a.display_order||0)-(b.display_order||0));
- // Hide the 24 predefined syllabus topic cards from both APPSC sections.
- // Do not delete/deactivate database rows: retain the separate legacy test
- // bucket (for example "Screening Test Tests") so the uploaded Indian History
- // test remains available to students.
  const catalogNames=new Set(VK_APPSC_TOPIC_CATALOG.map(x=>String(x.name).trim().toLowerCase()));
- const list=allPaperTopics.filter(t=>!catalogNames.has(String(t.name||'').trim().toLowerCase()));
- const host=document.getElementById('vaContent');if(!host){status('Topic page could not be opened. Please try again.');return;}
- host.innerHTML=`<section class="va-topic-page">
-  <div class="va-topic-page-top"><button class="va-back-btn" onclick="window.vkAppscOpen()">← Back to Sections</button><span class="va-topic-section-label">${/mains/i.test(p.name)?'🏛️ MAINS TEST':'📘 SCREENING TEST'}</span></div>
-  <header class="va-topic-page-header"><h1>${esc(p.name)} · Tests</h1><p>Choose the available test group to view uploaded tests.</p></header>
-  <div class="va-topic-grid">${list.map((t,i)=>vkAppscTopicCard(t,i)).join('')||'<div class="va-empty">No test groups are available yet.</div>'}</div>
-  <div id="vaTests"></div>
- </section>`;
+ const list=topics.filter(t=>t.paper_id===id&&catalogNames.has(String(t.name||'').trim().toLowerCase())).sort((a,b)=>(a.display_order||0)-(b.display_order||0));
+ const host=$('vaContent');if(!host)return;
+ host.innerHTML=`<section class="va-topic-page"><div class="va-topic-page-top"><button class="va-back-btn" type="button" onclick="window.vkAppscOpen()">← Back to Sections</button><span class="va-topic-section-label">${/mains/i.test(p.name)?'🏛️ MAINS TEST':'📘 SCREENING TEST'}</span></div><div class="va-topic-page-title"><h1>${esc(p.name)}</h1><p>Select a topic to view its uploaded tests.</p></div><div class="va-topic-grid">${list.map((t,i)=>vkAppscTopicCard(t,i)).join('')||'<div class="va-empty">No topics are available yet.</div>'}</div></section>`;
  window.scrollTo({top:0,behavior:'smooth'});
 };
 window.vkAppscTopicCard=(t,i)=>{
@@ -19325,43 +19336,17 @@ window.vkAppscTopicCard=(t,i)=>{
 };
 window.vkAppscSubject=async id=>{const sub=subjects.find(x=>x.id===id);status('Subjects are no longer required for APPSC topic cards. Select a topic card directly.');};
 window.vkAppscTests=async id=>{
- const t=topics.find(x=>String(x.id)===String(id));
- const host=$('vaContent');
- if(!host)return;
- const topicName=t?.name||'Selected Topic';
- host.innerHTML=`<section class="va-topic-page">
-   <div class="va-topic-page-top">
-     <button class="va-back-btn" type="button" onclick="window.vkAppscPaper(selectedPaper)">← Back to Topics</button>
-     <span class="va-topic-section-label">${/mains/i.test((papers.find(p=>p.id===selectedPaper)||{}).name||'')?'🏛️ MAINS TEST':'📘 SCREENING TEST'}</span>
-   </div>
-   <header class="va-topic-page-header">
-     <h1>${esc(topicName)} · Tests</h1>
-     <p>Choose a test below to start your exam.</p>
-   </header>
-   <div id="vaTopicTestResults" class="va-card">Loading tests…</div>
- </section>`;
+ const t=topics.find(x=>String(x.id)===String(id));const host=$('vaContent');if(!host)return;
+ if(!t){status('Topic not found. Please return and select a topic again.');return;}
+ const p=papers.find(x=>x.id===selectedPaper);
+ host.innerHTML=`<section class="va-topic-page"><div class="va-topic-page-top"><button class="va-back-btn" type="button" data-paper="${selectedPaper}" onclick="window.vkAppscPaper(this.dataset.paper)">← Back to Topics</button><span class="va-topic-section-label">${/mains/i.test(p?.name||'')?'🏛️ MAINS TEST':'📘 SCREENING TEST'}</span></div><div class="va-topic-page-title"><h1>${esc(t.name)}</h1><p>Choose a test card to start your exam.</p></div><div id="vaTests" class="va-tests-loading">Loading tests…</div></section>`;
  window.scrollTo({top:0,behavior:'smooth'});
- const resultHost=$('vaTopicTestResults');
  try{
-   const r=await (await sb()).from('vk_independent_tests')
-     .select('id,name,question_count,duration_minutes')
-     .eq('topic_id',id)
-     .eq('is_active',true)
-     .order('created_at',{ascending:true});
-   if(r.error)throw r.error;
-   const rows=r.data||[];
-   const unlocked=admin||!!purchase;
-   resultHost.innerHTML=`<div class="va-row">
-      <div><small>SELECTED TOPIC</small><h3>${esc(topicName)} · Tests</h3></div>
-      <span class="va-test-count">${rows.length} Tests</span>
-    </div>
-    ${rows.map(x=>`<div class="va-row">
-      <span><b>${esc(x.name)}</b><div class="va-muted">${x.question_count||0} Questions · ${x.duration_minutes||'—'} Minutes</div></span>
-      <button type="button" onclick="${unlocked?`vkIpStartTest('${x.id}')`:'vkAppscBuy()'}">${unlocked?'Start Exam':'Unlock · ₹'+Number(pkg.price||29)}</button>
-    </div>`).join('')||'<p class="va-muted">No tests uploaded in this topic yet. Tests uploaded by the administrator will appear here.</p>'}`;
- }catch(e){
-   resultHost.innerHTML=`<p class="va-empty">${esc(e.message||String(e))}</p>`;
- }
+  const r=await (await sb()).from('vk_independent_tests').select('id,name,question_count,duration_minutes').eq('topic_id',id).eq('is_active',true).order('created_at',{ascending:true});
+  if(r.error)throw r.error;
+  const rows=r.data||[],unlocked=admin||!!purchase,results=$('vaTests');if(!results)return;
+  results.innerHTML=`<div class="va-tests-heading"><strong>${rows.length} Tests</strong><span>${unlocked?'Available to start':'Unlock the package to attempt these tests'}</span></div><div class="va-tests-grid">${rows.map((x,i)=>`<article class="va-test-card"><div class="va-test-card-top"><span class="va-test-number">${String(i+1).padStart(2,'0')}</span><span class="va-test-status">${unlocked?'✓ Available':'🔒 Locked'}</span></div><h3>${esc(x.name)}</h3><p>${Number(x.question_count)||0} Questions · ${Number(x.duration_minutes)||'—'} Minutes</p><button type="button" onclick="${unlocked?`vkIpStartTest('${x.id}')`:'vkAppscBuy()'}">${unlocked?'Start Exam →':'Unlock · ₹'+Number(pkg.price||29)}</button></article>`).join('')||'<p class="va-muted">No tests uploaded in this topic yet. Tests uploaded by the administrator will appear here.</p>'}</div>`;
+ }catch(e){const results=$('vaTests');if(results)results.innerHTML=`<p class="va-empty">${esc(e.message||String(e))}</p>`;}
 };
 window.vkAppscBuy=async function(){
  try{if(!pkg?.id||!pkg.is_published)throw Error('APPSC Test Series is not published yet.');const s=await sb(),u=await s.auth.getUser();if(!u.data?.user){if(typeof openLogin==='function')openLogin();else status('Please login first.');return}if(!window.Razorpay)throw Error('Razorpay did not load. Refresh and try again.');
@@ -19623,19 +19608,10 @@ window.vkAppscPaper=async id=>{
  if(!pkg?.id||(!admin&&!pkg.is_published)){status('APPSC package is not published yet.');return;}
  selectedPaper=id;const p=papers.find(x=>x.id===id);
  if(!p){status('This section is not configured yet. Please reload the APPSC page after the database setup.');return;}
- const allPaperTopics=topics.filter(t=>t.paper_id===id).sort((a,b)=>(a.display_order||0)-(b.display_order||0));
- // Hide the 24 predefined syllabus topic cards from both APPSC sections.
- // Keep database records intact and retain the separate test bucket containing
- // the already-uploaded Indian History test.
  const catalogNames=new Set(VK_APPSC_TOPIC_CATALOG.map(x=>String(x.name).trim().toLowerCase()));
- const list=allPaperTopics.filter(t=>!catalogNames.has(String(t.name||'').trim().toLowerCase()));
- const host=document.getElementById('vaContent');if(!host){status('Topic page could not be opened. Please try again.');return;}
- host.innerHTML=`<section class="va-topic-page">
-  <div class="va-topic-page-top"><button class="va-back-btn" onclick="window.vkAppscOpen()">← Back to Sections</button><span class="va-topic-section-label">${/mains/i.test(p.name)?'🏛️ MAINS TEST':'📘 SCREENING TEST'}</span></div>
-  <header class="va-topic-page-header"><h1>${esc(p.name)} · Tests</h1><p>Choose the available test group to view uploaded tests.</p></header>
-  <div class="va-topic-grid">${list.map((t,i)=>vkAppscTopicCard(t,i)).join('')||'<div class="va-empty">No test groups are available yet.</div>'}</div>
-  <div id="vaTests"></div>
- </section>`;
+ const list=topics.filter(t=>t.paper_id===id&&catalogNames.has(String(t.name||'').trim().toLowerCase())).sort((a,b)=>(a.display_order||0)-(b.display_order||0));
+ const host=$('vaContent');if(!host)return;
+ host.innerHTML=`<section class="va-topic-page"><div class="va-topic-page-top"><button class="va-back-btn" type="button" onclick="window.vkAppscOpen()">← Back to Sections</button><span class="va-topic-section-label">${/mains/i.test(p.name)?'🏛️ MAINS TEST':'📘 SCREENING TEST'}</span></div><div class="va-topic-page-title"><h1>${esc(p.name)}</h1><p>Select a topic to view its uploaded tests.</p></div><div class="va-topic-grid">${list.map((t,i)=>vkAppscTopicCard(t,i)).join('')||'<div class="va-empty">No topics are available yet.</div>'}</div></section>`;
  window.scrollTo({top:0,behavior:'smooth'});
 };
 window.vkAppscTopicCard=(t,i)=>{
@@ -19648,12 +19624,17 @@ window.vkAppscTopicCard=(t,i)=>{
 };
 window.vkAppscSubject=async id=>{const sub=subjects.find(x=>x.id===id);status('Subjects are no longer required for APPSC topic cards. Select a topic card directly.');};
 window.vkAppscTests=async id=>{
- const t=topics.find(x=>x.id===id),host=$('vaTests');if(!host)return;host.innerHTML='<div class="va-card">Loading tests…</div>';
- const r=await (await sb()).from('vk_independent_tests').select('id,name,question_count,duration_minutes').eq('topic_id',id).eq('is_active',true).order('created_at');
- if(r.error){host.innerHTML=`<div class="va-empty">${esc(r.error.message)}</div>`;return;}
- const unlocked=admin||!!purchase;
- host.innerHTML=`<div class="va-card va-topic-tests"><div class="va-row"><div><small>SELECTED TOPIC</small><h3>${esc(t?.name||'Topic')} · Tests</h3></div><span class="va-test-count">${(r.data||[]).length} Tests</span></div>
- ${(r.data||[]).map(x=>`<div class="va-row"><span><b>${esc(x.name)}</b><div class="va-muted">${x.question_count||0} Questions · ${x.duration_minutes||'—'} Minutes</div></span><button onclick="${unlocked?`vkIpStartTest('${x.id}')`:'vkAppscBuy()'}">${unlocked?'Start Exam':'Unlock · ₹'+Number(pkg.price||29)}</button></div>`).join('')||'<p class="va-muted">No tests uploaded in this topic yet. Tests uploaded by the administrator will appear here.</p>'}</div>`;
+ const t=topics.find(x=>String(x.id)===String(id));const host=$('vaContent');if(!host)return;
+ if(!t){status('Topic not found. Please return and select a topic again.');return;}
+ const p=papers.find(x=>x.id===selectedPaper);
+ host.innerHTML=`<section class="va-topic-page"><div class="va-topic-page-top"><button class="va-back-btn" type="button" data-paper="${selectedPaper}" onclick="window.vkAppscPaper(this.dataset.paper)">← Back to Topics</button><span class="va-topic-section-label">${/mains/i.test(p?.name||'')?'🏛️ MAINS TEST':'📘 SCREENING TEST'}</span></div><div class="va-topic-page-title"><h1>${esc(t.name)}</h1><p>Choose a test card to start your exam.</p></div><div id="vaTests" class="va-tests-loading">Loading tests…</div></section>`;
+ window.scrollTo({top:0,behavior:'smooth'});
+ try{
+  const r=await (await sb()).from('vk_independent_tests').select('id,name,question_count,duration_minutes').eq('topic_id',id).eq('is_active',true).order('created_at',{ascending:true});
+  if(r.error)throw r.error;
+  const rows=r.data||[],unlocked=admin||!!purchase,results=$('vaTests');if(!results)return;
+  results.innerHTML=`<div class="va-tests-heading"><strong>${rows.length} Tests</strong><span>${unlocked?'Available to start':'Unlock the package to attempt these tests'}</span></div><div class="va-tests-grid">${rows.map((x,i)=>`<article class="va-test-card"><div class="va-test-card-top"><span class="va-test-number">${String(i+1).padStart(2,'0')}</span><span class="va-test-status">${unlocked?'✓ Available':'🔒 Locked'}</span></div><h3>${esc(x.name)}</h3><p>${Number(x.question_count)||0} Questions · ${Number(x.duration_minutes)||'—'} Minutes</p><button type="button" onclick="${unlocked?`vkIpStartTest('${x.id}')`:'vkAppscBuy()'}">${unlocked?'Start Exam →':'Unlock · ₹'+Number(pkg.price||29)}</button></article>`).join('')||'<p class="va-muted">No tests uploaded in this topic yet. Tests uploaded by the administrator will appear here.</p>'}</div>`;
+ }catch(e){const results=$('vaTests');if(results)results.innerHTML=`<p class="va-empty">${esc(e.message||String(e))}</p>`;}
 };
 window.vkAppscBuy=async function(){
  try{if(!pkg?.id||!pkg.is_published)throw Error('APPSC Test Series is not published yet.');const s=await sb(),u=await s.auth.getUser();if(!u.data?.user){if(typeof openLogin==='function')openLogin();else status('Please login first.');return}if(!window.Razorpay)throw Error('Razorpay did not load. Refresh and try again.');
