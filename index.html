@@ -4609,6 +4609,7 @@ id="solutions">
             <option value="">Select an existing topic</option>
           </select>
           <small class="vk-admin-hint">Choose a topic first. Tests already uploaded under that topic will appear below.</small>
+          <div style="margin-top:8px"><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkAdminRemoveSelectedAppscTopic()">Remove Selected Topic</button></div>
         </div>
         <div class="vk-admin-field" id="vkAdminExistingTestWrap" style="display:none">
           <label for="vkAdminExistingTest">Tests Under Selected Topic</label>
@@ -4618,6 +4619,9 @@ id="solutions">
           <div id="vkAdminAppscNoTests" style="display:none;margin-top:10px">
             <p style="margin:0 0 8px;color:#64748b">No tests uploaded under this topic yet. You can upload the first test now.</p>
             <button type="button" class="vk-admin-btn" onclick="vkAdminStartNewTestForSelectedAppscTopic()">Upload Test for This Topic</button>
+          </div>
+          <div id="vkAdminAppscRemoveTestWrap" style="display:none;margin-top:8px">
+            <button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkAdminRemoveSelectedAppscTest()">Remove Selected Test</button>
           </div>
         </div>
         <div class="vk-admin-field" id="vkAdminPaidBackupTools" style="display:none;grid-column:1/-1">
@@ -10050,63 +10054,99 @@ async function vkAdminLoadPaidSeriesAndTests(){
     if(courseName === "APPSC Topic Wise Test Series"){
         const topicSelect=document.getElementById("vkAdminAppscExistingTopic");
         const noTests=document.getElementById("vkAdminAppscNoTests");
+        const removeTestWrap=document.getElementById("vkAdminAppscRemoveTestWrap");
         testSelect.innerHTML='<option value="">Select a topic first</option>';
         if(topicSelect) topicSelect.innerHTML='<option value="">Loading APPSC topics...</option>';
         if(noTests) noTests.style.display="none";
+        if(removeTestWrap) removeTestWrap.style.display="none";
         try{
             const pkg=await supabaseClient.from("vk_independent_packages")
-                .select("id")
-                .eq("package_code","APPSC")
-                .eq("is_archived",false)
-                .order("created_at",{ascending:false})
-                .limit(1)
-                .maybeSingle();
+                .select("id").eq("package_code","APPSC").eq("is_archived",false)
+                .order("created_at",{ascending:false}).limit(1).maybeSingle();
             if(pkg.error) throw pkg.error;
             if(!pkg.data) throw new Error("APPSC Topic Wise package was not found.");
 
             const canonical=/mains/i.test(String(paperName))?"Mains Test":"Screening Test";
             const paper=await supabaseClient.from("vk_independent_papers")
-                .select("id")
-                .eq("package_id",pkg.data.id)
-                .eq("name",canonical)
-                .eq("is_active",true)
-                .maybeSingle();
+                .select("id").eq("package_id",pkg.data.id).eq("name",canonical)
+                .eq("is_active",true).order("display_order",{ascending:true}).limit(1).maybeSingle();
             if(paper.error) throw paper.error;
             if(!paper.data) throw new Error(canonical+" section is not configured yet.");
 
-            const topicResult=await supabaseClient.from("vk_independent_topics")
-                .select("id,name")
-                .eq("paper_id",paper.data.id)
-                .eq("is_active",true)
-                .order("name",{ascending:true});
+            let topicResult=await supabaseClient.from("vk_independent_topics")
+                .select("id,name,paper_id,display_order,is_active")
+                .eq("paper_id",paper.data.id).eq("is_active",true)
+                .order("display_order",{ascending:true});
             if(topicResult.error) throw topicResult.error;
-            const topicRows=topicResult.data||[];
-            const topicIds=topicRows.map(topic=>topic.id);
+            let allTopicRows=topicResult.data||[];
+
+            // Make sure the exact 24 student-facing topic records exist under this same paper.
+            const catalogNamesList=["Indian History", "Andhra Pradesh History & Culture", "Indian Polity & Constitution", "Indian Economy", "Andhra Pradesh Economy", "Indian Geography", "Andhra Pradesh Geography", "Indian Society", "General Science", "Science & Technology", "Environment & Ecology", "Disaster Management", "Mental Ability & Reasoning", "Quantitative Aptitude", "Data Interpretation", "Governance & Public Administration", "Ethics & Human Values", "International Relations", "Current Affairs – National", "Current Affairs – International", "Current Affairs – Andhra Pradesh", "Rural Development", "Social Justice", "Sustainable Development"];
+            const catalog=catalogNamesList.map(name=>({name}));
+            const existingNames=new Set(allTopicRows.map(t=>String(t.name||"").trim().toLowerCase()));
+            const missingTopics=catalog.filter(t=>!existingNames.has(String(t.name||"").trim().toLowerCase()));
+            if(missingTopics.length){
+                const inserted=await supabaseClient.from("vk_independent_topics").insert(
+                    missingTopics.map(t=>({
+                        paper_id:paper.data.id,
+                        name:t.name,
+                        display_order:catalog.findIndex(x=>x.name===t.name)+1,
+                        is_active:true
+                    }))
+                ).select("id,name,paper_id,display_order,is_active");
+                if(inserted.error) throw inserted.error;
+                allTopicRows=allTopicRows.concat(inserted.data||[]);
+            }
+
+            const catalogNames=new Set(catalog.map(t=>String(t.name||"").trim().toLowerCase()));
+            let visibleTopics=allTopicRows.filter(t=>catalogNames.has(String(t.name||"").trim().toLowerCase()));
+            const topicIds=allTopicRows.map(t=>t.id);
             let tests=[];
             if(topicIds.length){
                 const q=await supabaseClient.from("vk_independent_tests")
                     .select("id,name,topic_id,question_count,duration_minutes,total_marks,negative_marks,is_active,created_at")
-                    .in("topic_id",topicIds)
-                    .order("created_at",{ascending:false});
+                    .in("topic_id",topicIds).order("created_at",{ascending:false});
                 if(q.error) throw q.error;
                 tests=q.data||[];
             }
+
+            // Repair legacy uploads such as "Indian History - Test 1" that were
+            // incorrectly saved under the old "Screening Test Tests" bucket.
+            // Only exact topic-name prefixes are moved; Test IDs and questions stay unchanged.
+            const topicByName=new Map(visibleTopics.map(t=>[String(t.name).trim().toLowerCase(),t]));
+            const topicById=new Map(visibleTopics.map(t=>[String(t.id),t]));
+            for(const test of tests){
+                if(topicById.has(String(test.topic_id))) continue;
+                const title=String(test.name||"").trim().toLowerCase();
+                const matched=[...topicByName.entries()]
+                    .sort((a,b)=>b[0].length-a[0].length)
+                    .find(([name])=>title===name || title.startsWith(name+" -") || title.startsWith(name+" –") || title.startsWith(name+" test"));
+                if(matched){
+                    const target=matched[1];
+                    const moved=await supabaseClient.from("vk_independent_tests")
+                        .update({topic_id:target.id}).eq("id",test.id).select("id").maybeSingle();
+                    if(moved.error) throw moved.error;
+                    test.topic_id=target.id;
+                }
+            }
+
             vkAdminPaidTestsCache=tests.map(t=>({
                 ...t,
-                topic_name:topicRows.find(topic=>String(topic.id)===String(t.topic_id))?.name||"APPSC Topic",
+                topic_name:visibleTopics.find(topic=>String(topic.id)===String(t.topic_id))?.name||"APPSC Topic",
                 title:t.name||"Untitled Test",
                 is_free:false
             }));
-            window.vkAdminAppscTopicRows=topicRows;
+            window.vkAdminAppscTopicRows=visibleTopics;
             window.vkAdminAppscSelectedPaper=canonical;
+            window.vkAdminAppscAllTopicRows=allTopicRows;
             if(topicSelect){
                 topicSelect.innerHTML='<option value="">Select an existing topic</option>'+
-                    topicRows.map(topic=>`<option value="${topic.id}">${vkAdminEscape(topic.name||"Untitled Topic")}</option>`).join("");
-                if(!topicRows.length) topicSelect.innerHTML='<option value="">No topics found. Use Create New Paid Test to add a topic.</option>';
+                    visibleTopics.map(topic=>`<option value="${topic.id}">${vkAdminEscape(topic.name||"Untitled Topic")}</option>`).join("");
+                if(!visibleTopics.length) topicSelect.innerHTML='<option value="">No topics found. Use Create New Paid Test to add a topic.</option>';
             }
             testSelect.innerHTML='<option value="">Select a topic first</option>';
-            if(topicRows.length===0){
-                vkAdminShowStatus("No topics are configured under "+canonical+". Choose Create New Paid Test to add a topic and upload its first test.",false);
+            if(allTopicRows.some(t=>!catalogNames.has(String(t.name||"").trim().toLowerCase()))){
+                vkAdminShowStatus("APPSC topics loaded. Old test buckets were retained; matching legacy tests were moved to their correct topic without changing their Test IDs or questions.",false);
             }
         }catch(e){
             console.error("APPSC topic-wise topic/test list load failed",e);
@@ -10181,8 +10221,10 @@ async function vkAdminOnAppscExistingTopicChanged(){
     const topicSelect=document.getElementById("vkAdminAppscExistingTopic");
     const testSelect=document.getElementById("vkAdminExistingTest");
     const noTests=document.getElementById("vkAdminAppscNoTests");
+    const removeTestWrap=document.getElementById("vkAdminAppscRemoveTestWrap");
     const topicId=topicSelect?.value||"";
     vkAdminEditingPaidTestId=null;
+    if(removeTestWrap) removeTestWrap.style.display="none";
     const host=document.getElementById("vkAdminQuestions");
     if(host) host.innerHTML="";
     vkAdminUpdateQuestionLabels();
@@ -10201,8 +10243,55 @@ async function vkAdminOnAppscExistingTopicChanged(){
         return;
     }
     testSelect.innerHTML='<option value="">Select a test under '+vkAdminEscape(topic?.name||"this topic")+'</option>'+
-        tests.map(t=>`<option value="${t.id}">${vkAdminEscape(t.title)} · ${t.is_active?"Published":"Draft"}</option>`).join("");
+        tests.map(t=>`<option value="${t.id}">${vkAdminEscape(t.title)} · ${t.is_active?"Published":"Removed"}</option>`).join("");
     vkAdminShowStatus((tests.length)+" existing test(s) found under "+(topic?.name||"this topic")+". Select a test to edit it, or upload another test using Create New Paid Test.",false);
+}
+
+async function vkAdminRemoveSelectedAppscTest(){
+    if(!await refreshVkAdminAccess()){vkAdminShowStatus("Admin permission is required.",true);return;}
+    const testId=document.getElementById("vkAdminExistingTest")?.value||"";
+    const test=(vkAdminPaidTestsCache||[]).find(t=>String(t.id)===String(testId));
+    if(!testId||!test){vkAdminShowStatus("Select a test first.",true);return;}
+    if(!confirm('Remove "'+(test.title||"this test")+'" from student view? The test, questions and student attempts will be retained.'))return;
+    try{
+        const result=await supabaseClient.from("vk_independent_tests")
+            .update({is_active:false}).eq("id",testId).select("id").single();
+        if(result.error)throw result.error;
+        test.is_active=false;
+        const topicId=document.getElementById("vkAdminAppscExistingTopic")?.value||"";
+        await vkAdminOnAppscExistingTopicChanged();
+        const select=document.getElementById("vkAdminExistingTest");
+        if(select) select.value="";
+        const wrap=document.getElementById("vkAdminAppscRemoveTestWrap");
+        if(wrap)wrap.style.display="none";
+        vkAdminShowStatus("Test removed from student view. Questions, Test ID and student attempts were preserved.",false);
+    }catch(e){vkAdminShowStatus("Could not remove test: "+(e.message||e),true);}
+}
+
+async function vkAdminRemoveSelectedAppscTopic(){
+    if(!await refreshVkAdminAccess()){vkAdminShowStatus("Admin permission is required.",true);return;}
+    const topicId=document.getElementById("vkAdminAppscExistingTopic")?.value||"";
+    const topic=(window.vkAdminAppscTopicRows||[]).find(t=>String(t.id)===String(topicId));
+    if(!topicId||!topic){vkAdminShowStatus("Select a topic first.",true);return;}
+    if(!confirm('Remove topic "'+(topic.name||"this topic")+'" from student view? All tests under it will also be hidden. Existing questions, Test IDs and student attempts will be retained.'))return;
+    try{
+        const tests=await supabaseClient.from("vk_independent_tests")
+            .update({is_active:false}).eq("topic_id",topicId).select("id");
+        if(tests.error)throw tests.error;
+        const topicUpdate=await supabaseClient.from("vk_independent_topics")
+            .update({is_active:false}).eq("id",topicId).select("id").single();
+        if(topicUpdate.error)throw topicUpdate.error;
+        const topicSelect=document.getElementById("vkAdminAppscExistingTopic");
+        if(topicSelect)topicSelect.value="";
+        const testSelect=document.getElementById("vkAdminExistingTest");
+        if(testSelect)testSelect.innerHTML='<option value="">Select a topic first</option>';
+        const noTests=document.getElementById("vkAdminAppscNoTests");
+        if(noTests)noTests.style.display="none";
+        const removeWrap=document.getElementById("vkAdminAppscRemoveTestWrap");
+        if(removeWrap)removeWrap.style.display="none";
+        vkAdminShowStatus("Topic and its tests were removed from student view. Database records and student attempts were preserved.",false);
+        await vkAdminLoadPaidSeriesAndTests();
+    }catch(e){vkAdminShowStatus("Could not remove topic: "+(e.message||e),true);}
 }
 
 async function vkAdminStartNewTestForSelectedAppscTopic(){
@@ -10281,6 +10370,8 @@ async function vkAdminLoadPaidTestForEdit(){
             vkAdminUpdateQuestionLabels();
             vkAdminShowStatus(`Loaded ${qrows.length} questions for ${test.name||"this APPSC test"}. Edit and click Save Existing Paid Test.`,false);
             document.getElementById("vkAdminPublishBtn").textContent="Save Existing Paid Test";
+            const removeWrap=document.getElementById("vkAdminAppscRemoveTestWrap");
+            if(removeWrap) removeWrap.style.display="block";
             return;
         }
         if(vkAdminIsEndowmentTopicWiseCourse()){
