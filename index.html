@@ -10172,6 +10172,58 @@ async function vkAdminLoadPaidTestForEdit(){
     const id=document.getElementById("vkAdminExistingTest")?.value;
     if(!id)return;
     try{
+        if(vkAdminIsAppscTopicWiseCourse()){
+            vkAdminShowStatus("Loading selected APPSC topic-wise test...",false);
+            const tr=await supabaseClient.from("vk_independent_tests").select("*").eq("id",id).single();
+            if(tr.error)throw tr.error;
+            const test=tr.data;
+            const topicResult=await supabaseClient.from("vk_independent_topics").select("id,name,paper_id").eq("id",test.topic_id).single();
+            if(topicResult.error)throw topicResult.error;
+            const qr=await supabaseClient.from("vk_independent_questions").select("*").eq("test_id",id).order("display_order",{ascending:true});
+            if(qr.error)throw qr.error;
+            const qrows=qr.data||[];
+            const qids=qrows.map(q=>q.id);
+            let keyRows=[];
+            if(qids.length){
+                const kr=await supabaseClient.from("vk_independent_question_keys").select("question_id,correct_option").in("question_id",qids);
+                if(kr.error)throw kr.error;
+                keyRows=kr.data||[];
+            }
+            const keyMap=new Map(keyRows.map(k=>[String(k.question_id),k.correct_option]));
+            if(qrows.length<1||qrows.length>300||qrows.some(q=>!keyMap.has(String(q.id)))){
+                throw new Error("The selected APPSC test must have 1–300 questions and a correct answer key for every question.");
+            }
+            vkAdminEditingPaidTestId=id;
+            const appscTopicInput=document.getElementById("vkAdminAppscTopicName");
+            if(appscTopicInput)appscTopicInput.value=topicResult.data.name||"";
+            const topicInput=document.getElementById("vkAdminTopic");
+            if(topicInput)topicInput.value=test.name||"";
+            document.getElementById("vkAdminDuration").value=test.duration_minutes||30;
+            document.getElementById("vkAdminNegative").value=test.negative_marks??0;
+            const host=document.getElementById("vkAdminQuestions");
+            host.innerHTML="";
+            qrows.forEach(q=>{
+                vkAdminAddQuestion();
+                const card=host.lastElementChild;
+                Object.entries({
+                    question_text:q.question_text,
+                    option_a:q.option_a,
+                    option_b:q.option_b,
+                    option_c:q.option_c,
+                    option_d:q.option_d,
+                    correct_option:keyMap.get(String(q.id)),
+                    explanation:q.explanation,
+                    marks:(Number(test.total_marks)||qrows.length)/qrows.length
+                }).forEach(([field,value])=>{
+                    const el=card.querySelector(`[data-field="${field}"]`);
+                    if(el)el.value=value??"";
+                });
+            });
+            vkAdminUpdateQuestionLabels();
+            vkAdminShowStatus(`Loaded ${qrows.length} questions for ${test.name||"this APPSC test"}. Edit and click Save Existing Paid Test.`,false);
+            document.getElementById("vkAdminPublishBtn").textContent="Save Existing Paid Test";
+            return;
+        }
         if(vkAdminIsEndowmentTopicWiseCourse()){
             vkAdminShowStatus("Loading selected Endowment test...",false);
             const tr=await supabaseClient.from("vk_independent_tests").select("*").eq("id",id).single();
@@ -10526,7 +10578,7 @@ async function vkAdminPublishTest(){
     }
     const testType = document.getElementById("vkAdminTestType")?.value || "free";
     const isPaid = testType === "paid";
-    const isIndependentTopicWise = isPaid && vkAdminIsEndowmentTopicWiseCourse();
+    const isIndependentTopicWise = isPaid && (vkAdminIsEndowmentTopicWiseCourse() || vkAdminIsAppscTopicWiseCourse());
     const courseName = (document.getElementById("vkAdminCourse")?.value || "").trim();
     const topicNameInput = (document.getElementById("vkAdminTopic")?.value || "").trim();
     const appscTopicName = (document.getElementById("vkAdminAppscTopicName")?.value || "").trim();
@@ -10625,8 +10677,77 @@ if(!isPaid && freeMode === "edit" && !freeEditTopicName){
     try{
         if(isIndependentTopicWise){
             if(paidMode==="edit"){
-                const totalMarks=questions.reduce((sum,q)=>sum+Number(q.marks||1),0);
-                const updated=await supabaseClient.rpc("vk_admin_update_endowment_topic_test",{
+                if(vkAdminIsAppscTopicWiseCourse()){
+                    const selectedId=vkAdminEditingPaidTestId;
+                    const existingTest=await supabaseClient.from("vk_independent_tests")
+                        .select("id,topic_id,name")
+                        .eq("id",selectedId).single();
+                    if(existingTest.error)throw existingTest.error;
+                    const existingQuestions=await supabaseClient.from("vk_independent_questions")
+                        .select("id")
+                        .eq("test_id",selectedId)
+                        .order("display_order",{ascending:true});
+                    if(existingQuestions.error)throw existingQuestions.error;
+                    const oldRows=existingQuestions.data||[];
+                    const totalMarks=questions.reduce((sum,q)=>sum+Number(q.marks||1),0);
+                    const appscTestName=(document.getElementById("vkAdminTopic")?.value||"").trim();
+                    if(!appscTestName)throw new Error("Enter the Test Name before saving.");
+                    const appscTopicName=(document.getElementById("vkAdminAppscTopicName")?.value||"").trim();
+                    if(!appscTopicName)throw new Error("Enter the Topic Name before saving.");
+                    const topicUpdate=await supabaseClient.from("vk_independent_topics")
+                        .update({name:appscTopicName})
+                        .eq("id",existingTest.data.topic_id);
+                    if(topicUpdate.error)throw topicUpdate.error;
+                    const testUpdate=await supabaseClient.from("vk_independent_tests")
+                        .update({name:appscTestName,duration_minutes:duration,total_marks:totalMarks,
+                            negative_marks:negativeMarks,question_count:questions.length})
+                        .eq("id",selectedId);
+                    if(testUpdate.error)throw testUpdate.error;
+
+                    const keepCount=Math.min(oldRows.length,questions.length);
+                    for(let i=0;i<keepCount;i++){
+                        const q=questions[i],questionId=oldRows[i].id;
+                        const qUpdate=await supabaseClient.from("vk_independent_questions")
+                            .update({question_text:q.question_text,option_a:q.option_a,option_b:q.option_b,
+                                option_c:q.option_c,option_d:q.option_d,explanation:q.explanation||"",
+                                display_order:i+1,is_active:true})
+                            .eq("id",questionId);
+                        if(qUpdate.error)throw qUpdate.error;
+                        const keyLookup=await supabaseClient.from("vk_independent_question_keys")
+                            .select("question_id").eq("question_id",questionId).maybeSingle();
+                        if(keyLookup.error)throw keyLookup.error;
+                        const keyWrite=keyLookup.data
+                            ? await supabaseClient.from("vk_independent_question_keys")
+                                .update({correct_option:q.correct_option}).eq("question_id",questionId)
+                            : await supabaseClient.from("vk_independent_question_keys")
+                                .insert({question_id:questionId,correct_option:q.correct_option});
+                        if(keyWrite.error)throw keyWrite.error;
+                    }
+                    if(questions.length>oldRows.length){
+                        const addRows=questions.slice(oldRows.length).map((q,i)=>({
+                            test_id:selectedId,question_text:q.question_text,option_a:q.option_a,
+                            option_b:q.option_b,option_c:q.option_c,option_d:q.option_d,
+                            explanation:q.explanation||"",display_order:oldRows.length+i+1,is_active:true
+                        }));
+                        const added=await supabaseClient.from("vk_independent_questions").insert(addRows).select("id");
+                        if(added.error)throw added.error;
+                        const addedIds=(added.data||[]).map(q=>q.id);
+                        if(addedIds.length!==addRows.length)throw new Error("Not all additional questions were saved.");
+                        const addedKeys=await supabaseClient.from("vk_independent_question_keys").insert(
+                            addedIds.map((questionId,i)=>({question_id:questionId,correct_option:questions[oldRows.length+i].correct_option}))
+                        );
+                        if(addedKeys.error)throw addedKeys.error;
+                    }else if(questions.length<oldRows.length){
+                        const removeIds=oldRows.slice(questions.length).map(q=>q.id);
+                        const keyDelete=await supabaseClient.from("vk_independent_question_keys").delete().in("question_id",removeIds);
+                        if(keyDelete.error)throw keyDelete.error;
+                        const questionDelete=await supabaseClient.from("vk_independent_questions").delete().in("id",removeIds);
+                        if(questionDelete.error)throw questionDelete.error;
+                    }
+                    vkAdminShowStatus(`Existing APPSC test updated successfully. ${questions.length} questions saved; the same Test ID is retained.`,false);
+                }else{
+                    const totalMarks=questions.reduce((sum,q)=>sum+Number(q.marks||1),0);
+                    const updated=await supabaseClient.rpc("vk_admin_update_endowment_topic_test",{
                     p_test_id:vkAdminEditingPaidTestId,
                     p_name:topicName || (vkAdminPaidTestsCache.find(t=>String(t.id)===String(vkAdminEditingPaidTestId))?.title||"Endowment Test"),
                     p_duration_minutes:duration,
@@ -10636,6 +10757,7 @@ if(!isPaid && freeMode === "edit" && !freeEditTopicName){
                 });
                 if(updated.error)throw updated.error;
                 vkAdminShowStatus(`Existing ${courseName} test updated successfully. ${questions.length} questions saved; the same Test ID is retained.`,false);
+                }
             }else{
                 const created=await vkAdminPublishIndependentTopicWiseTest(paperName,independentTopicName,topicName,duration,negativeMarks,questions,courseName);
                 vkAdminShowStatus(`Published ${courseName} test: ${created.title}. ${created.paper}. Questions: ${created.question_count}.`,false);
