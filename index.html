@@ -4603,11 +4603,22 @@ id="solutions">
             <option value="edit">Edit Existing Paid Test</option>
           </select>
         </div>
-        <div class="vk-admin-field" id="vkAdminExistingTestWrap" style="display:none">
-          <label for="vkAdminExistingTest">Select Existing Paid Test</label>
-          <select id="vkAdminExistingTest" onchange="vkAdminLoadPaidTestForEdit()">
-            <option value="">Select a paid test</option>
+        <div class="vk-admin-field" id="vkAdminAppscExistingTopicWrap" style="display:none">
+          <label for="vkAdminAppscExistingTopic">Select Existing APPSC Topic</label>
+          <select id="vkAdminAppscExistingTopic" onchange="vkAdminOnAppscExistingTopicChanged()">
+            <option value="">Select an existing topic</option>
           </select>
+          <small class="vk-admin-hint">Choose a topic first. Tests already uploaded under that topic will appear below.</small>
+        </div>
+        <div class="vk-admin-field" id="vkAdminExistingTestWrap" style="display:none">
+          <label for="vkAdminExistingTest">Tests Under Selected Topic</label>
+          <select id="vkAdminExistingTest" onchange="vkAdminLoadPaidTestForEdit()">
+            <option value="">Select a topic first</option>
+          </select>
+          <div id="vkAdminAppscNoTests" style="display:none;margin-top:10px">
+            <p style="margin:0 0 8px;color:#64748b">No tests uploaded under this topic yet. You can upload the first test now.</p>
+            <button type="button" class="vk-admin-btn" onclick="vkAdminStartNewTestForSelectedAppscTopic()">Upload Test for This Topic</button>
+          </div>
         </div>
         <div class="vk-admin-field" id="vkAdminPaidBackupTools" style="display:none;grid-column:1/-1">
           <label>Existing Paid Test Backup / Replace</label>
@@ -10008,6 +10019,8 @@ async function vkAdminPaidModeChanged(){
     const topicWrap=document.getElementById("vkAdminTopicWrap");
     const publish=document.getElementById("vkAdminPublishBtn");
     if(existingWrap) existingWrap.style.display=editMode?"block":"none";
+    const appscTopicWrap=document.getElementById("vkAdminAppscExistingTopicWrap");
+    if(appscTopicWrap) appscTopicWrap.style.display=(editMode && vkAdminIsAppscTopicWiseCourse())?"block":"none";
     const editWarning=document.getElementById("vkAdminEditWarning");
     if(editWarning) editWarning.style.display=editMode?"block":"none";
     const backupTools=document.getElementById("vkAdminPaidBackupTools");if(backupTools)backupTools.style.display=editMode?"block":"none";
@@ -10018,6 +10031,10 @@ async function vkAdminPaidModeChanged(){
     if(editMode) await vkAdminLoadPaidSeriesAndTests();
     else {
         document.getElementById("vkAdminExistingTest").innerHTML='<option value="">Select a paid test</option>';
+        const appscTopicSelect=document.getElementById("vkAdminAppscExistingTopic");
+        if(appscTopicSelect) appscTopicSelect.innerHTML='<option value="">Select an existing topic</option>';
+        const appscTopicWrap=document.getElementById("vkAdminAppscExistingTopicWrap");
+        if(appscTopicWrap) appscTopicWrap.style.display="none";
         const host=document.getElementById("vkAdminQuestions");
         if(host) host.innerHTML="";
         vkAdminAddQuestion();
@@ -10031,7 +10048,11 @@ async function vkAdminLoadPaidSeriesAndTests(){
     const testSelect=document.getElementById("vkAdminExistingTest");
     if(!courseName||!paperName||!testSelect)return;
     if(courseName === "APPSC Topic Wise Test Series"){
-        testSelect.innerHTML='<option value="">Loading APPSC topic-wise tests...</option>';
+        const topicSelect=document.getElementById("vkAdminAppscExistingTopic");
+        const noTests=document.getElementById("vkAdminAppscNoTests");
+        testSelect.innerHTML='<option value="">Select a topic first</option>';
+        if(topicSelect) topicSelect.innerHTML='<option value="">Loading APPSC topics...</option>';
+        if(noTests) noTests.style.display="none";
         try{
             const pkg=await supabaseClient.from("vk_independent_packages")
                 .select("id")
@@ -10053,17 +10074,13 @@ async function vkAdminLoadPaidSeriesAndTests(){
             if(paper.error) throw paper.error;
             if(!paper.data) throw new Error(canonical+" section is not configured yet.");
 
-            // Load every topic under the selected APPSC section, not only the
-            // old single bucket named "Screening Test Tests"/"Mains Test Tests".
             const topicResult=await supabaseClient.from("vk_independent_topics")
                 .select("id,name")
                 .eq("paper_id",paper.data.id)
                 .eq("is_active",true)
                 .order("name",{ascending:true});
             if(topicResult.error) throw topicResult.error;
-
             const topicRows=topicResult.data||[];
-            const topicNameById=new Map(topicRows.map(topic=>[String(topic.id),String(topic.name||"")]));
             const topicIds=topicRows.map(topic=>topic.id);
             let tests=[];
             if(topicIds.length){
@@ -10074,35 +10091,27 @@ async function vkAdminLoadPaidSeriesAndTests(){
                 if(q.error) throw q.error;
                 tests=q.data||[];
             }
-
             vkAdminPaidTestsCache=tests.map(t=>({
                 ...t,
-                topic_name:topicNameById.get(String(t.topic_id))||"APPSC Topic",
+                topic_name:topicRows.find(topic=>String(topic.id)===String(t.topic_id))?.name||"APPSC Topic",
                 title:t.name||"Untitled Test",
                 is_free:false
             }));
-
-            const testsByTopic=new Map();
-            vkAdminPaidTestsCache.forEach(test=>{
-                const key=String(test.topic_id);
-                if(!testsByTopic.has(key)) testsByTopic.set(key,[]);
-                testsByTopic.get(key).push(test);
-            });
-            const topicOptions=topicRows.map(topic=>{
-                const topicTests=testsByTopic.get(String(topic.id))||[];
-                const options=topicTests.length
-                    ? topicTests.map(test=>`<option value="${test.id}">${vkAdminEscape(test.title)} · ${test.is_active?"Published":"Draft"}</option>`).join("")
-                    : '<option value="" disabled>No tests uploaded yet</option>';
-                return `<optgroup label="${vkAdminEscape(topic.name||"Untitled Topic")}">${options}</optgroup>`;
-            }).join("");
-
-            testSelect.innerHTML='<option value="">Select a topic and existing test</option>'+topicOptions;
-            if(!topicRows.length){
-                testSelect.innerHTML='<option value="">No active topics found under '+vkAdminEscape(canonical)+'</option>';
+            window.vkAdminAppscTopicRows=topicRows;
+            window.vkAdminAppscSelectedPaper=canonical;
+            if(topicSelect){
+                topicSelect.innerHTML='<option value="">Select an existing topic</option>'+
+                    topicRows.map(topic=>`<option value="${topic.id}">${vkAdminEscape(topic.name||"Untitled Topic")}</option>`).join("");
+                if(!topicRows.length) topicSelect.innerHTML='<option value="">No topics found. Use Create New Paid Test to add a topic.</option>';
+            }
+            testSelect.innerHTML='<option value="">Select a topic first</option>';
+            if(topicRows.length===0){
+                vkAdminShowStatus("No topics are configured under "+canonical+". Choose Create New Paid Test to add a topic and upload its first test.",false);
             }
         }catch(e){
-            console.error("APPSC topic-wise test list load failed",e);
-            testSelect.innerHTML='<option value="">Unable to load APPSC topic-wise tests</option>';
+            console.error("APPSC topic-wise topic/test list load failed",e);
+            if(topicSelect) topicSelect.innerHTML='<option value="">Unable to load APPSC topics</option>';
+            testSelect.innerHTML='<option value="">Unable to load APPSC tests</option>';
             vkAdminShowStatus(e.message||String(e),true);
         }
         return;
@@ -10166,6 +10175,56 @@ async function vkAdminLoadPaidSeriesAndTests(){
         testSelect.innerHTML='<option value="">Unable to load paid tests</option>';
         vkAdminShowStatus(e.message||String(e),true);
     }
+}
+
+async function vkAdminOnAppscExistingTopicChanged(){
+    const topicSelect=document.getElementById("vkAdminAppscExistingTopic");
+    const testSelect=document.getElementById("vkAdminExistingTest");
+    const noTests=document.getElementById("vkAdminAppscNoTests");
+    const topicId=topicSelect?.value||"";
+    vkAdminEditingPaidTestId=null;
+    const host=document.getElementById("vkAdminQuestions");
+    if(host) host.innerHTML="";
+    vkAdminUpdateQuestionLabels();
+    if(noTests) noTests.style.display="none";
+    if(!testSelect) return;
+    if(!topicId){
+        testSelect.innerHTML='<option value="">Select a topic first</option>';
+        return;
+    }
+    const topic=(window.vkAdminAppscTopicRows||[]).find(t=>String(t.id)===String(topicId));
+    const tests=(vkAdminPaidTestsCache||[]).filter(t=>String(t.topic_id)===String(topicId));
+    if(!tests.length){
+        testSelect.innerHTML='<option value="">No tests uploaded under '+vkAdminEscape(topic?.name||"this topic")+'</option>';
+        if(noTests) noTests.style.display="block";
+        vkAdminShowStatus('Topic selected: '+(topic?.name||"APPSC Topic")+'. No tests exist yet. Click “Upload Test for This Topic” to add the first test.',false);
+        return;
+    }
+    testSelect.innerHTML='<option value="">Select a test under '+vkAdminEscape(topic?.name||"this topic")+'</option>'+
+        tests.map(t=>`<option value="${t.id}">${vkAdminEscape(t.title)} · ${t.is_active?"Published":"Draft"}</option>`).join("");
+    vkAdminShowStatus((tests.length)+" existing test(s) found under "+(topic?.name||"this topic")+". Select a test to edit it, or upload another test using Create New Paid Test.",false);
+}
+
+async function vkAdminStartNewTestForSelectedAppscTopic(){
+    const topicSelect=document.getElementById("vkAdminAppscExistingTopic");
+    const topicId=topicSelect?.value||"";
+    const topic=(window.vkAdminAppscTopicRows||[]).find(t=>String(t.id)===String(topicId));
+    if(!topic){
+        vkAdminShowStatus("Select an existing APPSC topic first.",true);
+        return;
+    }
+    const paidMode=document.getElementById("vkAdminPaidMode");
+    const freeMode=document.getElementById("vkAdminFreeMode");
+    if(paidMode) paidMode.value="create";
+    if(freeMode) freeMode.value="create";
+    await vkAdminPaidModeChanged();
+    const topicInput=document.getElementById("vkAdminAppscTopicName");
+    if(topicInput) topicInput.value=topic.name||"";
+    const testName=document.getElementById("vkAdminTopic");
+    if(testName) testName.value="";
+    vkAdminUpdateTopicNameVisibility();
+    vkAdminShowStatus('Ready to upload a new test under "'+(topic.name||"selected topic")+'". Enter the Test Name and add questions.',false);
+    document.getElementById("vkAdminTopic")?.focus();
 }
 
 async function vkAdminLoadPaidTestForEdit(){
