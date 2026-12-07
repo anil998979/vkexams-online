@@ -20044,59 +20044,139 @@ new MutationObserver(addHomeCard).observe(document.documentElement,{childList:tr
 function aiStatus(message,isError){const el=document.getElementById("vkTWAIStatus");if(el){el.textContent=message||"";el.style.color=isError?"#b91c1c":"#475569";}}
 
 window.vkAdminGenerateAIQuestions=async function(){
- const button=document.getElementById("vkAdminGenerateAIButton");
- const status=document.getElementById("vkAdminAIStatus");
- const show=(message,bad)=>{if(status){status.textContent=message||"";status.style.color=bad?"#b91c1c":"#475569";}};
- if(!button)return;
- const courseEl=document.getElementById("vkAdminCourse");
- const ordinaryTopic=document.getElementById("vkAdminTopic");
- const appscTopic=document.getElementById("vkAdminAppscTopicName");
- const topicEl=appscTopic&&appscTopic.offsetParent?appscTopic:ordinaryTopic;
- const course=courseEl?.options?.[courseEl.selectedIndex]?.textContent?.trim()||courseEl?.value||"";
- const topic=(topicEl?.value||"").trim();
- const count=Number(document.getElementById("vkAdminAIQuestionCount")?.value);
- const language=document.getElementById("vkAdminAILanguage")?.value||"Telugu";
- const difficulty=document.getElementById("vkAdminAIDifficulty")?.value||"Mixed";
- if(!courseEl?.value){show("ముందుగా Course ఎంచుకోండి.",true);courseEl?.focus();return;}
- if(!topic){show("ముందుగా Test Name / Topic Name నమోదు చేయండి.",true);topicEl?.focus();return;}
- if(!Number.isInteger(count)||count<1||count>25){show("ఒక batch లో 1 నుంచి 25 ప్రశ్నల వరకు మాత్రమే తయారు చేయవచ్చు.",true);return;}
- if(!window.supabaseClient?.functions?.invoke){show("Supabase connection is not ready. Refresh and sign in again.",true);return;}
- button.disabled=true;const oldLabel=button.textContent;button.textContent="Generating…";
- show("AI ప్రశ్నలు తయారవుతున్నాయి. దయచేసి వేచి ఉండండి…",false);
- try{
-   if(typeof refreshVkAdminAccess==="function" && !(await refreshVkAdminAccess()))throw new Error("Admin access required. Authorized admin accountతో sign in అవ్వండి.");
-   const {data,error}=await window.supabaseClient.functions.invoke("vk-ai-assistant",{body:{
-     action:"generate_questions",topic,course,language,difficulty,count,
-     exam_focus:course+" / Andhra Pradesh government competitive examinations"
-   }});
-   if(error){
-     let detail=error.message||"Edge Function request failed.";
-     if(error.context&&typeof error.context.json==="function"){try{const payload=await error.context.json();if(payload?.error)detail=payload.error;}catch(_){}}
-     throw new Error(detail);
-   }
-   if(!Array.isArray(data?.questions)||data.questions.length!==count)throw new Error(data?.error||"AI returned an unexpected question format.");
-   const prepared=data.questions.map(q=>({
-     question_text:String(q.question_text||"").trim(),option_a:String(q.option_a||"").trim(),
-     option_b:String(q.option_b||"").trim(),option_c:String(q.option_c||"").trim(),
-     option_d:String(q.option_d||"").trim(),correct_option:String(q.correct_option||"").trim().toUpperCase(),
-     explanation:String(q.explanation||"").trim(),marks:1
-   }));
-   const bad=prepared.findIndex(q=>!q.question_text||!q.option_a||!q.option_b||!q.option_c||!q.option_d||!["A","B","C","D"].includes(q.correct_option));
-   if(bad>=0)throw new Error("Generated question "+(bad+1)+" is incomplete.");
-   const host=document.getElementById("vkAdminQuestions");
-   if(!host||typeof vkAdminAddQuestion!=="function")throw new Error("Existing question editor is unavailable.");
-   prepared.forEach(q=>{
-     vkAdminAddQuestion();
-     const card=host.lastElementChild;
-     Object.entries(q).forEach(([field,value])=>{const input=card?.querySelector('[data-field="'+field+'"]');if(input)input.value=String(value??"");});
-   });
-   if(typeof vkAdminUpdateQuestionLabels==="function")vkAdminUpdateQuestionLabels();
-   show("✓ "+prepared.length+" AI questions added to the existing editor. Review questions and answer keys. Generate another batch if needed, then use the normal Publish button.",false);
-   host.scrollIntoView({behavior:"smooth",block:"start"});
- }catch(err){console.error("VK universal AI question generation failed:",err);show("Generation failed: "+(err?.message||String(err)),true);}
- finally{button.disabled=false;button.textContent=oldLabel;}
-};
+  const button=document.getElementById("vkAdminGenerateAIButton");
+  const status=document.getElementById("vkAdminAIStatus");
+  const show=(message,isError)=>{
+    if(!status)return;
+    status.textContent=message||"";
+    status.style.display="block";
+    status.style.visibility="visible";
+    status.style.minHeight="22px";
+    status.style.marginTop="10px";
+    status.style.padding=message?"9px 11px":"0";
+    status.style.borderRadius="8px";
+    status.style.background=isError?"#fef2f2":"#eff6ff";
+    status.style.color=isError?"#b91c1c":"#1e40af";
+    status.style.whiteSpace="pre-wrap";
+  };
+  if(!button){console.error("VK AI: Generate button not found.");return;}
+  if(button.dataset.vkAiBusy==="1")return;
 
+  // Read the same Test Management fields used by the normal Publish workflow.
+  const testType=document.getElementById("vkAdminTestType")?.value||"free";
+  const courseEl=document.getElementById("vkAdminCourse");
+  const course=String(courseEl?.value||"").trim();
+  const ordinaryTopic=document.getElementById("vkAdminTopic");
+  const appscTopic=document.getElementById("vkAdminAppscTopicName");
+  const appscTopicWrap=document.getElementById("vkAdminAppscTopicNameWrap");
+  const appscTopicVisible=!!appscTopicWrap && getComputedStyle(appscTopicWrap).display!=="none";
+  const topicInput=(appscTopicVisible && appscTopic?.value?.trim())?appscTopic:ordinaryTopic;
+  const topic=String(topicInput?.value||"").trim();
+  const count=Number(document.getElementById("vkAdminAIQuestionCount")?.value);
+  const language=document.getElementById("vkAdminAILanguage")?.value||"Telugu";
+  const difficulty=document.getElementById("vkAdminAIDifficulty")?.value||"Mixed";
+
+  if(!course){show("ముందుగా Test Managementలో Course ఎంచుకోండి.",true);courseEl?.focus();return;}
+  if(!topic){
+    show(testType==="paid" && appscTopicVisible
+      ?"ముందుగా Topic Name నమోదు చేయండి."
+      :"ముందుగా Test Name / Topic Name నమోదు చేయండి.",true);
+    topicInput?.focus();return;
+  }
+  if(!Number.isInteger(count)||count<1||count>25){
+    show("ఒక batchలో 1 నుంచి 25 ప్రశ్నల వరకు మాత్రమే తయారు చేయవచ్చు.",true);return;
+  }
+
+  const client=window.supabaseClient||(typeof supabaseClient!=="undefined"?supabaseClient:null);
+  if(!client?.functions?.invoke){
+    show("Supabase connection అందుబాటులో లేదు. Page refresh చేసి Admin accountతో మళ్లీ login అవ్వండి.",true);return;
+  }
+
+  button.dataset.vkAiBusy="1";
+  button.disabled=true;
+  const oldLabel=button.textContent;
+  button.textContent="Generating…";
+  show("AI ప్రశ్నలు తయారవుతున్నాయి. దయచేసి వేచి ఉండండి…",false);
+
+  try{
+    if(typeof refreshVkAdminAccess==="function"){
+      const authorized=await refreshVkAdminAccess();
+      if(!authorized)throw new Error("Admin permission నిర్ధారించబడలేదు. Admin accountతో login చేసి మళ్లీ ప్రయత్నించండి.");
+    }
+
+    const {data,error}=await client.functions.invoke("vk-ai-assistant",{
+      body:{
+        action:"generate_questions",
+        topic,
+        course,
+        language,
+        difficulty,
+        count,
+        exam_focus:course+" / "+topic+" / Andhra Pradesh government competitive examinations"
+      }
+    });
+
+    if(error){
+      let detail=error.message||"Edge Function request failed.";
+      const context=error.context;
+      if(context){
+        try{
+          const payload=typeof context.json==="function"
+            ? await context.json()
+            : (typeof context.text==="function"?JSON.parse(await context.text()):null);
+          if(payload?.error)detail=payload.error;
+          else if(payload?.message)detail=payload.message;
+        }catch(_){}
+      }
+      throw new Error(detail);
+    }
+    if(data?.error)throw new Error(data.error);
+    if(!Array.isArray(data?.questions)||data.questions.length!==count){
+      throw new Error("AI responseలో సరైన సంఖ్యలో ప్రశ్నలు లేవు. Supabase Edge Function responseను పరిశీలించండి.");
+    }
+
+    const prepared=data.questions.map(q=>({
+      question_text:String(q.question_text||"").trim(),
+      option_a:String(q.option_a||"").trim(),
+      option_b:String(q.option_b||"").trim(),
+      option_c:String(q.option_c||"").trim(),
+      option_d:String(q.option_d||"").trim(),
+      correct_option:String(q.correct_option||"").trim().toUpperCase(),
+      explanation:String(q.explanation||"").trim(),
+      marks:1
+    }));
+    const bad=prepared.findIndex(q=>
+      !q.question_text||!q.option_a||!q.option_b||!q.option_c||!q.option_d||
+      !["A","B","C","D"].includes(q.correct_option)
+    );
+    if(bad>=0)throw new Error("తయారైన "+(bad+1)+"వ ప్రశ్నలో అవసరమైన వివరాలు లేవు.");
+
+    const host=document.getElementById("vkAdminQuestions");
+    if(!host||typeof vkAdminAddQuestion!=="function"){
+      throw new Error("ప్రస్తుత Questions Editor అందుబాటులో లేదు. Admin Test Managementను మళ్లీ తెరవండి.");
+    }
+
+    prepared.forEach(q=>{
+      vkAdminAddQuestion();
+      const card=host.lastElementChild;
+      Object.entries(q).forEach(([field,value])=>{
+        const input=card?.querySelector('[data-field="'+field+'"]');
+        if(input)input.value=String(value??"");
+      });
+    });
+    if(typeof vkAdminUpdateQuestionLabels==="function")vkAdminUpdateQuestionLabels();
+
+    show("✓ "+prepared.length+" AI ప్రశ్నలు "+course+" / "+topic+" కోసం Questions Editorలో చేరాయి. సమాధానాలు పరిశీలించి సాధారణ Publish బటన్ నొక్కండి. AI ప్రశ్నలు ఆటోమేటిక్‌గా Publish కావు.",false);
+    host.scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(err){
+    console.error("VK AI question generation failed:",err);
+    show("Generation failed: "+(err?.message||String(err)),true);
+  }finally{
+    button.disabled=false;
+    button.dataset.vkAiBusy="0";
+    button.textContent=oldLabel;
+  }
+};
 window.vkTWGenerateAIQuestions=async function(){
  const button=document.getElementById("vkTWGenerateAIButton");
  const courseSelect=document.getElementById("vkTWCourse");
