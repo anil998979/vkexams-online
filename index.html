@@ -4442,6 +4442,22 @@ id="solutions">
           <div id="vkTWQuestionPreview" class="vk-tw-question-preview">Upload an Excel file to preview questions here.</div>
         </section>
 
+        <section class="vk-tw-card" id="vkTWAIQuestionGenerator" aria-label="AI Question Generator">
+          <div class="vk-tw-card-body">
+            <h3 style="margin:0 0 5px;color:#172033">🤖 AI Question Generator</h3>
+            <p style="margin:0;color:#64748b;font-size:13px">Selected Course and Topic ఆధారంగా ప్రశ్నలు తయారు చేయండి. Publish చేసే ముందు Previewలో తప్పనిసరిగా పరిశీలించండి.</p>
+            <div class="vk-tw-shared-grid" style="margin-top:16px">
+              <label>Question Language<select id="vkTWAILanguage"><option value="Telugu" selected>Telugu</option><option value="English">English</option><option value="Bilingual">Telugu + English</option></select></label>
+              <label>Difficulty<select id="vkTWAIDifficulty"><option value="Mixed" selected>Mixed</option><option value="Basic">Basic</option><option value="Moderate">Moderate</option><option value="Advanced">Advanced</option></select></label>
+              <label>Number of Questions (1–25)<input id="vkTWAIQuestionCount" type="number" min="1" max="25" value="10"></label>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px">
+              <button type="button" id="vkTWGenerateAIButton" onclick="vkTWGenerateAIQuestions()">✨ Generate AI Questions</button>
+              <span style="font-size:12px;color:#64748b">Admin only · AI questions are drafts until you explicitly Publish.</span>
+            </div>
+            <p id="vkTWAIStatus" role="status" aria-live="polite" style="margin:12px 0 0;color:#475569;font-size:13px"></p>
+          </div>
+        </section>
         <textarea id="vkTWQuestions" hidden aria-hidden="true"></textarea>
         <div class="vk-tw-shared-actions vk-tw-action-bar">
           <button type="button" class="vk-tw-draft-btn" id="vkTWDraft" onclick="vkTWSaveDraft()">Save Draft</button>
@@ -19996,6 +20012,70 @@ new MutationObserver(addHomeCard).observe(document.documentElement,{childList:tr
 #vkAppscOverlay .va-row button,#vkAppscOverlay .va-card button{cursor:pointer}
 @media(max-width:650px){#vkAppscOverlay{padding:20px 13px 40px}#vkAppscOverlay .va-paper-grid{grid-template-columns:1fr}#vkAppscOverlay .va-paper-card{min-height:190px}#vkAppscOverlay .va-hero{padding:20px}}
 </style>
+
+<style id="vk-ai-question-generator-style">
+#vkTWAIQuestionGenerator{margin:18px 0;border:1px solid #bfdbfe;border-radius:14px;background:linear-gradient(135deg,#f8fbff,#fff);box-shadow:0 8px 24px rgba(37,99,235,.06)}
+#vkTWAIQuestionGenerator .vk-tw-card-body{padding:18px}
+#vkTWAIQuestionGenerator select,#vkTWAIQuestionGenerator input{width:100%;min-height:42px;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#172033}
+#vkTWGenerateAIButton{border:0;border-radius:9px;padding:11px 17px;background:#2563eb;color:#fff;font-weight:750;cursor:pointer}
+#vkTWGenerateAIButton:disabled{opacity:.6;cursor:wait}
+@media(max-width:650px){#vkTWAIQuestionGenerator .vk-tw-shared-grid{grid-template-columns:1fr!important}}
+</style>
+
+<script id="vk-ai-question-generator-integration-v1">
+(function(){
+"use strict";
+function aiStatus(message,isError){const el=document.getElementById("vkTWAIStatus");if(el){el.textContent=message||"";el.style.color=isError?"#b91c1c":"#475569";}}
+window.vkTWGenerateAIQuestions=async function(){
+ const button=document.getElementById("vkTWGenerateAIButton");
+ const courseSelect=document.getElementById("vkTWCourse");
+ const topicInput=document.getElementById("vkTWTopic");
+ const countInput=document.getElementById("vkTWAIQuestionCount");
+ if(!button||!courseSelect||!topicInput)return;
+ const courseId=courseSelect.value,topic=(topicInput.value||"").trim();
+ const count=Number(countInput.value);
+ const language=document.getElementById("vkTWAILanguage").value;
+ const difficulty=document.getElementById("vkTWAIDifficulty").value;
+ if(!courseId){aiStatus("ముందుగా Course ఎంచుకోండి.",true);courseSelect.focus();return;}
+ if(!topic){aiStatus("ముందుగా Topic Name నమోదు చేయండి.",true);topicInput.focus();return;}
+ if(!Number.isInteger(count)||count<1||count>25){aiStatus("Question count 1 నుంచి 25 మధ్య ఉండాలి.",true);countInput.focus();return;}
+ if(!window.supabaseClient||typeof window.supabaseClient.functions?.invoke!=="function"){aiStatus("Supabase connection is not ready. Refresh and sign in again.",true);return;}
+ const courseName=courseSelect.options[courseSelect.selectedIndex]?.textContent?.trim()||"General Studies";
+ button.disabled=true;const oldLabel=button.textContent;button.textContent="Generating…";
+ aiStatus("AI ప్రశ్నలు తయారవుతున్నాయి. దయచేసి వేచి ఉండండి…",false);
+ try{
+   if(typeof refreshVkAdminAccess==="function" && !(await refreshVkAdminAccess()))throw new Error("Admin access required. Authorized admin accountతో sign in అవ్వండి.");
+   const {data,error}=await window.supabaseClient.functions.invoke("vk-ai-assistant",{body:{
+     action:"generate_questions",topic,course:courseName,language,difficulty,count,
+     exam_focus:courseName+" / Andhra Pradesh government competitive examinations"
+   }});
+   if(error){
+     let detail=error.message||"Edge Function request failed.";
+     if(error.context&&typeof error.context.json==="function"){try{const p=await error.context.json();if(p?.error)detail=p.error;}catch(_){}}
+     throw new Error(detail);
+   }
+   if(!data||!Array.isArray(data.questions)||data.questions.length!==count)throw new Error(data?.error||"AI returned an unexpected question format.");
+   const neg=Number(document.getElementById("vkTWNegativeMarks")?.value??0);
+   const prepared=data.questions.map(q=>({
+     question_text:String(q.question_text||"").trim(),option_a:String(q.option_a||"").trim(),
+     option_b:String(q.option_b||"").trim(),option_c:String(q.option_c||"").trim(),
+     option_d:String(q.option_d||"").trim(),correct_option:String(q.correct_option||"").trim().toUpperCase(),
+     marks:1,negative_marks:Number.isFinite(neg)?neg:0,explanation:String(q.explanation||"").trim()
+   }));
+   const bad=prepared.findIndex(q=>!q.question_text||!q.option_a||!q.option_b||!q.option_c||!q.option_d||!["A","B","C","D"].includes(q.correct_option)||!q.explanation);
+   if(bad>=0)throw new Error("Question "+(bad+1)+" is incomplete. Please generate again.");
+   document.getElementById("vkTWQuestions").value=JSON.stringify(prepared);
+   document.getElementById("vkTWCount").value=String(prepared.length);
+   if(typeof vkTWRenderPreview==="function")vkTWRenderPreview(prepared);
+   const summary=document.getElementById("vkTWImportSummary");
+   if(summary)summary.textContent=prepared.length+" AI-generated questions are ready for review. Check every answer and explanation before publishing.";
+   aiStatus("✓ "+prepared.length+" ప్రశ్నలు Previewలోకి వచ్చాయి. అన్నింటినీ పరిశీలించిన తర్వాత మాత్రమే Publish క్లిక్ చేయండి.",false);
+   document.getElementById("vkTWQuestionPreview")?.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(err){console.error("VK AI question generation failed:",err);aiStatus("Generation failed: "+(err?.message||String(err)),true);}
+ finally{button.disabled=false;button.textContent=oldLabel;}
+};
+})();
+</script>
 
 </body>
 </html>
