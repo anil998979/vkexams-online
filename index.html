@@ -3603,6 +3603,50 @@ button.va-topic-card:hover{transform:translateY(-5px)!important;box-shadow:0 16p
   background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;
 }
 </style>
+
+<style id="vk-test-cards-refresh">
+/* VK Exams – polished test cards. Applies automatically to every newly published test. */
+#papers .paper-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:stretch}
+#papers .paper-card{position:relative;overflow:hidden;padding:24px;border:1px solid #dce5f2;border-radius:20px;background:linear-gradient(145deg,#fff 0%,#f8fbff 62%,#f5f3ff 100%);box-shadow:0 10px 28px rgba(31,55,100,.075)}
+#papers .paper-card:before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,#2563eb,#7c3aed,#ec4899)}
+#papers .paper-card h2{font-size:21px;font-weight:900;color:#172554;margin:0 0 7px}
+#papers .paper-card>p{font-size:13px;color:#64748b;margin:0 0 18px;line-height:1.5}
+#papers .test-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;counter-reset:vk-test-card}
+#papers .test-item{position:relative;min-width:0;min-height:124px;display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:space-between!important;gap:13px!important;padding:17px 15px 14px 62px!important;border:1px solid #dce5f2!important;border-radius:16px!important;background:linear-gradient(145deg,#fff,#f8fbff)!important;box-shadow:0 5px 14px rgba(15,23,42,.045);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;counter-increment:vk-test-card;overflow:hidden}
+#papers .test-item:before{content:counter(vk-test-card,decimal-leading-zero);position:absolute;left:14px;top:16px;width:36px;height:36px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(135deg,#e0eaff,#ede9fe);color:#4338ca;font-size:12px;font-weight:900}
+#papers .test-item:after{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,#3b82f6,#8b5cf6)}
+#papers .test-item>span:first-child{display:block;color:#172554;font-size:15px;line-height:1.45;font-weight:850;overflow-wrap:anywhere}
+#papers .test-item:hover:not([aria-disabled="true"]){transform:translateY(-3px);border-color:#a5b4fc!important;box-shadow:0 12px 22px rgba(59,72,160,.12)}
+#papers .test-item.unlocked{background:linear-gradient(145deg,#f0fdf8,#fff)!important;border-color:#b8ead7!important}
+#papers .test-item.unlocked:after{background:linear-gradient(180deg,#10b981,#14b8a6)}
+#papers .test-item.paid-locked{background:linear-gradient(145deg,#fff8e8,#fff)!important;border-color:#f1d49a!important}
+#papers .test-item.paid-locked:after{background:linear-gradient(180deg,#f59e0b,#f97316)}
+#papers .test-item.locked:not(.paid-locked){background:linear-gradient(145deg,#f8fafc,#fff)!important;border-color:#e2e8f0!important}
+#papers .unlocked-label,#papers .paid-locked-label,#papers .locked-label{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;border-radius:999px;font-size:11px;font-weight:900;white-space:nowrap}
+#papers .unlocked-label{background:#dcfce7;color:#15803d}
+#papers .paid-locked-label{background:#fef3c7;color:#92400e}
+#papers .locked-label:not(.paid-locked-label){background:#eef2f7;color:#64748b}
+#papers .test-item button{border-radius:9px!important;font-size:11px!important;font-weight:850!important;white-space:nowrap}
+/* Admin: active uploaded tests shown as selectable cards instead of a dense table. */
+.vk-delete-test-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.vk-delete-test-card{position:relative;min-width:0;padding:16px;border:1px solid #dce5f2;border-radius:16px;background:linear-gradient(145deg,#fff,#f7faff);box-shadow:0 7px 18px rgba(31,55,100,.06);overflow:hidden}
+.vk-delete-test-card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#2563eb,#8b5cf6,#ec4899)}
+.vk-delete-test-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+.vk-delete-test-index{width:35px;height:35px;display:grid;place-items:center;border-radius:11px;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:900}
+.vk-delete-test-select{display:inline-flex;align-items:center;gap:6px;color:#64748b;font-size:11px;font-weight:800;cursor:pointer}
+.vk-delete-test-select input{width:17px;height:17px;accent-color:#4f46e5}
+.vk-delete-test-card h4{margin:0 0 7px;color:#172554;font-size:15px;line-height:1.4;font-weight:900;overflow-wrap:anywhere}
+.vk-delete-test-series{margin:0;color:#64748b;font-size:12px;line-height:1.45;min-height:34px}
+.vk-delete-test-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.vk-delete-test-meta span{display:inline-flex;align-items:center;padding:6px 9px;border-radius:999px;font-size:10px;font-weight:900}
+.vk-delete-test-meta .is-free{background:#dcfce7;color:#15803d}
+.vk-delete-test-meta .is-paid{background:#ede9fe;color:#6d28d9}
+.vk-delete-test-meta .is-visible{background:#e0f2fe;color:#0369a1}
+@media(max-width:900px){.vk-delete-test-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#papers .paper-grid{grid-template-columns:1fr;gap:15px}#papers .paper-card{padding:19px 14px}#papers .test-list{grid-template-columns:1fr;gap:10px}#papers .test-item{min-height:105px;padding:14px 12px 12px 58px!important}.vk-delete-test-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.vk-delete-test-card{padding:12px}.vk-delete-test-card h4{font-size:13px}.vk-delete-test-series{font-size:10px}.vk-delete-test-meta span{font-size:9px;padding:5px 7px}}
+@media(max-width:380px){.vk-delete-test-grid{grid-template-columns:1fr}}
+</style>
+
 </head>
 
 
@@ -9567,7 +9611,7 @@ function vkRenderDeleteTests(){
   const rows=vkDeleteManagerTests.filter(t=>t.is_active===true&&(type==='all'||(type==='free'?t.is_free:!t.is_free))&&(!term||[t.title,t.topic_name,t.test_number,t.topic_test_number,seriesMap.get(t.test_series_id)].some(v=>String(v??'').toLowerCase().includes(term))));
   const count=document.getElementById('vkDeleteTestCount');if(count)count.textContent=`Showing ${rows.length} active tests`;
   if(!rows.length){host.innerHTML='<div class="vk-empty-state" style="padding:18px;text-align:center">No active tests found in this selection.</div>';return;}
-  host.innerHTML='<div class="table-wrap"><table style="min-width:700px"><thead><tr><th>Select</th><th>Test</th><th>Series</th><th>Type</th><th>Status</th></tr></thead><tbody>'+rows.map(t=>`<tr><td><input class="vk-delete-test-check" type="checkbox" value="${vkAdminEscape(t.id)}" style="width:18px;min-height:18px"></td><td>${vkAdminEscape(t.title||t.topic_name||('Test '+t.test_number))}</td><td>${vkAdminEscape(seriesMap.get(t.test_series_id)||'')}</td><td>${t.is_free?'Free':'Paid'}</td><td><span class="badge-active">Visible</span></td></tr>`).join('')+'</tbody></table></div>';
+  host.innerHTML='<div class="vk-delete-test-grid">'+rows.map((t,index)=>`<article class="vk-delete-test-card"><div class="vk-delete-test-card-top"><span class="vk-delete-test-index">${String(index+1).padStart(2,'0')}</span><label class="vk-delete-test-select" title="Select this test"><input class="vk-delete-test-check" type="checkbox" value="${vkAdminEscape(t.id)}"><span>Select</span></label></div><h4>${vkAdminEscape(t.title||t.topic_name||('Test '+t.test_number))}</h4><p class="vk-delete-test-series">${vkAdminEscape(seriesMap.get(t.test_series_id)||'Test Series')}</p><div class="vk-delete-test-meta"><span class="${t.is_free?'is-free':'is-paid'}">${t.is_free?'FREE TEST':'PAID TEST'}</span><span class="is-visible">● Published</span></div></article>`).join('')+'</div>';
 }
 function vkDeleteSelectAllVisible(checked){document.querySelectorAll('#vkDeleteTestRows .vk-delete-test-check').forEach(x=>x.checked=checked)}
 async function vkArchiveSelectedTests(){
