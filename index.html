@@ -2438,6 +2438,25 @@ body > footer p{
 .job-actions .btn{flex:1;text-align:center;justify-content:center;min-width:105px}
 .job-description{display:none;margin-top:12px;padding:12px;background:#f8fafc;border-radius:8px;white-space:pre-line;line-height:1.55;color:#475569;font-size:13px}
 .job-empty{grid-column:1/-1;text-align:center;padding:30px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;color:#64748b}
+.vk-job-detail-container{max-width:980px;padding-top:24px;padding-bottom:50px}
+.vk-job-back{border:1px solid #d7e1ef;background:#fff;color:#1d4ed8;padding:10px 15px;border-radius:10px;font-weight:800;cursor:pointer;margin-bottom:18px}
+.vk-job-detail-card{background:#fff;border:1px solid #dce5f3;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(37,99,235,.08)}
+.vk-job-detail-poster{display:block;width:100%;max-height:390px;object-fit:contain;background:#f3f6fb}
+.vk-job-detail-main{padding:clamp(16px,3vw,30px)}
+.vk-job-detail-main h1{font-size:clamp(24px,4vw,34px);line-height:1.2;color:#142b50;margin:12px 0 6px}
+.vk-job-detail-org{margin:0 0 18px;color:#64748b;font-weight:650}
+.vk-job-detail-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.vk-job-detail-meta div{padding:12px;border:1px solid #e4eaf3;border-radius:11px;background:#f8faff;color:#253858;overflow-wrap:anywhere}
+.vk-job-detail-meta b{display:block;color:#64748b;font-size:11px;margin-bottom:5px}
+.vk-job-detail-actions{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}
+.vk-job-detail-section{padding:16px 0;border-top:1px solid #e8edf5}
+.vk-job-detail-section h3{margin:0 0 8px;color:#1e3a65;font-size:17px}
+.vk-job-detail-section p{margin:0;color:#475569;white-space:pre-line;line-height:1.75;overflow-wrap:anywhere}
+.vk-job-ad-wrap{margin:22px 0;padding:12px 0;border-top:1px solid #edf0f5;border-bottom:1px solid #edf0f5;min-height:110px;text-align:center}
+.vk-job-ad-wrap>span{display:block;color:#94a3b8;font-size:10px;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.vk-job-detail-disclaimer{margin:18px 0 0;padding:12px;border-radius:10px;background:#fffaf0;color:#8a5a13;font-size:12px;line-height:1.6}
+@media(max-width:650px){.vk-job-detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.vk-job-detail-actions .btn{flex:1 1 100%;text-align:center;justify-content:center}}
+
 @media(max-width:900px){.jobs-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.jobs-toolbar,.jobs-list{grid-template-columns:1fr}.job-meta{grid-template-columns:1fr 1fr}.jobs-sort{margin-left:0;width:100%}}
 
@@ -4431,6 +4450,16 @@ id="solutions">
     </div>
     <p id="jobsStatus" style="color:#64748b;margin:0 0 14px">Loading jobs...</p>
     <div id="jobsList" class="jobs-list"></div>
+  </div>
+</div>
+
+<!-- =====================================================
+     JOB DETAILS PAGE - individual shareable job route
+===================================================== -->
+<div id="jobDetails" class="page">
+  <div class="container vk-job-detail-container">
+    <button class="vk-job-back" type="button" onclick="openJobs()">← Back to Government Jobs</button>
+    <div id="vkJobDetailContent"><div class="job-empty">Loading job details...</div></div>
   </div>
 </div>
 
@@ -11322,7 +11351,7 @@ function filterJobs(){
             <div><strong>Last Date</strong>${vkJobsDate(j.last_date)}</div>
           </div>
           <div class="job-actions">
-            <button class="btn btn-blue" type="button" onclick="toggleJobDescription('${vkJobsEscape(j.id)}')">View Details →</button>
+            <button class="btn btn-blue" type="button" onclick="openJobDetails('${vkJobsEscape(j.slug||j.id)}')">View Details →</button>
             <button class="btn btn-outline" type="button" onclick="shareJob('${vkJobsEscape(j.slug||j.id)}','${vkJobsEscape(j.title||'Government Job')}')">↗ Share</button>
           </div>
           <div class="job-description" id="jobDescription-${vkJobsEscape(j.id)}">${vkJobsEscape(detailParts||'Please read the official notification for complete details.')}${j.notification_number?'<br><br><b>Notification No:</b> '+vkJobsEscape(j.notification_number):''}${j.application_fee?'<br><b>Application Fee:</b> '+vkJobsEscape(j.application_fee):''}${safePdf?'<br><br><a href="'+vkJobsEscape(safePdf)+'" target="_blank" rel="noopener">Official Notification PDF ↗</a>':''}${safeApply?'<br><br><a href="'+vkJobsEscape(safeApply)+'" target="_blank" rel="noopener">Apply Online ↗</a>':''}</div>
@@ -11334,6 +11363,58 @@ async function shareJob(slug,title){
     const url=location.origin+'/#job?slug='+encodeURIComponent(slug);
     try{if(navigator.share){await navigator.share({title:title,text:'View this recruitment on VK EXAMS',url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast('Job link copied.');}else{window.prompt('Copy job link:',url);}}catch(e){if(e?.name!=='AbortError')window.prompt('Copy job link:',url);}
 }
+function vkJobSafeUrl(value){
+    const url=String(value||'').trim();
+    return /^https:\/\//i.test(url)?url:'';
+}
+function vkJobDetailSection(title,value){
+    if(!String(value||'').trim()) return '';
+    return `<section class="vk-job-detail-section"><h3>${vkJobsEscape(title)}</h3><p>${vkJobsEscape(value)}</p></section>`;
+}
+function vkRenderJobDetail(j){
+    if(!j) return '<div class="job-empty">Job notification not found or no longer active. <button class="btn btn-blue" onclick="openJobs()">View all jobs</button></div>';
+    const image=vkJobSafeUrl(j.image_url);
+    const pdf=vkJobSafeUrl(j.notification_url);
+    const apply=vkJobSafeUrl(j.apply_link);
+    const poster=image?`<img class="vk-job-detail-poster" src="${vkJobsEscape(image)}" alt="${vkJobsEscape(j.title||'Recruitment notification')}" onerror="this.style.display='none'">`:'';
+    const ad=`<div class="vk-job-ad-wrap" aria-label="Advertisement"><span>Advertisement</span><ins class="adsbygoogle" style="display:block;min-height:90px" data-ad-client="ca-pub-9830148964688603" data-ad-slot="7177891598" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+    return `<article class="vk-job-detail-card">${poster}<div class="vk-job-detail-main"><span class="job-tag">${vkJobsEscape(j.category||'Government Job')}</span><h1>${vkJobsEscape(j.title||'Government Recruitment')}</h1><p class="vk-job-detail-org">${vkJobsEscape(j.organization||'Department not specified')}</p>
+      <div class="vk-job-detail-meta"><div><b>Vacancies</b>${vkJobsEscape(j.posts||'See notification')}</div><div><b>Qualification</b>${vkJobsEscape(j.qualification||'See notification')}</div><div><b>Age Limit</b>${vkJobsEscape(j.age_limit||'See notification')}</div><div><b>Salary</b>${vkJobsEscape(j.salary||'As per notification')}</div><div><b>Notification Date</b>${vkJobsDate(j.notification_date)}</div><div><b>Last Date</b>${vkJobsDate(j.last_date)}</div></div>
+      <div class="vk-job-detail-actions">${pdf?`<a class="btn btn-outline" href="${vkJobsEscape(pdf)}" target="_blank" rel="noopener">Official Notification PDF ↗</a>`:''}${apply?`<a class="btn btn-blue" href="${vkJobsEscape(apply)}" target="_blank" rel="noopener">Apply Online ↗</a>`:''}<button class="btn btn-outline" type="button" onclick="shareJob('${vkJobsEscape(j.slug||j.id)}','${vkJobsEscape(j.title||'Government Job')}')">↗ Share Job</button></div>
+      ${ad}
+      ${vkJobDetailSection('Job Description & Eligibility',j.description)}${j.notification_number?vkJobDetailSection('Notification Number',j.notification_number):''}${j.application_fee?vkJobDetailSection('Application Fee',j.application_fee):''}${vkJobDetailSection('Selection Process',j.selection_process)}${vkJobDetailSection('Exam Pattern',j.exam_pattern)}${vkJobDetailSection('Syllabus',j.syllabus)}${vkJobDetailSection('Documents Required',j.documents_required)}${vkJobDetailSection('Important Instructions',j.important_instructions)}
+      <p class="vk-job-detail-disclaimer">Please verify dates, eligibility and application instructions in the official notification before applying.</p>
+    </div></article>`;
+}
+async function openJobDetails(slug,addHistory=true){
+    showPage('jobDetails',false);
+    if(addHistory) vkPushContextRoute('job',{slug:slug});
+    const host=document.getElementById('vkJobDetailContent');
+    if(host) host.innerHTML='<div class="job-empty">Loading job details...</div>';
+    if(!vkJobsCache.length) await loadJobs();
+    const key=String(slug||'');
+    const job=vkJobsCache.find(j=>String(j.slug||'')===key || String(j.id||'')===key);
+    if(host) host.innerHTML=vkRenderJobDetail(job);
+    if(job){
+      document.title=String(job.title||'Government Job')+' | VK EXAMS';
+      const ad=host?.querySelector('.adsbygoogle');
+      if(ad && !ad.getAttribute('data-adsbygoogle-status')){
+        try{(window.adsbygoogle=window.adsbygoogle||[]).push({});}catch(e){console.warn('Job page AdSense could not initialize:',e);}
+      }
+    }
+}
+function vkRestoreJobRoute(){
+    const raw=String(location.hash||'').replace(/^#/,'');
+    const route=raw.split('?')[0];
+    if(route==='job'){
+      const params=new URLSearchParams(raw.split('?')[1]||'');
+      openJobDetails(params.get('slug')||'',false);
+    }
+}
+window.addEventListener('hashchange',vkRestoreJobRoute);
+window.addEventListener('popstate',vkRestoreJobRoute);
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',vkRestoreJobRoute,{once:true});
+else setTimeout(vkRestoreJobRoute,0);
 function toggleJobDescription(id){
     const el=document.getElementById('jobDescription-'+id);
     if(el) el.style.display=el.style.display==='block'?'none':'block';
