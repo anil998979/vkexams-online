@@ -20122,6 +20122,14 @@ new MutationObserver(addHomeCard).observe(document.documentElement,{childList:tr
 @media(max-width:650px){#vkAppscOverlay{padding:20px 13px 40px}#vkAppscOverlay .va-paper-grid{grid-template-columns:1fr}#vkAppscOverlay .va-paper-card{min-height:190px}#vkAppscOverlay .va-hero{padding:20px}}
 </style>
 
+
+<style id="vk-hide-home-appsc-topicwise-banner-only">
+/* Hide only the APPSC Topic Wise Test Series promotional banner on the home page.
+   Keep the Endowment Topic Wise banner and all other course cards/features visible. */
+#home #vkHomepageExamCards button[data-vk-appsc-card="1"] {
+  display: none !important;
+}
+</style>
 </body>
 </html>
  
