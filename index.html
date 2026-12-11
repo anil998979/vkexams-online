@@ -3671,6 +3671,14 @@ button.va-topic-card:hover{transform:translateY(-5px)!important;box-shadow:0 16p
 @media(max-width:380px){.vk-delete-test-grid{grid-template-columns:1fr}}
 </style>
 
+<style id="vkFreePaperTabsStyle">
+.vk-free-paper-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.vk-free-paper-tabs button{border:1px solid #cbd8f4;border-radius:14px;padding:14px 18px;background:linear-gradient(135deg,#eef4ff,#f7f9ff);color:#173f8a;font-weight:800;font-size:15px;cursor:pointer;transition:.2s}
+.vk-free-paper-tabs button[data-paper="Paper 2"]{background:linear-gradient(135deg,#f3edff,#faf7ff);color:#6334ad;border-color:#dfd0fa}
+.vk-free-paper-tabs button.active{background:linear-gradient(135deg,#2459d3,#6744df);color:#fff;border-color:transparent;box-shadow:0 7px 18px rgba(50,80,180,.2)}
+.vk-free-paper-tabs button[data-paper="Paper 2"].active{background:linear-gradient(135deg,#7041cf,#9a4de0)}
+@media(max-width:520px){.vk-free-paper-tabs{gap:8px}.vk-free-paper-tabs button{padding:12px 8px;font-size:14px}}
+</style>
 </head>
 
 
@@ -3949,6 +3957,10 @@ Prepare from mobile, tablet or computer.
 <p>Choose a course and attempt free practice tests.</p>
 </div>
 
+<div id="freeMockPaperTabs" class="vk-free-paper-tabs" style="display:none;">
+    <button type="button" data-paper="Paper 1" onclick="openFreeMockTests(currentCourse,true,null,'Paper 1')">Paper 1</button>
+    <button type="button" data-paper="Paper 2" onclick="openFreeMockTests(currentCourse,true,null,'Paper 2')">Paper 2</button>
+</div>
 <div id="freeMockSearchWrap" class="free-mock-search" style="display:none;">
     <input id="freeMockSearchInput" type="search" placeholder="Search mock tests by topic or test name..." autocomplete="off" aria-label="Search free mock tests">
     <button type="button" onclick="clearFreeMockSearch()">Clear</button>
@@ -4636,12 +4648,12 @@ id="solutions">
           <select id="vkAdminCourse" onchange="vkAdminOnCourseChanged();vkAdminRefreshPaidQuestionHint()"><option value="">Loading courses...</option></select>
         </div>
         <div class="vk-admin-field" id="vkAdminPaperWrap" style="display:none">
-          <label for="vkAdminPaper">Paid Paper</label>
+          <label for="vkAdminPaper">Paper Category</label>
           <select id="vkAdminPaper" onchange="vkAdminOnCourseChanged()">
             <option value="Paper 1">Paper 1</option>
             <option value="Paper 2">Paper 2</option>
           </select>
-          <p class="vk-admin-hint">Test number is assigned automatically within the selected paper.</p>
+          <p class="vk-admin-hint">Free Mock Test numbers are assigned separately for Paper 1 and Paper 2.</p>
         </div>
         <div class="vk-admin-field" id="vkAdminFreeModeWrap">
           <label for="vkAdminFreeMode">Free Test Action</label>
@@ -4730,7 +4742,7 @@ id="solutions">
           <input id="vkAdminNegative" type="number" min="0" max="5" step="0.000001" value="0.333333">
         </div>
       </div>
-      <p id="vkAdminNamingHint" class="vk-admin-hint" style="margin-top:12px">Free tests receive automatic topic-wise titles, for example: Ramayanam - Test 2. Paid tests are numbered separately within each selected course test series.</p>
+      <p id="vkAdminNamingHint" class="vk-admin-hint" style="margin-top:12px">Free Mock Tests are numbered separately under Paper 1 and Paper 2. Paid tests are numbered separately within each selected course test series.</p>
     </div>
 
 
@@ -6047,7 +6059,7 @@ async function openFreeMocks(addHistory = true){
         } = await supabaseClient
             .from("tests")
             .select(
-                "id,title,test_number,topic_name,topic_test_number,duration_minutes,total_marks,is_free,created_at"
+                "id,title,test_number,topic_name,topic_test_number,paper_name,paper_test_number,duration_minutes,total_marks,is_free,created_at"
             )
             .eq(
                 "test_series_id",
@@ -6202,13 +6214,16 @@ async function openFreeMocks(addHistory = true){
 }
    
 
-async function openFreeMockTests(course, addHistory = true, selectedTestNumber = undefined){
+async function openFreeMockTests(course, addHistory = true, selectedTestNumber = undefined, selectedPaper = undefined){
 
     currentCourse = course;
     const routeTestNumber = new URLSearchParams((location.hash.split("?")[1] || "")).get("test");
     const requestedTestNumber = selectedTestNumber === undefined
         ? (Number(routeTestNumber) || null)
         : (Number(selectedTestNumber) || null);
+    const routePaper = new URLSearchParams((location.hash.split("?")[1] || "")).get("paper");
+    const requestedPaper = requestedTestNumber ? null :
+        (selectedPaper || routePaper || "Paper 1");
 
     /* Show the requested route immediately. On a browser refresh the
        data preload is asynchronous; activating the page before awaiting
@@ -6222,6 +6237,13 @@ async function openFreeMockTests(course, addHistory = true, selectedTestNumber =
     }
     const searchWrap = $("freeMockSearchWrap");
     const searchInput = $("freeMockSearchInput");
+    const paperTabs = $("freeMockPaperTabs");
+    if(paperTabs){
+        paperTabs.style.display=requestedTestNumber?"none":"grid";
+        paperTabs.querySelectorAll("button[data-paper]").forEach(btn=>{
+            btn.classList.toggle("active",btn.dataset.paper===requestedPaper);
+        });
+    }
     if(searchWrap) searchWrap.style.display = requestedTestNumber ? "none" : "flex";
     if(searchInput) searchInput.value = "";
     $("freeMockCourses").className = "free-mock-grid";
@@ -6239,7 +6261,8 @@ async function openFreeMockTests(course, addHistory = true, selectedTestNumber =
                 course: course
             },
             "",
-            "#freeMocks?course=" + encodeURIComponent(course) + (requestedTestNumber ? "&test=" + encodeURIComponent(requestedTestNumber) : "")
+            "#freeMocks?course=" + encodeURIComponent(course) +
+            (requestedTestNumber ? "&test=" + encodeURIComponent(requestedTestNumber) : "&paper=" + encodeURIComponent(requestedPaper))
         );
     }
 
@@ -6273,6 +6296,8 @@ async function openFreeMockTests(course, addHistory = true, selectedTestNumber =
 
     if(requestedTestNumber){
         tests = tests.filter(test => Number(test.test_number) === requestedTestNumber);
+    }else{
+        tests = tests.filter(test => (test.paper_name || "Paper 1") === requestedPaper);
     }
 
     const escapeText = function(value){
@@ -6309,12 +6334,12 @@ async function openFreeMockTests(course, addHistory = true, selectedTestNumber =
             // Student-facing title uses the topic-specific sequence.
             // Keep test_number unchanged as the internal unique test key.
             const topicName = vkAdminNormalizeFreeTopicName(test.topic_name || "");
-            const topicTestNumber = Number(test.topic_test_number);
+            const topicTestNumber = Number(test.paper_test_number || test.topic_test_number);
             const displayTitle = topicName && Number.isFinite(topicTestNumber) && topicTestNumber > 0
                 ? `${topicName} - Test ${topicTestNumber}`
                 : vkAdminNormalizeFreeTopicName(test.title || `Mock Test ${String(number).padStart(2,"0")}`);
             const title = escapeText(displayTitle);
-            const displayNumber = String(number).padStart(2,"0");
+            const displayNumber = String(Number(test.paper_test_number || number)).padStart(2,"0");
 
             html += `
             <article class="free-mock-card"
@@ -9701,13 +9726,21 @@ function vkAdminUpdatePaidSeriesControl(){
     const select=document.getElementById("vkAdminPaper");
     const label=wrap?.querySelector("label");
     const hint=wrap?.querySelector(".vk-admin-hint");
-    const choices=vkAdminPaidSeriesOptions(courseName);
     if(!wrap || !select) return;
-    // Preserve the selected paper when this function is called again.
-    // The paper select itself triggers vkAdminOnCourseChanged(), which also
-    // refreshes this control; without preservation it always jumps back to Paper 1.
+    const isPaid=document.getElementById("vkAdminTestType")?.value==="paid";
     const previouslySelectedPaper=String(select.value || "").trim();
-    wrap.style.display=document.getElementById("vkAdminTestType")?.value==="paid" && choices.length ? "block" : "none";
+
+    if(!isPaid){
+        wrap.style.display="block";
+        if(label) label.textContent="Paper Category";
+        select.innerHTML='<option value="Paper 1">Paper 1</option><option value="Paper 2">Paper 2</option>';
+        select.value=["Paper 1","Paper 2"].includes(previouslySelectedPaper)?previouslySelectedPaper:"Paper 1";
+        if(hint) hint.textContent="Free Mock Test numbering is maintained separately for each Paper.";
+        return;
+    }
+
+    const choices=vkAdminPaidSeriesOptions(courseName);
+    wrap.style.display=choices.length ? "block" : "none";
     if(label) label.textContent=courseName==="High Court" ? "Exam" : courseName==="APPSC" ? "APPSC Test Type" : courseName==="APPSC Topic Wise Test Series" ? "Choose Your Test" : "Paid Paper";
     select.innerHTML=choices.map(item=>`<option value="${vkAdminEscape(item.value)}">${vkAdminEscape(item.label)}</option>`).join("");
     if(choices.some(item=>item.value===previouslySelectedPaper)) select.value=previouslySelectedPaper;
@@ -9717,9 +9750,7 @@ function vkAdminUpdatePaidSeriesControl(){
           : courseName==="APPSC"
           ? "APPSC paid tests are organized under Screening Test only."
           : courseName==="High Court"
-          ? "High Court paid tests are organized under one High Court Exam series."
-          : courseName==="Endowment Topic Wise Test Series"
-          ? (courseName==="APPSC Topic Wise Test Series" ? "Choose Screening Test or Mains Test. Enter the topic as the Test Name and upload up to 300 questions using the standard Paid Test Builder." : "Choose Paper 1 or Paper 2. Add a test name and upload up to 300 questions using the standard Paid Test Builder.")
+          ? "Choose the appropriate exam category for this paid test."
           : "Test number is assigned automatically within the selected paper.";
     }
 }
@@ -9883,7 +9914,7 @@ async function vkAdminLoadFreeTests(){
         if(se)throw se;
         if(!series)throw new Error("Free Mock Tests series was not found for this course.");
         const {data:tests,error:te}=await supabaseClient.from("tests")
-            .select("id,title,test_number,topic_name,topic_test_number,duration_minutes,total_marks,is_active")
+            .select("id,title,test_number,topic_name,topic_test_number,paper_name,paper_test_number,duration_minutes,total_marks,is_active")
             .eq("test_series_id",series.id).eq("is_free",true).order("test_number",{ascending:true});
         if(te)throw te;
         vkAdminFreeTestsCache=tests||[];
@@ -9891,10 +9922,12 @@ async function vkAdminLoadFreeTests(){
             vkAdminFreeTestsCache.map(t=>{
                 const cleanTopic = vkAdminNormalizeFreeTopicName(t.topic_name || "");
                 const topicNumber = Number(t.topic_test_number);
-                const title = cleanTopic && Number.isFinite(topicNumber) && topicNumber > 0
-                    ? `${cleanTopic} - Test ${topicNumber}`
+                const paperNumber=Number(t.paper_test_number);
+                const displayNumber=Number.isFinite(paperNumber)&&paperNumber>0?paperNumber:topicNumber;
+                const title = cleanTopic && Number.isFinite(displayNumber) && displayNumber > 0
+                    ? `${cleanTopic} - Test ${displayNumber}`
                     : vkAdminNormalizeFreeTopicName(t.title || ("Free Mock " + (t.test_number || "")));
-                return `<option value="${t.id}">${vkAdminEscape(title)} · ${t.is_active?"Published":"Draft"}</option>`;
+                return `<option value="${t.id}">${vkAdminEscape(t.paper_name||"Paper 1")} · ${vkAdminEscape(title)} · ${t.is_active?"Published":"Draft"}</option>`;
             }).join("");
         if(!vkAdminFreeTestsCache.length)testSelect.innerHTML='<option value="">No existing free tests found</option>';
     }catch(e){
@@ -9914,6 +9947,9 @@ async function vkAdminLoadFreeTestForEdit(){
         const result=Array.isArray(data)?data[0]:data;
         if(!result||!Array.isArray(result.questions))throw new Error("Test data was not returned by vk_admin_get_free_test_for_edit.");
         vkAdminEditingFreeTestId=id;
+        const selectedFreeTest=vkAdminFreeTestsCache.find(t=>String(t.id)===String(id));
+        const paperSelect=document.getElementById("vkAdminPaper");
+        if(paperSelect && selectedFreeTest?.paper_name) paperSelect.value=selectedFreeTest.paper_name;
         document.getElementById("vkAdminDuration").value=result.duration_minutes||30;
         document.getElementById("vkAdminNegative").value=result.negative_marks??0.333333;
         const topic=document.getElementById("vkAdminTopic");
@@ -11036,13 +11072,15 @@ if(!isPaid && freeMode === "edit" && !freeEditTopicName){
             p_duration_minutes:duration,
             p_negative_marks:negativeMarks,
             p_questions:questions,
-            p_topic_name:freeEditTopicName
+            p_topic_name:freeEditTopicName,
+            p_paper_name:paperName
         } : {
             p_course_name:courseName,
             p_topic_name:topicName,
             p_duration_minutes:duration,
             p_negative_marks:negativeMarks,
-            p_questions:questions
+            p_questions:questions,
+            p_paper_name:paperName
         });
         const {data,error} = await supabaseClient.rpc(rpcName,rpcArgs);
         if(error) throw error;
