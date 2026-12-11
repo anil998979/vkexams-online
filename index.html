@@ -6223,7 +6223,7 @@ async function openFreeMockTests(course, addHistory = true, selectedTestNumber =
         : (Number(selectedTestNumber) || null);
     const routePaper = new URLSearchParams((location.hash.split("?")[1] || "")).get("paper");
     const requestedPaper = requestedTestNumber ? null :
-        (selectedPaper || routePaper || "Paper 1");
+        (selectedPaper || routePaper || "Paper 2");
 
     /* Show the requested route immediately. On a browser refresh the
        data preload is asynchronous; activating the page before awaiting
