@@ -154,6 +154,16 @@ input:focus,select:focus,textarea:focus{outline:3px solid #dfe7ff;border-color:#
 .sa-nested-accordion[open] .sa-nested-chevron{transform:rotate(180deg)}
 .sa-nested-content{padding:14px 0 0}
 @media(max-width:700px){.sa-accordion-summary{padding:15px}.sa-accordion-content{padding:0 14px 15px}.sa-accordion-summary .sa-manage-head{align-items:flex-start}.sa-accordion-summary:after{right:12px}}
+
+/* Jobs management upload, filters and expiry tools */
+#jobsTab .job-tools{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:12px 0}
+#jobsTab .job-tools input,#jobsTab .job-tools select{min-width:170px;flex:1}
+#jobsTab .job-image-upload{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px;border:1px dashed #cbd7ea;border-radius:12px;background:#f8faff;grid-column:1/-1}
+#jobsTab .job-image-upload img{width:110px;height:76px;object-fit:contain;background:#fff;border:1px solid #dbe3f0;border-radius:9px;padding:4px}
+#jobsTab .job-image-upload .job-upload-copy{flex:1;min-width:180px}
+#jobsTab .job-status-expired{display:inline-block;padding:5px 8px;border-radius:20px;background:#fff0f1;color:#b4233b;font-size:11px;font-weight:800}
+#jobsTab .job-status-active{display:inline-block;padding:5px 8px;border-radius:20px;background:#e8f8ef;color:#087b4e;font-size:11px;font-weight:800}
+@media(max-width:600px){#jobsTab .job-tools>*{width:100%;min-width:0!important}}
 </style>
 <style id="sa-dashboard-layout-fixes">
 /* Keep inactive dashboard panels hidden even when management panels use display:grid. */
@@ -355,6 +365,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #dfe7ff;border-color:#
 <input id="jobApplyLink" placeholder="Official Apply URL (https://...)">
 <input id="jobNotificationUrl" placeholder="Official Notification PDF / URL">
 <input id="jobImageUrl" placeholder="Job Thumbnail Image URL (https://...)">
+<div class="job-image-upload"><div class="job-upload-copy"><b>Upload Job Poster / Thumbnail</b><div class="small muted">JPG, PNG or WEBP · Maximum 3 MB. Upload replaces the current poster.</div><input id="jobImageFile" type="file" accept="image/png,image/jpeg,image/webp"><p id="jobImageUploadMsg" class="small muted" aria-live="polite"></p></div><img id="jobImagePreview" alt="Job poster preview" hidden></div>
 <input id="jobNotificationNumber" placeholder="Notification Number (optional)">
 <input id="jobApplicationFee" placeholder="Application Fee (optional)">
 <input id="jobSelectionProcess" placeholder="Selection Process (optional)">
@@ -369,6 +380,7 @@ input:focus,select:focus,textarea:focus{outline:3px solid #dfe7ff;border-color:#
 <div class="toolbar"><button class="btn primary" onclick="saveAdminJob()">Save Job</button><button class="btn" onclick="resetJobForm()">Cancel</button></div>
 <p id="jobFormMsg" class="small muted"></p>
 </div>
+<div class="job-tools"><input id="adminJobSearch" type="search" placeholder="Search job title or organization" oninput="renderAdminJobs()"><select id="adminJobFilter" onchange="renderAdminJobs()"><option value="all">All jobs</option><option value="active">Active jobs</option><option value="draft">Draft jobs</option><option value="expired">Expired jobs</option></select><span id="adminJobCount" class="small muted"></span></div>
 <div class="tablewrap"><table><thead><tr><th>Title</th><th>Organization</th><th>Category</th><th>Source</th><th>Last Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminJobRows"></tbody></table></div>
 </section>
 <section id="cleanupTab" class="panel section hidden">
@@ -487,25 +499,76 @@ async function deleteCleanup(){
   await loadDashboard();
 }
 let adminJobs=[];
+function adminJobIsExpired(j){
+ const last=String(j.last_date||'').slice(0,10);
+ const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+ return j.status==='expired'||(!!last && last < today);
+}
 async function loadAdminJobs(){
  const body=$('adminJobRows');if(!body)return;body.innerHTML='<tr><td colspan="7">Loading…</td></tr>';
- const {data,error}=await sb.from('jobs').select('*').order('created_at',{ascending:false}).limit(300);
+ const {data,error}=await sb.from('jobs').select('*').order('created_at',{ascending:false}).limit(500);
  if(error){body.innerHTML='<tr><td colspan="7">Load failed: '+esc(error.message)+'</td></tr>';return}
- adminJobs=data||[];
- body.innerHTML=adminJobs.map(j=>`<tr><td>${esc(j.title)}</td><td>${esc(j.organization)}</td><td>${esc(j.category)}</td><td>${esc(j.source_type||'manual')}</td><td>${esc(j.last_date||'—')}</td><td>${esc(j.status)}</td><td><button class="btn" onclick="editAdminJob('${j.id}')">Edit</button> <button class="btn danger" onclick="deleteAdminJob('${j.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="7">No job notifications yet.</td></tr>';
+ adminJobs=data||[];renderAdminJobs();
 }
-function resetJobForm(){ $('jobForm').classList.remove('hidden');$('jobFormTitle').textContent='Add Job Notification';$('jobId').value='';['jobTitle','jobOrg','jobPosts','jobQualification','jobAge','jobSalary','jobNotificationDate','jobLastDate','jobApplyLink','jobNotificationUrl','jobImageUrl','jobNotificationNumber','jobApplicationFee','jobSelectionProcess','jobExamPattern','jobSyllabus','jobDocumentsRequired','jobImportantInstructions','jobSourceUrl','jobDescription'].forEach(id=>$(id).value='');$('jobCategory').value='APPSC';$('jobApplyMode').value='Online';$('jobStatus').value='draft';$('jobSourceType').value='manual';$('jobFormMsg').textContent='';}
-function editAdminJob(id){const j=adminJobs.find(x=>x.id===id);if(!j)return;resetJobForm();$('jobFormTitle').textContent='Edit Job Notification';$('jobId').value=j.id;$('jobTitle').value=j.title||'';$('jobOrg').value=j.organization||'';$('jobCategory').value=j.category||'Other';$('jobPosts').value=j.posts||'';$('jobQualification').value=j.qualification||'';$('jobAge').value=j.age_limit||'';$('jobSalary').value=j.salary||'';$('jobNotificationDate').value=j.notification_date||'';$('jobLastDate').value=j.last_date||'';$('jobApplyMode').value=j.apply_mode||'Online';$('jobStatus').value=j.status||'draft';$('jobApplyLink').value=j.apply_link||'';$('jobNotificationUrl').value=j.notification_url||'';$('jobImageUrl').value=j.image_url||'';$('jobNotificationNumber').value=j.notification_number||'';$('jobApplicationFee').value=j.application_fee||'';$('jobSelectionProcess').value=j.selection_process||'';$('jobExamPattern').value=j.exam_pattern||'';$('jobSyllabus').value=j.syllabus||'';$('jobDocumentsRequired').value=j.documents_required||'';$('jobImportantInstructions').value=j.important_instructions||'';$('jobSourceUrl').value=j.source_url||'';$('jobSourceType').value=j.source_type||'manual';$('jobDescription').value=j.description||'';}
+function renderAdminJobs(){
+ const body=$('adminJobRows');if(!body)return;
+ const q=($('adminJobSearch')?.value||'').trim().toLowerCase();
+ const filter=$('adminJobFilter')?.value||'all';
+ const rows=adminJobs.filter(j=>{
+  const matchesText=!q||[j.title,j.organization,j.category].some(v=>String(v||'').toLowerCase().includes(q));
+  const expired=adminJobIsExpired(j);
+  const matchesFilter=filter==='all'||(filter==='expired'?expired:filter==='active'?(j.status==='active'&&!expired):j.status===filter);
+  return matchesText&&matchesFilter;
+ });
+ $('adminJobCount').textContent=rows.length+' shown · '+adminJobs.length+' total';
+ body.innerHTML=rows.map(j=>{const expired=adminJobIsExpired(j);const status=expired?'Expired':(j.status||'draft');return `<tr><td>${esc(j.title)}</td><td>${esc(j.organization)}</td><td>${esc(j.category)}</td><td>${esc(j.source_type||'manual')}</td><td>${esc(j.last_date||'—')}</td><td>${expired?'<span class="job-status-expired">Expired</span>':status==='active'?'<span class="job-status-active">Active</span>':esc(status)}</td><td><button class="btn action-btn" onclick="editAdminJob('${j.id}')">Edit</button> <button class="btn action-btn danger" onclick="deleteAdminJob('${j.id}')">Delete</button></td></tr>`}).join('')||'<tr><td colspan="7">No matching job notifications.</td></tr>';
+}
+function resetJobForm(){
+ $('jobForm').classList.remove('hidden');$('jobFormTitle').textContent='Add Job Notification';$('jobId').value='';
+ ['jobTitle','jobOrg','jobPosts','jobQualification','jobAge','jobSalary','jobNotificationDate','jobLastDate','jobApplyLink','jobNotificationUrl','jobImageUrl','jobNotificationNumber','jobApplicationFee','jobSelectionProcess','jobExamPattern','jobSyllabus','jobDocumentsRequired','jobImportantInstructions','jobSourceUrl','jobDescription'].forEach(id=>$(id).value='');
+ $('jobImageFile').value='';$('jobImagePreview').hidden=true;$('jobImagePreview').removeAttribute('src');$('jobImageUploadMsg').textContent='';
+ $('jobCategory').value='APPSC';$('jobApplyMode').value='Online';$('jobStatus').value='draft';$('jobSourceType').value='manual';$('jobFormMsg').textContent='';
+}
+function editAdminJob(id){
+ const j=adminJobs.find(x=>String(x.id)===String(id));if(!j)return;resetJobForm();$('jobFormTitle').textContent='Edit Job Notification';$('jobId').value=j.id;
+ $('jobTitle').value=j.title||'';$('jobOrg').value=j.organization||'';$('jobCategory').value=j.category||'Other';$('jobPosts').value=j.posts||'';$('jobQualification').value=j.qualification||'';$('jobAge').value=j.age_limit||'';$('jobSalary').value=j.salary||'';$('jobNotificationDate').value=j.notification_date||'';$('jobLastDate').value=j.last_date||'';$('jobApplyMode').value=j.apply_mode||'Online';$('jobStatus').value=j.status||'draft';$('jobApplyLink').value=j.apply_link||'';$('jobNotificationUrl').value=j.notification_url||'';$('jobImageUrl').value=j.image_url||'';$('jobNotificationNumber').value=j.notification_number||'';$('jobApplicationFee').value=j.application_fee||'';$('jobSelectionProcess').value=j.selection_process||'';$('jobExamPattern').value=j.exam_pattern||'';$('jobSyllabus').value=j.syllabus||'';$('jobDocumentsRequired').value=j.documents_required||'';$('jobImportantInstructions').value=j.important_instructions||'';$('jobSourceUrl').value=j.source_url||'';$('jobSourceType').value=j.source_type||'manual';$('jobDescription').value=j.description||'';
+ if(j.image_url){$('jobImagePreview').src=j.image_url;$('jobImagePreview').hidden=false;}
+ $('jobForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saUploadJobPoster(file){
+ if(!file)return null;
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024){throw new Error('Choose PNG/JPG/WEBP up to 3 MB.');}
+ const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';
+ const path='jobs/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.'+ext;
+ const {error}=await sb.storage.from('vk-category-icons').upload(path,file,{upsert:false,contentType:file.type});
+ if(error)throw error;
+ return sb.storage.from('vk-category-icons').getPublicUrl(path).data.publicUrl;
+}
 async function saveAdminJob(){
  const title=$('jobTitle').value.trim(),organization=$('jobOrg').value.trim();
  if(!title||!organization){$('jobFormMsg').textContent='Title and Organization are required.';return}
- const row={title,organization,category:$('jobCategory').value,posts:$('jobPosts').value.trim(),qualification:$('jobQualification').value.trim(),age_limit:$('jobAge').value.trim(),salary:$('jobSalary').value.trim(),notification_date:$('jobNotificationDate').value||null,last_date:$('jobLastDate').value||null,apply_mode:$('jobApplyMode').value,status:$('jobStatus').value,apply_link:$('jobApplyLink').value.trim()||null,notification_url:$('jobNotificationUrl').value.trim()||null,image_url:$('jobImageUrl').value.trim()||null,notification_number:$('jobNotificationNumber').value.trim()||null,application_fee:$('jobApplicationFee').value.trim()||null,selection_process:$('jobSelectionProcess').value.trim()||null,exam_pattern:$('jobExamPattern').value.trim()||null,syllabus:$('jobSyllabus').value.trim()||null,documents_required:$('jobDocumentsRequired').value.trim()||null,important_instructions:$('jobImportantInstructions').value.trim()||null,source_url:$('jobSourceUrl').value.trim()||null,source_type:$('jobSourceType').value,description:$('jobDescription').value.trim(),updated_at:new Date().toISOString()};
  const id=$('jobId').value;$('jobFormMsg').textContent='Saving…';
+ let imageUrl=$('jobImageUrl').value.trim()||null;const imageFile=$('jobImageFile').files[0];
+ if(imageFile){$('jobImageUploadMsg').textContent='Uploading poster…';try{imageUrl=await saUploadJobPoster(imageFile);$('jobImageUrl').value=imageUrl;$('jobImageUploadMsg').textContent='Poster uploaded successfully.';}catch(e){$('jobFormMsg').textContent='Image upload failed: '+(e.message||String(e));$('jobImageUploadMsg').textContent='Upload failed.';return}}
+ const row={title,organization,category:$('jobCategory').value,posts:$('jobPosts').value.trim(),qualification:$('jobQualification').value.trim(),age_limit:$('jobAge').value.trim(),salary:$('jobSalary').value.trim(),notification_date:$('jobNotificationDate').value||null,last_date:$('jobLastDate').value||null,apply_mode:$('jobApplyMode').value,status:$('jobStatus').value,apply_link:$('jobApplyLink').value.trim()||null,notification_url:$('jobNotificationUrl').value.trim()||null,image_url:imageUrl,notification_number:$('jobNotificationNumber').value.trim()||null,application_fee:$('jobApplicationFee').value.trim()||null,selection_process:$('jobSelectionProcess').value.trim()||null,exam_pattern:$('jobExamPattern').value.trim()||null,syllabus:$('jobSyllabus').value.trim()||null,documents_required:$('jobDocumentsRequired').value.trim()||null,important_instructions:$('jobImportantInstructions').value.trim()||null,source_url:$('jobSourceUrl').value.trim()||null,source_type:$('jobSourceType').value,description:$('jobDescription').value.trim(),updated_at:new Date().toISOString()};
  const result=id?await sb.from('jobs').update(row).eq('id',id):await sb.from('jobs').insert(row);
  if(result.error){$('jobFormMsg').textContent='Save failed: '+result.error.message;return}
  $('jobFormMsg').textContent='Saved successfully.';await logSuperAdminAction(id?'job_updated':'job_created','jobs',id||null,{title,organization});await loadAdminJobs();$('jobForm').classList.add('hidden');
 }
-async function deleteAdminJob(id){const j=adminJobs.find(x=>x.id===id);if(!j||!confirm('Delete job notification: '+j.title+'?'))return;const {error}=await sb.from('jobs').delete().eq('id',id);if(error){alert('Delete failed: '+error.message);return}await logSuperAdminAction('job_deleted','jobs',id,{title:j.title});await loadAdminJobs()}
+async function deleteAdminJob(id){
+ const j=adminJobs.find(x=>String(x.id)===String(id));if(!j||!confirm('Permanently delete job notification: '+j.title+'? This cannot be undone.'))return;
+ const {error}=await sb.from('jobs').delete().eq('id',id);
+ if(error){alert('Delete failed: '+error.message);return}
+ await logSuperAdminAction('job_deleted','jobs',id,{title:j.title,was_expired:adminJobIsExpired(j)});await loadAdminJobs();
+}
+document.addEventListener('change',e=>{
+ if(e.target&&e.target.id==='jobImageFile'){
+  const file=e.target.files&&e.target.files[0],preview=$('jobImagePreview');
+  if(!file){preview.hidden=true;preview.removeAttribute('src');return}
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>3*1024*1024){alert('Choose PNG/JPG/WEBP up to 3 MB.');e.target.value='';preview.hidden=true;return}
+  preview.src=URL.createObjectURL(file);preview.hidden=false;$('jobImageUploadMsg').textContent='Ready to upload: '+file.name;
+ }
+});
 function exportCurrent(){let table=$(currentTab).querySelector('table');if(!table){alert('No table to export');return}let rows=[...table.querySelectorAll('tr')].map(r=>[...r.children].map(c=>'"'+c.innerText.replace(/"/g,'""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows],{type:'text/csv;charset=utf-8'}));a.download='vk-exams-'+currentTab+'.csv';a.click();URL.revokeObjectURL(a.href)}
 
 let managedStudents=[];
