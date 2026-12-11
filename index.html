@@ -2417,36 +2417,25 @@ body > footer p{
 /* =====================================================
    JOBS PAGE
 ===================================================== */
-.jobs-page-shell{max-width:1180px!important;padding-top:20px;padding-bottom:48px}
-.jobs-hero{position:relative;overflow:hidden;border-radius:20px;padding:27px 30px;margin:14px 0 18px;color:#fff;background:linear-gradient(115deg,#123c9d 0%,#3159e9 48%,#713ce0 100%);box-shadow:0 14px 34px rgba(45,75,190,.2)}
-.jobs-hero:after{content:'💼';position:absolute;right:34px;top:50%;transform:translateY(-50%);font-size:76px;opacity:.18;pointer-events:none}
-.jobs-hero h1{margin:0 0 7px;font-size:clamp(23px,3vw,32px);font-weight:900;letter-spacing:-.4px;color:#fff}
-.jobs-hero p{margin:0;color:rgba(255,255,255,.9);font-size:13px;max-width:650px;line-height:1.6}
-.jobs-hero-stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.jobs-hero-stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:750;backdrop-filter:blur(5px)}
-.jobs-toolbar{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:12px;margin:18px 0 12px}
+.jobs-toolbar{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:20px 0}
 .jobs-input,.jobs-select{width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#172033;box-shadow:0 2px 8px rgba(30,64,175,.04)}
-.jobs-category-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 16px}
-.jobs-filter-chip{border:1px solid #dbe3f0;border-radius:999px;background:#fff;color:#334155;padding:8px 14px;font-weight:750;font-size:12px;cursor:pointer;transition:.18s}
-.jobs-filter-chip:hover{border-color:#4565ee;color:#3152d9;transform:translateY(-1px)}
-.jobs-filter-chip.active{background:linear-gradient(110deg,#2456df,#7040df);color:#fff;border-color:transparent;box-shadow:0 5px 13px rgba(65,83,210,.2)}
-.jobs-list-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0 12px}
-.jobs-list-heading h2{font-size:19px;color:#172b50;margin:0;font-weight:900}
-.jobs-sort{min-width:155px;padding:9px 12px;border:1px solid #dbe3f0;border-radius:10px;background:#fff;color:#334155}
-.jobs-content-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(245px,.9fr);gap:20px;align-items:start}.jobs-main-column{min-width:0}.jobs-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}.jobs-sidebar{display:grid;gap:15px}.jobs-sidebar-card{background:#fff;border:1px solid #e1e8f4;border-radius:15px;padding:16px;box-shadow:0 7px 22px rgba(37,67,150,.06)}.jobs-sidebar-card h3{margin:0 0 12px;color:#1b3158;font-size:16px}.jobs-sidebar-item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #edf1f7;background:transparent;padding:10px 0;color:#263b61;font-size:12px;line-height:1.45;font-weight:750;cursor:pointer}.jobs-sidebar-item:last-child{border-bottom:0}.jobs-sidebar-item:hover{color:#3157dd}.jobs-sidebar-item small{display:block;color:#8491a6;font-size:10px;font-weight:600;margin-top:4px}.jobs-sidebar-chips{display:flex;gap:7px;flex-wrap:wrap}.jobs-sidebar-chips button{border:1px solid #e0e7f3;border-radius:999px;background:#f8faff;color:#38517b;padding:7px 10px;font-size:11px;font-weight:750;cursor:pointer}
-.job-card{background:#fff;border:1px solid #dce5f3;border-radius:16px;overflow:hidden;box-shadow:0 7px 22px rgba(37,67,150,.08);display:flex;flex-direction:column;min-width:0;transition:transform .2s,box-shadow .2s}
-.job-card:hover{transform:translateY(-3px);box-shadow:0 13px 28px rgba(37,67,150,.14)}
-.job-poster{width:100%;aspect-ratio:16/8.8;object-fit:cover;display:block;background:linear-gradient(135deg,#123b9c,#6d42d9)}
-.job-poster-fallback{width:100%;aspect-ratio:16/8.8;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#fff;background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.2),transparent 28%),linear-gradient(125deg,#163eaa,#3f55dc 58%,#7540d5);font-size:18px;line-height:1.35;font-weight:900}
-.job-card h3{color:#10254b;font-size:16px;line-height:1.35;margin:8px 13px 5px;min-height:43px}
-.job-card-body{padding:0 13px 13px;display:flex;flex-direction:column;flex:1}
-.job-org{color:#64748b;font-size:11px;line-height:1.4;margin:0 13px 8px}
-.job-card .job-tag{display:inline-flex;align-self:flex-start;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:850;margin:11px 13px 0}
-.job-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:11px 0;font-size:11px}
-.job-meta div{background:#f6f8fd;border:1px solid #e5ebf6;border-radius:9px;padding:8px;min-width:0;overflow-wrap:anywhere;line-height:1.35}
-.job-meta strong{display:block;color:#52627b;margin-bottom:4px;font-size:10px;text-transform:uppercase;letter-spacing:.25px}
-.job-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:5px}
-.job-actions .btn{flex:1;text-align:center;justify-content:center;min-width:95px;font-size:12px;padding:10px 8px}
+.jobs-filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 18px}
+.jobs-filter-chip{border:1px solid #dbe3f0;border-radius:999px;background:#fff;color:#334155;padding:8px 14px;font-weight:700;font-size:13px}
+.jobs-filter-chip.active{background:#2563eb;color:#fff;border-color:#2563eb}
+.jobs-sort{margin-left:auto;min-width:155px;padding:9px 12px;border:1px solid #dbe3f0;border-radius:10px;background:#fff}
+.jobs-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.job-card{background:#fff;border:1px solid #dce5f3;border-radius:15px;overflow:hidden;box-shadow:0 7px 20px rgba(37,99,235,.08);display:flex;flex-direction:column;min-width:0}
+.job-card h3{color:#10254b;font-size:17px;line-height:1.3;margin:10px 12px 5px}
+.job-poster{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:linear-gradient(135deg,#123b9c,#6d42d9);}
+.job-poster-fallback{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;color:#fff;background:linear-gradient(135deg,#123b9c,#6944d8);font-size:22px;font-weight:900}
+.job-card-body{padding:0 12px 13px;display:flex;flex-direction:column;flex:1}
+.job-org{color:#64748b;font-size:12px;line-height:1.4;margin:0 12px 9px}
+.job-tag{display:inline-block;align-self:flex-start;background:#eff6ff;color:#1d4ed8;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;margin:10px 12px 0}
+.job-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;font-size:12px}
+.job-meta div{background:#f5f7fc;border:1px solid #e7edf7;border-radius:8px;padding:8px;min-width:0;overflow-wrap:anywhere}
+.job-meta strong{display:block;color:#475569;margin-bottom:3px;font-size:11px}
+.job-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px}
+.job-actions .btn{flex:1;text-align:center;justify-content:center;min-width:105px}
 .job-description{display:none;margin-top:12px;padding:12px;background:#f8fafc;border-radius:8px;white-space:pre-line;line-height:1.55;color:#475569;font-size:13px}
 .job-empty{grid-column:1/-1;text-align:center;padding:30px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;color:#64748b}
 .vk-job-detail-container{max-width:980px;padding-top:24px;padding-bottom:50px}
@@ -2468,9 +2457,8 @@ body > footer p{
 .vk-job-detail-disclaimer{margin:18px 0 0;padding:12px;border-radius:10px;background:#fffaf0;color:#8a5a13;font-size:12px;line-height:1.6}
 @media(max-width:650px){.vk-job-detail-meta{grid-template-columns:repeat(2,minmax(0,1fr))}.vk-job-detail-actions .btn{flex:1 1 100%;text-align:center;justify-content:center}}
 
-@media(max-width:900px){.jobs-content-layout{grid-template-columns:1fr}.jobs-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:650px){.jobs-page-shell{padding-top:12px}.jobs-hero{padding:22px 18px;border-radius:16px}.jobs-hero:after{right:14px;font-size:54px}.jobs-toolbar,.jobs-list{grid-template-columns:1fr}.jobs-sidebar{grid-template-columns:1fr}.job-meta{grid-template-columns:1fr 1fr}.jobs-sort{margin-left:0;width:100%}.jobs-list-heading{align-items:flex-start;flex-direction:column}.job-card h3{min-height:0}}
-@media(max-width:420px){.jobs-hero-stats{gap:6px}.jobs-hero-stat{font-size:10px;padding:7px 8px}.jobs-list{gap:13px}.job-poster,.job-poster-fallback{aspect-ratio:16/8}.job-poster-fallback{font-size:16px}}
+@media(max-width:900px){.jobs-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.jobs-toolbar,.jobs-list{grid-template-columns:1fr}.job-meta{grid-template-columns:1fr 1fr}.jobs-sort{margin-left:0;width:100%}}
 
 
 /* =====================================================
@@ -2665,9 +2653,14 @@ body > footer p{
 .vk-admin-btn-primary{background:#0f766e;color:#fff}
 .vk-admin-btn-secondary{background:#e2e8f0;color:#0f172a}
 .vk-admin-btn-danger{background:#fee2e2;color:#991b1b}
-.vk-admin-status{margin-top:14px;padding:12px;border-radius:10px;display:none;white-space:pre-wrap}
-.vk-admin-status.ok{display:block;background:#ecfdf5;color:#065f46}
-.vk-admin-status.error{display:block;background:#fef2f2;color:#991b1b}
+.vk-admin-status{margin-top:14px;padding:14px 16px;border-radius:12px;display:none;white-space:pre-wrap;line-height:1.5;border:1px solid transparent;animation:vkStatusIn .22s ease-out}
+.vk-admin-status.ok{display:block;background:linear-gradient(135deg,#ecfdf5,#f0fdf9);color:#065f46;border-color:#a7f3d0}
+.vk-admin-status.error{display:block;background:#fef2f2;color:#991b1b;border-color:#fecaca}
+.vk-admin-status .vk-status-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:900;margin-bottom:4px}
+.vk-admin-status .vk-status-check{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#059669;color:#fff;font-size:16px;flex:0 0 25px}
+.vk-admin-status.error .vk-status-title{color:#991b1b}
+.vk-admin-status.error .vk-status-check{background:#dc2626}
+@keyframes vkStatusIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.vk-admin-grid,.vk-admin-options{grid-template-columns:1fr}.vk-admin-panel{padding:16px}.vk-admin-wrap{padding:16px 10px 40px}}
 
 
@@ -4448,26 +4441,20 @@ id="solutions">
      JOBS PAGE
 ===================================================== -->
 <div id="jobs" class="page">
-  <div class="container jobs-page-shell">
+  <div class="container">
     <span class="back" onclick="showHome()">← Back to Home</span>
-    <section class="jobs-hero">
-      <h1>Government Jobs & Recruitment Updates</h1>
-      <p>ఆంధ్రప్రదేశ్ మరియు కేంద్ర ప్రభుత్వ ఉద్యోగ నోటిఫికేషన్లు, అర్హతలు, ఖాళీలు, చివరి తేదీలు మరియు అధికారిక Apply Links ఒకేచోట.</p>
-      <div class="jobs-hero-stats"><span class="jobs-hero-stat">✓ Verified job details</span><span class="jobs-hero-stat">♧ AP & Central Jobs</span><span class="jobs-hero-stat">↗ Direct application links</span></div>
-    </section>
+    <div class="exam-header">
+      <h1>💼 Government Jobs</h1>
+      <p>Latest recruitment notifications, eligibility details and official application links.</p>
+    </div>
     <div class="jobs-toolbar">
-      <input id="jobsSearch" class="jobs-input" type="search" placeholder="🔎 Search job title, department or qualification..." oninput="filterJobs()" aria-label="Search jobs">
-      <select id="jobsSort" class="jobs-sort" onchange="filterJobs()" aria-label="Sort jobs"><option value="latest">Latest First</option><option value="closing">Closing Soon</option><option value="title">Job Title A–Z</option></select>
+      <input id="jobsSearch" class="jobs-input" type="search" placeholder="Search job title, department or qualification..." oninput="filterJobs()" aria-label="Search jobs">
     </div>
-    <div id="jobsCategoryFilters" class="jobs-category-bar" aria-label="Filter jobs by category"><button class="jobs-filter-chip active" type="button" data-category="__all__">All Jobs</button></div>
-    <div class="jobs-list-heading"><h2>Latest Recruitment Notifications</h2><p id="jobsStatus" style="color:#64748b;margin:0;font-size:12px">Loading jobs...</p></div>
-    <div class="jobs-content-layout">
-      <main class="jobs-main-column"><div id="jobsList" class="jobs-list"></div></main>
-      <aside class="jobs-sidebar" aria-label="More job notifications">
-        <section class="jobs-sidebar-card"><h3>Latest Job Updates</h3><div id="jobsSidebarLatest"><p style="color:#94a3b8;font-size:12px">Loading latest jobs...</p></div></section>
-        <section class="jobs-sidebar-card"><h3>Browse Categories</h3><div id="jobsSidebarCategories" class="jobs-sidebar-chips"></div></section>
-      </aside>
+    <div class="jobs-filter-row">
+      <select id="jobsSort" class="jobs-sort" onchange="filterJobs()" aria-label="Sort jobs"><option value="latest">Sort: Latest First</option><option value="closing">Closing Soon</option><option value="title">Job Title A–Z</option></select>
     </div>
+    <p id="jobsStatus" style="color:#64748b;margin:0 0 14px">Loading jobs...</p>
+    <div id="jobsList" class="jobs-list"></div>
   </div>
 </div>
 
@@ -10608,8 +10595,22 @@ function vkAdminUpdateQuestionLabels(){
 function vkAdminShowStatus(message,isError){
     const el = document.getElementById("vkAdminStatus");
     if(!el) return;
-    el.textContent = message;
     el.className = "vk-admin-status " + (isError ? "error" : "ok");
+    el.replaceChildren();
+    const title = document.createElement("div");
+    title.className = "vk-status-title";
+    const mark = document.createElement("span");
+    mark.className = "vk-status-check";
+    mark.textContent = isError ? "!" : "✓";
+    const heading = document.createElement("span");
+    heading.textContent = isError ? "Action could not be completed" : "Update successful";
+    if(!isError && /^(Published successfully:|Published .* test:|Existing .* updated successfully|Existing Free Test updated:)/i.test(String(message||""))) {
+        heading.textContent = /updated/i.test(String(message)) ? "TEST UPDATED SUCCESSFULLY" : "TEST PUBLISHED SUCCESSFULLY";
+    }
+    title.append(mark,heading);
+    const detail = document.createElement("div");
+    detail.textContent = String(message || "");
+    el.append(title,detail);
 }
 
 function vkAdminResetBuilder(){
@@ -11001,7 +11002,8 @@ if(!isPaid && freeMode === "edit" && !freeEditTopicName){
                 }
             }else{
                 const created=await vkAdminPublishIndependentTopicWiseTest(paperName,independentTopicName,topicName,duration,negativeMarks,questions,courseName);
-                vkAdminShowStatus(`Published ${courseName} test: ${created.title}. ${created.paper}. Questions: ${created.question_count}.`,false);
+                var vkPublishedSuccessMessage=`Published ${courseName} test: ${created.title}. ${created.paper}. Questions: ${created.question_count}.`;
+                vkAdminShowStatus(vkPublishedSuccessMessage,false);
             }
             const courseSelect=document.getElementById("vkAdminCourse");
             const publishedCourse=courseSelect?.value;
@@ -11012,6 +11014,7 @@ if(!isPaid && freeMode === "edit" && !freeEditTopicName){
             if(paperSelect&&selectedPaper)paperSelect.value=selectedPaper;
             await vkAdminLoadPaidSeriesAndTests();
             vkAdminOnTestTypeChange();
+            if(paidMode!=="edit" && typeof vkPublishedSuccessMessage==="string") vkAdminShowStatus(vkPublishedSuccessMessage,false);
             return;
         }
         const rpcName = isPaid
@@ -11060,12 +11063,14 @@ if(!isPaid && freeMode === "edit" && !freeEditTopicName){
             window.__freeMockCache = window.__freeMockCache || {};
             delete window.__freeMockCache[courseName];
         }else{
-            vkAdminShowStatus(`Published successfully: ${title}${number ? " (Test " + number + ")" : ""}. Questions: ${questions.length}.`,false);
+            const publishSuccessMessage=`Published successfully: ${title}${number ? " (Test " + number + ")" : ""}. Questions: ${questions.length}.`;
+            vkAdminShowStatus(publishSuccessMessage,false);
             const courseSelect = document.getElementById("vkAdminCourse");
             const publishedCourse = courseSelect?.value;
             vkAdminResetBuilder();
             if(courseSelect && publishedCourse) courseSelect.value = publishedCourse;
             vkAdminOnTestTypeChange();
+            vkAdminShowStatus(publishSuccessMessage,false);
         }
     }catch(error){
         console.error("Mock test publish failed:",error);
@@ -11325,9 +11330,6 @@ async function loadJobs(){
         clearTimeout(timeoutId);
         if(result.error) throw result.error;
         vkJobsCache = result.data || [];
-        if(vkJobsActiveCategory!=='__all__' && !vkJobsCache.some(j=>String(j.category||'').trim()===vkJobsActiveCategory)) vkJobsActiveCategory='__all__';
-        renderJobsCategoryFilters();
-        renderJobsSidebar();
         filterJobs();
     }catch(err){
         console.error('Jobs load error:',err);
@@ -11335,44 +11337,12 @@ async function loadJobs(){
         list.innerHTML='<div class="job-empty">Unable to load job notifications right now. <button class="btn btn-blue" type="button" onclick="loadJobs()">Retry</button></div>';
     }
 }
-let vkJobsActiveCategory='__all__';
-function renderJobsCategoryFilters(){
-    const host=$('jobsCategoryFilters');
-    if(!host) return;
-    const categories=[...new Set(vkJobsCache.map(j=>String(j.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-    const items=[{label:'All Jobs',value:'__all__'},...categories.map(c=>({label:c,value:c}))];
-    host.innerHTML=items.map(item=>`<button class="jobs-filter-chip ${vkJobsActiveCategory===item.value?'active':''}" type="button" data-category="${vkJobsEscape(item.value)}">${vkJobsEscape(item.label)}</button>`).join('');
-    host.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{
-        vkJobsActiveCategory=btn.getAttribute('data-category')||'__all__';
-        renderJobsCategoryFilters();
-        filterJobs();
-    }));
-}
-function renderJobsSidebar(){
-    const latest=$('jobsSidebarLatest');
-    const cats=$('jobsSidebarCategories');
-    const sorted=[...vkJobsCache].sort((a,b)=>(b.notification_date||'').localeCompare(a.notification_date||''));
-    if(latest){
-        latest.innerHTML=sorted.slice(0,6).map(j=>`<button type="button" class="jobs-sidebar-item" data-job-slug="${vkJobsEscape(j.slug||j.id)}">${vkJobsEscape(j.title||'Government Recruitment')}<small>${vkJobsEscape(j.organization||'Government Job')} · ${vkJobsDate(j.notification_date)}</small></button>`).join('') || '<p style="color:#94a3b8;font-size:12px">No job updates available.</p>';
-        latest.querySelectorAll('[data-job-slug]').forEach(btn=>btn.addEventListener('click',()=>openJobDetails(btn.getAttribute('data-job-slug'))));
-    }
-    if(cats){
-        const categories=[...new Set(vkJobsCache.map(j=>String(j.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
-        cats.innerHTML=categories.map(c=>`<button type="button" data-side-category="${vkJobsEscape(c)}">${vkJobsEscape(c)}</button>`).join('') || '<span style="color:#94a3b8;font-size:12px">Categories will appear here.</span>';
-        cats.querySelectorAll('[data-side-category]').forEach(btn=>btn.addEventListener('click',()=>{
-            vkJobsActiveCategory=btn.getAttribute('data-side-category')||'__all__';
-            renderJobsCategoryFilters(); filterJobs();
-            $('jobsList')?.scrollIntoView({behavior:'smooth',block:'start'});
-        }));
-    }
-}
 function filterJobs(){
     const search = (($('jobsSearch')||{}).value || '').trim().toLowerCase();
+    const today=new Date();today.setHours(0,0,0,0);
     let filtered = vkJobsCache.filter(j=>{
         const text=[j.title,j.organization,j.category,j.posts,j.qualification,j.description].join(' ').toLowerCase();
-        const matchesSearch=!search || text.includes(search);
-        const matchesCategory=vkJobsActiveCategory==='__all__' || String(j.category||'').trim()===vkJobsActiveCategory;
-        return matchesSearch && matchesCategory;
+        return !search || text.includes(search);
     });
     const sort=(($('jobsSort')||{}).value||'latest');
     if(sort==='closing') filtered.sort((a,b)=>(a.last_date||'9999').localeCompare(b.last_date||'9999'));
@@ -11430,15 +11400,15 @@ function vkRenderJobDetail(j){
     const pdf=vkJobSafeUrl(j.notification_url);
     const apply=vkJobSafeUrl(j.apply_link);
     const poster=image?`<img class="vk-job-detail-poster" src="${vkJobsEscape(image)}" alt="${vkJobsEscape(j.title||'Recruitment notification')}" onerror="this.style.display='none'">`:'';
-    const ad=`<div class="vk-job-ad-wrap" aria-label="Advertisement"><span>Advertisement</span><ins class="adsbygoogle" style="display:block;min-height:100px" data-ad-client="ca-pub-9830148964688603" data-ad-slot="7177891598" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
-    return `<article class="vk-job-detail-card"><div class="vk-job-detail-main"><span class="job-tag">${vkJobsEscape(j.category||'Government Job')}</span><h1>${vkJobsEscape(j.title||'Government Recruitment')}</h1><p class="vk-job-detail-org">${vkJobsEscape(j.organization||'Department not specified')}</p>${ad}</div>${poster}<div class="vk-job-detail-main">
+    const ad=`<div class="vk-job-ad-wrap" aria-label="Advertisement"><span>Advertisement</span><ins class="adsbygoogle" style="display:block;min-height:90px" data-ad-client="ca-pub-9830148964688603" data-ad-slot="7177891598" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+    return `<article class="vk-job-detail-card">${poster}<div class="vk-job-detail-main"><span class="job-tag">${vkJobsEscape(j.category||'Government Job')}</span><h1>${vkJobsEscape(j.title||'Government Recruitment')}</h1><p class="vk-job-detail-org">${vkJobsEscape(j.organization||'Department not specified')}</p>
       <div class="vk-job-detail-meta"><div><b>Vacancies</b>${vkJobsEscape(j.posts||'See notification')}</div><div><b>Qualification</b>${vkJobsEscape(j.qualification||'See notification')}</div><div><b>Age Limit</b>${vkJobsEscape(j.age_limit||'See notification')}</div><div><b>Salary</b>${vkJobsEscape(j.salary||'As per notification')}</div><div><b>Notification Date</b>${vkJobsDate(j.notification_date)}</div><div><b>Last Date</b>${vkJobsDate(j.last_date)}</div></div>
       <div class="vk-job-detail-actions">${pdf?`<a class="btn btn-outline" href="${vkJobsEscape(pdf)}" target="_blank" rel="noopener">Official Notification PDF ↗</a>`:''}${apply?`<a class="btn btn-blue" href="${vkJobsEscape(apply)}" target="_blank" rel="noopener">Apply Online ↗</a>`:''}<button class="btn btn-outline" type="button" onclick="shareJob('${vkJobsEscape(j.slug||j.id)}','${vkJobsEscape(j.title||'Government Job')}')">↗ Share Job</button></div>
+      ${ad}
       ${vkJobDetailSection('Job Description & Eligibility',j.description)}${j.notification_number?vkJobDetailSection('Notification Number',j.notification_number):''}${j.application_fee?vkJobDetailSection('Application Fee',j.application_fee):''}${vkJobDetailSection('Selection Process',j.selection_process)}${vkJobDetailSection('Exam Pattern',j.exam_pattern)}${vkJobDetailSection('Syllabus',j.syllabus)}${vkJobDetailSection('Documents Required',j.documents_required)}${vkJobDetailSection('Important Instructions',j.important_instructions)}
       <p class="vk-job-detail-disclaimer">Please verify dates, eligibility and application instructions in the official notification before applying.</p>
     </div></article>`;
 }
-
 async function openJobDetails(slug,addHistory=true){
     showPage('jobDetails',false);
     if(addHistory) vkPushContextRoute('job',{slug:slug});
@@ -20175,14 +20145,6 @@ new MutationObserver(addHomeCard).observe(document.documentElement,{childList:tr
 @media(max-width:650px){#vkAppscOverlay{padding:20px 13px 40px}#vkAppscOverlay .va-paper-grid{grid-template-columns:1fr}#vkAppscOverlay .va-paper-card{min-height:190px}#vkAppscOverlay .va-hero{padding:20px}}
 </style>
 
-
-<style id="vk-hide-home-appsc-topicwise-banner-only">
-/* Hide only the APPSC Topic Wise Test Series promotional banner on the home page.
-   Keep the Endowment Topic Wise banner and all other course cards/features visible. */
-#home #vkHomepageExamCards button[data-vk-appsc-card="1"] {
-  display: none !important;
-}
-</style>
 </body>
 </html>
  
