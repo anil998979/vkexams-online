@@ -2416,9 +2416,20 @@ body > footer .vk-legal-footer a:focus-visible{
     width:100%;
     max-width:970px;
     box-sizing:border-box;
-    margin:30px auto 10px;
-    padding:0 10px;
+    margin:34px auto 24px;
+    padding:10px 12px 14px;
     text-align:center;
+    clear:both;
+}
+.home-ad-container .home-ad-label{
+    display:block;
+    text-align:center;
+    line-height:1.4;
+}
+.home-ad-container ins.adsbygoogle{
+    display:block;
+    min-height:90px;
+    margin:0 auto;
 }
 
 .home-ad-label{
@@ -9573,6 +9584,22 @@ async function vkUploadCategoryIcon(file){if(!file)return null;if(!['image/png',
 async function vkSaveCategory(){const id=document.getElementById('vkCatId').value,name=document.getElementById('vkCatName').value.trim(),slug=document.getElementById('vkCatSlug').value.trim().toLowerCase();if(!name||!slug){alert('Category name and slug are required.');return}let icon=document.getElementById('vkCatIcon').value.trim()||null;const iconFile=document.getElementById('vkCatIconFile').files[0];if(iconFile){icon=await vkUploadCategoryIcon(iconFile);if(!icon)return}let homepage_image_url=(window.__vkCourses||[]).find(c=>c.id===id)?.homepage_image_url||null;const cardFile=document.getElementById('vkHomeCardImage').files[0];if(cardFile){homepage_image_url=await vkUploadHomepageCardImage(cardFile);if(!homepage_image_url)return}const row={name,slug,icon,display_order:Number(document.getElementById('vkCatOrder').value||0),homepage_description:document.getElementById('vkHomeCardDescription').value.trim()||null,homepage_color:document.getElementById('vkHomeCardColor').value||'#2563eb',homepage_image_url,homepage_visible:document.getElementById('vkHomeCardVisible').checked,homepage_display_order:Number(document.getElementById('vkCatOrder').value||0)};if(!id)row.is_active=true;const q=id?supabaseClient.from('courses').update(row).eq('id',id):supabaseClient.from('courses').insert(row);const {error}=await q;if(error){alert('Save failed: '+error.message);return}vkResetCategoryForm();await vkLoadCategoryManager();await vkAdminLoadCourses();await vkLoadHomepageCards()}
 async function vkUploadHomepageCardImage(file){if(!file)return null;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2*1024*1024){alert('Choose PNG/JPG/WEBP up to 2 MB.');return null}const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path='homepage-cards/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.'+ext;const {error}=await supabaseClient.storage.from('vk-category-icons').upload(path,file,{upsert:false,contentType:file.type});if(error){alert('Homepage image upload failed: '+error.message);return null}return supabaseClient.storage.from('vk-category-icons').getPublicUrl(path).data.publicUrl}
 async function vkToggleHomepageCard(id,visible){const {error}=await supabaseClient.from('courses').update({homepage_visible:visible}).eq('id',id);if(error){alert('Homepage visibility update failed: '+error.message);return}await vkLoadCategoryManager();await vkLoadHomepageCards()}
+function vkEnsureAppscHomeCard(grid){
+  if(!grid || grid.querySelector('[data-vk-appsc-card="1"]')) return;
+  const card=document.createElement('button');
+  card.type='button';
+  card.className='vk-exam-card vk-appsc-topicwise-banner';
+  card.setAttribute('data-vk-appsc-card','1');
+  card.setAttribute('aria-label','APPSC Topic Wise Test Series. Open Screening Test and Mains Test with 24 topics.');
+  card.title='APPSC Topic Wise Test Series';
+  card.innerHTML='<span>APPSC Topic Wise Test Series</span><span>Screening Test · Mains Test · 24 Topics</span>';
+  card.addEventListener('click',function(){
+    if(typeof window.vkAppscOpen==='function') window.vkAppscOpen();
+    else alert('APPSC Topic Wise module is loading. Please refresh and try again.');
+  });
+  grid.appendChild(card);
+}
+
 async function vkLoadHomepageCards(){
   const grid=document.getElementById('vkHomepageExamCards');
   if(!grid||!supabaseClient)return;
@@ -9580,7 +9607,7 @@ async function vkLoadHomepageCards(){
     .select('id,name,icon,is_active,homepage_visible,homepage_description,homepage_color,homepage_image_url,homepage_display_order,display_order')
     .eq('is_active',true)
     .order('homepage_display_order',{ascending:true}).order('display_order',{ascending:true});
-  if(error){console.warn('Homepage cards could not be loaded; keeping built-in fallback cards.',error);return;}
+  if(error){console.warn('Homepage cards could not be loaded; keeping built-in fallback cards.',error);vkEnsureAppscHomeCard(grid);return;}
   const allRows=data||[];
   const visibleRows=allRows.filter(c=>c.homepage_visible===true);
   const required=[
@@ -9611,6 +9638,7 @@ async function vkLoadHomepageCards(){
     const art={Police:'🚔',DSC:'📚',Banks:'💳'}[rawName]||iconDefaults[rawName]||'🎓';
     return `<article class="vk-exam-card vk-appsc-card vk-restored-course-card" style="--vk-card-color:${color}" ${open}><div class="vk-card-top"><span class="vk-card-emblem">${icon}</span></div>${image}<div class="vk-card-art vk-appsc-art">${art}</div><h3>${name}</h3><p>${description}</p><div class="vk-card-features"><span>☑ Free Mock Tests</span></div>${action}</article>`;
   }).join('');
+  vkEnsureAppscHomeCard(grid);
 }
 
 async function vkToggleCategory(id,active){const {error}=await supabaseClient.from('courses').update({is_active:active}).eq('id',id);if(error){alert(error.message);return}await vkLoadCategoryManager();await vkLoadHomepageCards()}
@@ -19889,10 +19917,8 @@ window.vkAppscAddSubject=async()=>{try{const name=$('vaSubjectName').value.trim(
 window.vkAppscAddTopic=async()=>{try{const subject_id=$('vaTopicSubject').value,name=$('vaTopicName').value.trim(),sub=subjects.find(x=>x.id===subject_id);if(!sub||!name)throw Error('Select subject and enter topic.');const s=await sb(),r=await s.from('vk_independent_topics').insert({paper_id:sub.paper_id,name,display_order:topics.filter(x=>x.paper_id===sub.paper_id).length+1,is_active:true}).select('*').single();if(r.error)throw r.error;const m=await s.from('vk_appsc_topic_subject_map').insert({topic_id:r.data.id,subject_id,package_id:pkg.id,paper_id:sub.paper_id});if(m.error){await s.from('vk_independent_topics').delete().eq('id',r.data.id);throw m.error}topics.push(r.data);status('Topic added and linked to subject.');vkAppscAdmin()}catch(e){status(e.message)}};
 window.vkAppscAddTest=async()=>{try{const topic_id=$('vaTestTopic').value,name=$('vaTestName').value.trim(),duration_minutes=Number($('vaTestDuration').value)||30;if(!topic_id||!name)throw Error('Select topic and enter test name.');const r=await (await sb()).from('vk_independent_tests').insert({topic_id,name,question_count:0,duration_minutes,is_active:false}).select('*').single();if(r.error)throw r.error;status('Draft test created. Import questions before publishing it.');vkAppscAdmin()}catch(e){status(e.message)}};
 window.vkAppscImport=async()=>{try{const f=$('vaExcel').files?.[0],testId=$('vaImportTest').value;if(!f||!testId)throw Error('Select a test and Excel/CSV file.');if(!window.XLSX)throw Error('Excel reader unavailable.');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});const norm=rows.map(r=>{const get=(...k)=>{const key=Object.keys(r).find(x=>k.includes(x.trim().toLowerCase()));return key?r[key]:''};return {question_text:get('question','question_text'),option_a:get('option a','option_a','a'),option_b:get('option b','option_b','b'),option_c:get('option c','option_c','c'),option_d:get('option d','option_d','d'),correct_option:String(get('correct option','correct_option','answer')).trim().toUpperCase(),explanation:get('explanation')}}).filter(x=>String(x.question_text).trim());if(!norm.length||norm.some(x=>!x.question_text||!x.option_a||!x.option_b||!x.option_c||!x.option_d||!['A','B','C','D'].includes(x.correct_option)))throw Error('Check the Excel columns and correct answers A/B/C/D.');if(!confirm('Import '+norm.length+' questions into this test?'))return;const s=await sb(),c=await s.from('vk_independent_questions').select('id',{count:'exact',head:true}).eq('test_id',testId);if(c.error)throw c.error;const off=c.count||0;if(off+norm.length>1000)throw Error('Maximum 1,000 questions per test.');const ins=await s.from('vk_independent_questions').insert(norm.map((x,i)=>({...x,test_id:testId,display_order:off+i+1,is_active:true}))).select('id');if(ins.error)throw ins.error;const keys=await s.from('vk_independent_question_keys').insert(ins.data.map((q,i)=>({question_id:q.id,correct_option:norm[i].correct_option})));if(keys.error){await s.from('vk_independent_questions').delete().in('id',ins.data.map(q=>q.id));throw keys.error}const upd=await s.from('vk_independent_tests').update({question_count:off+norm.length,is_active:true}).eq('id',testId);if(upd.error)throw upd.error;status(norm.length+' questions imported. Test is now active.');}catch(e){status('Import failed: '+e.message)}};
-// Home-page APPSC Topic Wise Test Series card intentionally hidden.
-// The dedicated APPSC Topic Wise module and Admin entry remain available.
-function addHomeCard(){ return; }
-// No home-page card injection or MutationObserver is needed.
+// APPSC Topic Wise Test Series is restored on the homepage by vkEnsureAppscHomeCard().
+// The dedicated student module and Admin management entry remain separate.
 })();
 </script>
 
