@@ -1,4 +1,4 @@
-                      <!DOCTYPE html>
+                       <!DOCTYPE html>
 <html lang="en">
 <head>
 
@@ -2190,6 +2190,30 @@ body > footer p{
     font-size:13px;
     text-align:center;
 }
+
+/* Legal links in the main site footer: high contrast on the dark footer. */
+body > footer .vk-legal-footer{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px 18px;
+    margin:12px 0 4px;
+}
+body > footer .vk-legal-footer a,
+body > footer .vk-legal-footer a:visited{
+    color:#ffffff !important;
+    font-size:13px;
+    font-weight:600;
+    text-decoration:none;
+}
+body > footer .vk-legal-footer a:hover,
+body > footer .vk-legal-footer a:focus-visible{
+    color:#e5e7eb !important;
+    text-decoration:underline;
+    text-underline-offset:3px;
+}
+
 
 /* Keep the full CBT workspace visible during a live attempt.
    The global footer must never overlap or replace the exam content. */
@@ -5527,6 +5551,8 @@ Online Exam Preparation Platform
   <a href="/about-us.html">About Us</a>
   <a href="/contact-us.html">Contact Us</a>
   <a href="/privacy-policy.html">Privacy Policy</a>
+  <a href="/terms-and-conditions.html">Terms &amp; Conditions</a>
+  <a href="/disclaimer.html">Disclaimer</a>
 </nav>
 
 <p>
