@@ -4550,7 +4550,6 @@ id="solutions">
       <p>Manage Free Mock Tests and Paid Test Series from one dashboard. Bulk upload, validate and publish.</p>
       <div class="vk-admin-actions">
         <button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="openAdminStudyMaterials()">📚 Manage Study Materials</button>
-        <button type="button" class="vk-admin-btn" id="vkOpenAppscTopicAdmin" style="background:linear-gradient(110deg,#742323,#c77a32);color:#fff" onclick="vkOpenAppscTopicAdmin()">🏛️ Manage APPSC Topic Wise Tests</button>
       </div>
     </div>
 
@@ -9584,21 +9583,6 @@ async function vkUploadCategoryIcon(file){if(!file)return null;if(!['image/png',
 async function vkSaveCategory(){const id=document.getElementById('vkCatId').value,name=document.getElementById('vkCatName').value.trim(),slug=document.getElementById('vkCatSlug').value.trim().toLowerCase();if(!name||!slug){alert('Category name and slug are required.');return}let icon=document.getElementById('vkCatIcon').value.trim()||null;const iconFile=document.getElementById('vkCatIconFile').files[0];if(iconFile){icon=await vkUploadCategoryIcon(iconFile);if(!icon)return}let homepage_image_url=(window.__vkCourses||[]).find(c=>c.id===id)?.homepage_image_url||null;const cardFile=document.getElementById('vkHomeCardImage').files[0];if(cardFile){homepage_image_url=await vkUploadHomepageCardImage(cardFile);if(!homepage_image_url)return}const row={name,slug,icon,display_order:Number(document.getElementById('vkCatOrder').value||0),homepage_description:document.getElementById('vkHomeCardDescription').value.trim()||null,homepage_color:document.getElementById('vkHomeCardColor').value||'#2563eb',homepage_image_url,homepage_visible:document.getElementById('vkHomeCardVisible').checked,homepage_display_order:Number(document.getElementById('vkCatOrder').value||0)};if(!id)row.is_active=true;const q=id?supabaseClient.from('courses').update(row).eq('id',id):supabaseClient.from('courses').insert(row);const {error}=await q;if(error){alert('Save failed: '+error.message);return}vkResetCategoryForm();await vkLoadCategoryManager();await vkAdminLoadCourses();await vkLoadHomepageCards()}
 async function vkUploadHomepageCardImage(file){if(!file)return null;if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>2*1024*1024){alert('Choose PNG/JPG/WEBP up to 2 MB.');return null}const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const path='homepage-cards/'+(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2))+'.'+ext;const {error}=await supabaseClient.storage.from('vk-category-icons').upload(path,file,{upsert:false,contentType:file.type});if(error){alert('Homepage image upload failed: '+error.message);return null}return supabaseClient.storage.from('vk-category-icons').getPublicUrl(path).data.publicUrl}
 async function vkToggleHomepageCard(id,visible){const {error}=await supabaseClient.from('courses').update({homepage_visible:visible}).eq('id',id);if(error){alert('Homepage visibility update failed: '+error.message);return}await vkLoadCategoryManager();await vkLoadHomepageCards()}
-function vkEnsureAppscHomeCard(grid){
-  if(!grid || grid.querySelector('[data-vk-appsc-card="1"]')) return;
-  const card=document.createElement('button');
-  card.type='button';
-  card.className='vk-exam-card vk-appsc-topicwise-banner';
-  card.setAttribute('data-vk-appsc-card','1');
-  card.setAttribute('aria-label','APPSC Topic Wise Test Series. Open Screening Test and Mains Test with 24 topics.');
-  card.title='APPSC Topic Wise Test Series';
-  card.innerHTML='<span>APPSC Topic Wise Test Series</span><span>Screening Test · Mains Test · 24 Topics</span>';
-  card.addEventListener('click',function(){
-    if(typeof window.vkAppscOpen==='function') window.vkAppscOpen();
-    else alert('APPSC Topic Wise module is loading. Please refresh and try again.');
-  });
-  grid.appendChild(card);
-}
 
 async function vkLoadHomepageCards(){
   const grid=document.getElementById('vkHomepageExamCards');
@@ -9607,8 +9591,8 @@ async function vkLoadHomepageCards(){
     .select('id,name,icon,is_active,homepage_visible,homepage_description,homepage_color,homepage_image_url,homepage_display_order,display_order')
     .eq('is_active',true)
     .order('homepage_display_order',{ascending:true}).order('display_order',{ascending:true});
-  if(error){console.warn('Homepage cards could not be loaded; keeping built-in fallback cards.',error);vkEnsureAppscHomeCard(grid);return;}
-  const allRows=data||[];
+  if(error){console.warn('Homepage cards could not be loaded.',error);return;}
+  const allRows=(data||[]).filter(c=>String(c.name||'').trim().toLowerCase()!=='appsc topic wise test series');
   const visibleRows=allRows.filter(c=>c.homepage_visible===true);
   const required=[
     {name:'APPSC',icon:'🏛️',homepage_description:'Andhra Pradesh Public Service Commission Exams',homepage_color:'#2563eb'},
@@ -9638,7 +9622,6 @@ async function vkLoadHomepageCards(){
     const art={Police:'🚔',DSC:'📚',Banks:'💳'}[rawName]||iconDefaults[rawName]||'🎓';
     return `<article class="vk-exam-card vk-appsc-card vk-restored-course-card" style="--vk-card-color:${color}" ${open}><div class="vk-card-top"><span class="vk-card-emblem">${icon}</span></div>${image}<div class="vk-card-art vk-appsc-art">${art}</div><h3>${name}</h3><p>${description}</p><div class="vk-card-features"><span>☑ Free Mock Tests</span></div>${action}</article>`;
   }).join('');
-  vkEnsureAppscHomeCard(grid);
 }
 
 async function vkToggleCategory(id,active){const {error}=await supabaseClient.from('courses').update({is_active:active}).eq('id',id);if(error){alert(error.message);return}await vkLoadCategoryManager();await vkLoadHomepageCards()}
@@ -9777,17 +9760,13 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='vkCatIconFile
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='vkHomeCardImage'){const f=e.target.files&&e.target.files[0],p=document.getElementById('vkHomeCardImagePreview');if(!f){p.hidden=true;return}if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>2*1024*1024){alert('Choose PNG/JPG/WEBP up to 2 MB.');e.target.value='';p.hidden=true;return}p.src=URL.createObjectURL(f);p.hidden=false}});
 
 
-const VK_ADMIN_ALLOWED_COURSES = ["APPSC","APPSC Topic Wise Test Series","Endowment Officer","High Court","Endowment Topic Wise Test Series"]; // Approved exam categories plus APPSC topic-wise module.
+const VK_ADMIN_ALLOWED_COURSES = ["APPSC","Endowment Officer","High Court","Endowment Topic Wise Test Series"]; // Active exam categories.
 window.VK_ADMIN_ALLOWED_COURSES = VK_ADMIN_ALLOWED_COURSES;
 
 function vkAdminPaidSeriesOptions(courseName){
     const options = {
         "APPSC": [
             {value:"Paper 1", label:"Screening Test"}
-        ],
-        "APPSC Topic Wise Test Series": [
-            {value:"Screening Test", label:"General Studies"},
-            {value:"Mains Test", label:"Mains Practice"}
         ],
         "Endowment Officer": [
             {value:"Paper 1", label:"Paper 1"},
@@ -19646,348 +19625,7 @@ window.vkIpStartTest = async function(id) {
 </script>
 
 <!-- VK Exams anonymous visitor tracker: add this before 
-<style id="vk-appsc-module-v1-style">
-#vkAppscOverlay{position:fixed;inset:0;z-index:999990;background:#f4f7fb;overflow:auto;color:#172033;font-family:inherit}
-#vkAppscOverlay .va-wrap{max-width:1100px;margin:auto;padding:20px}
-#vkAppscOverlay .va-head{background:linear-gradient(120deg,#742323,#9b4545);color:#fff;padding:24px;border-radius:16px;margin-bottom:18px}
-#vkAppscOverlay .va-head h1{margin:8px 0;font-size:26px}
-#vkAppscOverlay .va-card{background:#fff;border:1px solid #e1e7ef;border-radius:13px;padding:16px;margin:12px 0}
-#vkAppscOverlay .va-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-#vkAppscOverlay input,#vkAppscOverlay select,#vkAppscOverlay textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 10px;background:#fff;color:#172033}
-#vkAppscOverlay button{border:0;border-radius:8px;padding:10px 14px;background:#742323;color:#fff;font-weight:700;cursor:pointer;margin:4px}
-#vkAppscOverlay button.secondary{background:#e9eef5;color:#243247}
-#vkAppscOverlay .va-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #edf0f4;padding:10px 0}
-#vkAppscOverlay .va-muted{color:#64748b;font-size:13px}
-#vkAppscOverlay .va-status{padding:10px;border-radius:8px;background:#fff7ed;color:#9a3412;margin:10px 0;white-space:pre-wrap}
-@media(max-width:600px){#vkAppscOverlay .va-wrap{padding:10px}#vkAppscOverlay .va-head{padding:17px}}
-
-#vkAppscOverlay .va-hero{background:linear-gradient(115deg,#4e211d,#9b3f2e 55%,#d18a32);color:#fff;padding:25px 24px;border-radius:20px;margin:18px 0 22px;box-shadow:0 12px 28px #3b1d2425}
-#vkAppscOverlay .va-hero h1{font-size:clamp(24px,3vw,34px);font-weight:850;margin:10px 0}
-#vkAppscOverlay .va-hero p{margin:7px 0 12px}
-#vkAppscOverlay .va-price{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px}
-#vkAppscOverlay .va-choose-title{font-size:22px;margin:14px 0 0;color:#15243c}
-#vkAppscOverlay .va-choose-sub{margin:0 0 18px;color:#526176;font-size:14px}
-#vkAppscOverlay .va-paper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:18px 0 22px}
-#vkAppscOverlay .va-paper-card{min-height:220px;position:relative;overflow:hidden;text-align:left;border-radius:24px;padding:22px 24px!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:12px;border:4px solid #e8f4ff!important;box-shadow:0 8px 18px #142c4b24!important;color:#fff!important}
-#vkAppscOverlay .va-paper-card.paper1{background:radial-gradient(circle at 80% 35%,#24c6e8 0,#0876c9 35%,#063d91 78%)!important}
-#vkAppscOverlay .va-paper-card.paper2{background:radial-gradient(circle at 80% 30%,#ffb34e 0,#a83227 43%,#5a171b 100%)!important;border-color:#f7dfc8!important}
-#vkAppscOverlay .va-paper-pill{background:#fff5d8;color:#163c76;border:2px solid #ffcf48;border-radius:14px;padding:8px 14px;font-size:18px;font-weight:850;box-shadow:0 3px 8px #1115}
-#vkAppscOverlay .va-paper-card.paper2 .va-paper-pill{color:#76241f}
-#vkAppscOverlay .va-paper-card strong{font-size:24px;line-height:1.15;max-width:75%;text-shadow:0 2px 4px #0005}
-#vkAppscOverlay .va-paper-card small{font-size:14px}
-#vkAppscOverlay .va-paper-card em{font-style:normal;background:#fff;color:#173b72;border-radius:24px;padding:9px 18px;font-weight:850;margin-top:auto}
-#vkAppscOverlay .va-paper-card.paper2 em{color:#76241f}
-#vkAppscOverlay .va-access-card{margin-top:20px}
-@media(max-width:650px){#vkAppscOverlay .va-paper-grid{grid-template-columns:1fr;gap:12px}#vkAppscOverlay .va-paper-card{min-height:175px}#vkAppscOverlay .va-hero{padding:19px}#vkAppscOverlay .va-price span{width:100%}}
-</style>
-<style id="vk-appsc-24-topic-card-styles">
-
-/* APPSC topic categories: colourful image-led cards */
-#vkAppscOverlay .va-topic-heading{display:flex;align-items:flex-start;gap:16px;margin:24px 0 16px}
-#vkAppscOverlay .va-topic-heading>div>span{font-size:11px;font-weight:900;letter-spacing:.12em;color:#0878b9}
-#vkAppscOverlay .va-topic-heading h2{margin:5px 0;color:#14213d;font-size:25px;font-weight:900}
-#vkAppscOverlay .va-topic-heading p{margin:0;color:#64748b;font-size:14px}
-#vkAppscOverlay .va-back-btn{flex:0 0 auto;border:1px solid #d5deeb;border-radius:10px;background:#fff;color:#1d4ed8;padding:10px 13px;font-size:13px;font-weight:800;cursor:pointer}
-#vkAppscOverlay .va-topic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0 28px}
-#vkAppscOverlay .va-topic-card{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;padding:0;overflow:hidden;border:1px solid #dce5f0;border-radius:16px;background:#fff;color:#172033;text-align:left;box-shadow:0 6px 18px rgba(25,55,95,.10);cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
-#vkAppscOverlay .va-topic-card:hover{transform:translateY(-4px);box-shadow:0 14px 26px rgba(25,55,95,.18)}
-#vkAppscOverlay .va-topic-image{position:relative;display:flex;align-items:flex-end;justify-content:space-between;height:132px;padding:12px;background-size:cover;background-position:center;color:#fff}
-#vkAppscOverlay .va-topic-image i{font-size:29px;font-style:normal;filter:drop-shadow(0 2px 3px #0008)}
-#vkAppscOverlay .va-topic-image small{display:grid;place-items:center;width:29px;height:29px;border:1px solid #ffffff8c;border-radius:50%;background:#101e36a8;color:#fff;font-size:11px;font-weight:900}
-#vkAppscOverlay .va-topic-copy{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:13px 14px 14px}
-#vkAppscOverlay .va-topic-copy strong{min-height:42px;color:#172b4d;font-size:15px;line-height:1.35;font-weight:900}
-#vkAppscOverlay .va-topic-copy em{min-height:34px;color:#64748b;font-size:11px;line-height:1.45;font-style:normal}
-#vkAppscOverlay .va-topic-copy>b{display:flex;justify-content:space-between;width:100%;margin-top:3px;color:#1268bd;font-size:12px;font-weight:900}
-#vkAppscOverlay .va-topic-copy>b span{font-size:17px;line-height:12px}
-#vkAppscOverlay .va-topic-tests{margin:4px 0 30px;border-top:3px solid #1686c7}
-#vkAppscOverlay .va-topic-tests h3{margin:4px 0;color:#172b4d}
-#vkAppscOverlay .va-topic-tests small{color:#0d9488;font-size:10px;font-weight:900;letter-spacing:.1em}
-#vkAppscOverlay .va-test-count{padding:6px 11px;border-radius:30px;background:#eaf5ff;color:#1268bd;font-size:12px;font-weight:900}
-#vkAppscOverlay .va-empty{padding:22px;border:1px dashed #cbd5e1;border-radius:14px;background:#fff;color:#64748b;text-align:center}
-@media(max-width:950px){#vkAppscOverlay .va-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:650px){#vkAppscOverlay .va-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#vkAppscOverlay .va-topic-image{height:105px}#vkAppscOverlay .va-topic-copy{padding:10px}#vkAppscOverlay .va-topic-copy strong{font-size:13px;min-height:48px}#vkAppscOverlay .va-topic-copy em{font-size:10px;min-height:42px}#vkAppscOverlay .va-topic-heading{display:block}#vkAppscOverlay .va-topic-heading h2{font-size:21px}#vkAppscOverlay .va-back-btn{margin-bottom:14px}}
-@media(max-width:370px){#vkAppscOverlay .va-topic-grid{grid-template-columns:1fr}}
-
-</style>
-<style id="vk-appsc-section-card-refresh">
-
-/* VK APPSC section cards: rich image backgrounds and clear CTA */
-#vkAppscOverlay .va-paper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:20px 0 24px}
-#vkAppscOverlay .va-paper-card{
- position:relative!important;isolation:isolate!important;display:flex!important;flex-direction:column!important;
- align-items:flex-start!important;justify-content:flex-start!important;gap:13px!important;
- min-height:245px!important;padding:25px 25px 22px!important;overflow:hidden!important;
- border:2px solid rgba(255,255,255,.85)!important;border-radius:23px!important;
- color:#fff!important;text-align:left!important;cursor:pointer!important;
- box-shadow:0 14px 32px rgba(22,35,65,.18)!important;
- transition:transform .2s ease,box-shadow .2s ease!important;
-}
-#vkAppscOverlay .va-paper-card:before{content:"";position:absolute;inset:0;z-index:-2;background-size:cover;background-position:center;transition:transform .35s ease}
-#vkAppscOverlay .va-paper-card:after{content:"";position:absolute;inset:0;z-index:-1}
-#vkAppscOverlay .va-paper-card:hover{transform:translateY(-5px)!important;box-shadow:0 20px 38px rgba(22,35,65,.25)!important}
-#vkAppscOverlay .va-paper-card:hover:before{transform:scale(1.06)}
-#vkAppscOverlay .va-paper-card.paper1:before{background-image:url('https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1200&q=85')}
-#vkAppscOverlay .va-paper-card.paper1:after{background:linear-gradient(110deg,rgba(8,43,108,.94),rgba(0,115,180,.77) 58%,rgba(0,184,190,.50))}
-#vkAppscOverlay .va-paper-card.paper2:before{background-image:url('https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1200&q=85')}
-#vkAppscOverlay .va-paper-card.paper2:after{background:linear-gradient(110deg,rgba(100,30,20,.95),rgba(171,65,33,.80) 58%,rgba(224,133,38,.55))}
-#vkAppscOverlay .va-paper-pill{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:9px 14px!important;border:1px solid rgba(255,255,255,.7)!important;border-radius:12px!important;background:rgba(255,255,255,.16)!important;color:#fff!important;font-size:14px!important;font-weight:900!important;backdrop-filter:blur(5px)}
-#vkAppscOverlay .va-paper-card>strong{display:block!important;max-width:560px!important;color:#fff!important;font-size:clamp(23px,2.2vw,32px)!important;line-height:1.16!important;font-weight:950!important;text-shadow:0 2px 5px rgba(0,0,0,.18)}
-#vkAppscOverlay .va-paper-card .va-card-sub{display:block!important;color:#fff!important;font-size:13px!important;font-weight:800!important;text-shadow:0 1px 4px #0006}
-#vkAppscOverlay .va-paper-card .va-card-action{display:inline-flex!important;align-items:center!important;gap:12px!important;margin-top:auto!important;padding:11px 19px!important;border-radius:999px!important;background:#fff!important;color:#163e83!important;font-size:14px!important;font-weight:950!important;box-shadow:0 4px 12px #0002}
-#vkAppscOverlay .va-paper-card.paper2 .va-card-action{color:#8b3024!important}
-#vkAppscOverlay .va-paper-card:disabled{opacity:.6!important;cursor:not-allowed!important}
-@media(max-width:650px){#vkAppscOverlay .va-paper-grid{grid-template-columns:1fr;gap:14px}#vkAppscOverlay .va-paper-card{min-height:215px!important;padding:20px!important}}
-
-</style>
-<style id="vk-appsc-separate-topic-page">
-
-/* Separate full-page view for Screening / Mains topic categories */
-#vkAppscOverlay .va-topic-page{width:100%;min-height:65vh;padding:4px 0 36px}
-#vkAppscOverlay .va-topic-page-top{display:flex;align-items:center;gap:16px;margin:8px 0 22px}
-#vkAppscOverlay .va-topic-section-label{display:inline-flex;align-items:center;padding:8px 13px;border-radius:999px;background:#eaf3ff;color:#164a91;font-size:12px;font-weight:900;letter-spacing:.05em}
-#vkAppscOverlay .va-topic-page-header{margin:0 0 22px;padding:25px 28px;border-radius:20px;background:linear-gradient(115deg,#123d75,#087d9d 58%,#20a6a1);color:#fff;box-shadow:0 12px 28px rgba(20,65,105,.18)}
-#vkAppscOverlay .va-topic-page-header h1{margin:0 0 8px;color:#fff;font-size:clamp(24px,3vw,34px);font-weight:950;line-height:1.15}
-#vkAppscOverlay .va-topic-page-header p{margin:0;color:#effaff;font-size:14px}
-#vkAppscOverlay .va-topic-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:17px!important;margin:0 0 28px!important}
-#vkAppscOverlay .va-topic-card{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;min-height:255px!important;padding:0!important;overflow:hidden!important;border:1px solid #d9e5f1!important;border-radius:17px!important;background:#fff!important;color:#172b4d!important;text-align:left!important;white-space:normal!important;box-shadow:0 7px 20px rgba(27,55,90,.11)!important;cursor:pointer!important;transition:transform .18s ease,box-shadow .18s ease!important}
-#vkAppscOverlay .va-topic-card:hover{transform:translateY(-4px)!important;box-shadow:0 15px 28px rgba(27,55,90,.18)!important}
-#vkAppscOverlay .va-topic-image{display:flex!important;flex:0 0 142px!important;align-items:flex-end!important;justify-content:space-between!important;width:100%!important;height:142px!important;min-height:142px!important;padding:13px!important;background-size:cover!important;background-position:center!important;color:#fff!important}
-#vkAppscOverlay .va-topic-image i{font-size:30px!important;font-style:normal!important}
-#vkAppscOverlay .va-topic-image small{display:grid!important;place-items:center!important;width:29px!important;height:29px!important;border-radius:50%!important;background:#071a32c9!important;color:#fff!important;font-weight:900!important}
-#vkAppscOverlay .va-topic-copy{display:flex!important;flex:1!important;flex-direction:column!important;align-items:flex-start!important;gap:7px!important;padding:13px 14px 14px!important}
-#vkAppscOverlay .va-topic-copy strong{display:block!important;min-height:39px!important;color:#172b4d!important;font-size:15px!important;line-height:1.32!important;font-weight:900!important}
-#vkAppscOverlay .va-topic-copy em{display:block!important;min-height:32px!important;color:#64748b!important;font-size:11px!important;line-height:1.45!important;font-style:normal!important}
-#vkAppscOverlay .va-topic-copy>b{display:flex!important;justify-content:space-between!important;width:100%!important;margin-top:auto!important;padding-top:5px!important;color:#1268bd!important;font-size:12px!important;font-weight:900!important}
-#vkAppscOverlay .va-topic-tests{margin:8px 0 30px!important;padding:20px!important;border-radius:16px!important;background:#fff!important}
-@media(max-width:950px){#vkAppscOverlay .va-topic-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
-@media(max-width:650px){#vkAppscOverlay .va-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:11px!important}#vkAppscOverlay .va-topic-card{min-height:230px!important}#vkAppscOverlay .va-topic-image{flex-basis:112px!important;height:112px!important;min-height:112px!important}#vkAppscOverlay .va-topic-copy{padding:10px!important}#vkAppscOverlay .va-topic-copy strong{font-size:13px!important;min-height:48px!important}#vkAppscOverlay .va-topic-page-header{padding:19px!important}}
-@media(max-width:370px){#vkAppscOverlay .va-topic-grid{grid-template-columns:1fr!important}}
-
-</style>
-
-<style id="vk-appsc-grid-test-cards-only">
-#vkAppscOverlay .va-topic-page-title{margin:4px 0 20px;padding:0;background:transparent;color:#14213d}
-#vkAppscOverlay .va-topic-page-title h1{margin:0 0 5px;color:#14213d;font-size:clamp(22px,2.6vw,29px);font-weight:950;line-height:1.2}
-#vkAppscOverlay .va-topic-page-title p{margin:0;color:#52627a;font-size:14px}
-#vkAppscOverlay .va-tests-loading{padding:16px;color:#52627a}
-#vkAppscOverlay .va-tests-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px;color:#14213d}
-#vkAppscOverlay .va-tests-heading strong{font-size:16px;font-weight:900}
-#vkAppscOverlay .va-tests-heading span{font-size:12px;color:#64748b}
-#vkAppscOverlay .va-tests-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 28px}
-#vkAppscOverlay .va-test-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:205px;padding:16px;border:1px solid #d9e5f1;border-radius:16px;background:linear-gradient(145deg,#eef6ff,#fff);color:#172b4d;box-shadow:0 7px 20px rgba(27,55,90,.10)}
-#vkAppscOverlay .va-test-card-top{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px}
-#vkAppscOverlay .va-test-number{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#2459bd;color:#fff;font-weight:900}
-#vkAppscOverlay .va-test-status{padding:5px 9px;border-radius:999px;background:#d9fbe9;color:#087443;font-size:11px;font-weight:900}
-#vkAppscOverlay .va-test-card h3{margin:14px 0 6px;color:#142d53;font-size:16px;font-weight:900;line-height:1.3}
-#vkAppscOverlay .va-test-card p{margin:0 0 14px;color:#52627a;font-size:12px}
-#vkAppscOverlay .va-test-card button{margin-top:auto;padding:10px 15px;border:0;border-radius:999px;background:linear-gradient(100deg,#2459bd,#7545d9);color:#fff;font-weight:900;cursor:pointer}
-@media(max-width:950px){#vkAppscOverlay .va-tests-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){#vkAppscOverlay .va-tests-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#vkAppscOverlay .va-test-card{min-height:190px;padding:12px}#vkAppscOverlay .va-test-card h3{font-size:13px}}
-@media(max-width:360px){#vkAppscOverlay .va-tests-grid{grid-template-columns:1fr}}
-</style>
-<script id="vk-appsc-module-v1">
-(function(){
-'use strict';
-const $=id=>document.getElementById(id), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let pkg=null,papers=[],subjects=[],topics=[],purchase=null,admin=false,selectedPaper=null,selectedSubject=null;
-const VK_APPSC_TOPIC_CATALOG=[{"name": "Indian History", "desc": "Ancient, Medieval & Modern India", "icon": "🏛️", "photo": "photo-1461360370896-922624d12aa1"}, {"name": "Andhra Pradesh History & Culture", "desc": "Dynasties, movements, art & heritage", "icon": "🛕", "photo": "photo-1606293926075-69a00dbfde81"}, {"name": "Indian Polity & Constitution", "desc": "Constitution, rights & institutions", "icon": "⚖️", "photo": "photo-1589829545856-d10d557cf95f"}, {"name": "Indian Economy", "desc": "Growth, budget, banking & planning", "icon": "📈", "photo": "photo-1611974789855-9c2a0a7236a3"}, {"name": "Andhra Pradesh Economy", "desc": "State economy, agriculture & industries", "icon": "🌾", "photo": "photo-1500382017468-9049fed747ef"}, {"name": "Indian Geography", "desc": "Physical, human & economic geography", "icon": "🌏", "photo": "photo-1464822759023-fed622ff2c3b"}, {"name": "Andhra Pradesh Geography", "desc": "Rivers, regions, resources & climate", "icon": "🗺️", "photo": "photo-1470770841072-f978cf4d019e"}, {"name": "Indian Society", "desc": "Social structure, diversity & change", "icon": "👥", "photo": "photo-1529156069898-49953e39b3ac"}, {"name": "General Science", "desc": "Physics, chemistry & biology basics", "icon": "🔬", "photo": "photo-1532094349884-543bc11b234d"}, {"name": "Science & Technology", "desc": "Space, IT, biotech & innovation", "icon": "🚀", "photo": "photo-1451187580459-43490279c0fa"}, {"name": "Environment & Ecology", "desc": "Biodiversity, conservation & climate", "icon": "🌿", "photo": "photo-1441974231531-c6227db76b6e"}, {"name": "Disaster Management", "desc": "Preparedness, mitigation & response", "icon": "🌊", "photo": "photo-1547683905-f686c9937438"}, {"name": "Mental Ability & Reasoning", "desc": "Logic, analytical & verbal reasoning", "icon": "🧩", "photo": "photo-1516321318423-f06f85e504b3"}, {"name": "Quantitative Aptitude", "desc": "Arithmetic, algebra & numerical skills", "icon": "➗", "photo": "photo-1509228468518-180dd4864904"}, {"name": "Data Interpretation", "desc": "Charts, tables & data analysis", "icon": "📊", "photo": "photo-1551288049-bebda4e38f71"}, {"name": "Governance & Public Administration", "desc": "Institutions, policies & administration", "icon": "🏢", "photo": "photo-1497366754035-f200968a6e72"}, {"name": "Ethics & Human Values", "desc": "Integrity, aptitude & public service values", "icon": "🤝", "photo": "photo-1521737711867-e3b97375f902"}, {"name": "International Relations", "desc": "Global affairs, diplomacy & organisations", "icon": "🌐", "photo": "photo-1526470608268-f674ce90ebd4"}, {"name": "Current Affairs – National", "desc": "Major national events & developments", "icon": "📰", "photo": "photo-1504711434969-e33886168f5c"}, {"name": "Current Affairs – International", "desc": "World events & global developments", "icon": "🌍", "photo": "photo-1521295121783-8a321d551ad2"}, {"name": "Current Affairs – Andhra Pradesh", "desc": "State news, schemes & announcements", "icon": "📍", "photo": "photo-1497833529280-4c7d6c7a5d6e"}, {"name": "Rural Development", "desc": "Panchayati Raj, livelihoods & rural schemes", "icon": "🚜", "photo": "photo-1500382017468-9049fed747ef"}, {"name": "Social Justice", "desc": "Inclusion, welfare & equal opportunity", "icon": "🫶", "photo": "photo-1573496359142-b8d87734a5a2"}, {"name": "Sustainable Development", "desc": "SDGs, resources & inclusive growth", "icon": "♻️", "photo": "photo-1497581173844-0d63f9a7fa9f"}];
-const say=m=>{const n=$('vaStatus');if(n)n.textContent=m;else alert(m)};
-async function sb(){if(!window.supabaseClient)throw Error('Supabase connection is not ready.');return window.supabaseClient}
-async function isAdmin(){const s=await sb(),r=await s.rpc('vk_is_exam_admin');return !r.error&&r.data===true}
-async function loadPackage(){const s=await sb(),r=await s.from('vk_independent_packages').select('*').eq('package_code','APPSC').eq('is_archived',false).order('created_at',{ascending:false}).limit(1);if(r.error)throw r.error;return (r.data||[]).find(x=>x.is_published===true)|| (r.data||[])[0]||null}
-async function ensurePackage(){
- const s=await sb();let p=await loadPackage();if(p)return p;
- const r=await s.from('vk_independent_packages').insert({name:'APPSC Topic Wise Test Series',description:'Screening Test and Mains Test topic-wise practice',price:29,duration_days:5,package_code:'APPSC',is_published:false,is_archived:false}).select('*').single();
- if(r.error)throw r.error;return r.data;
-}
-async function loadData(){
- const s=await sb();
- const pr=await s.from('vk_independent_papers').select('*').eq('package_id',pkg.id).eq('is_active',true).order('display_order');if(pr.error)throw pr.error;papers=pr.data||[];
- // Admin initialization: create the two sections and their 24 topic rows once; never delete or overwrite existing tests.
- if(admin){
-  for(const name of ['Screening Test','Mains Test']){
-   let paper=papers.find(p=>String(p.name).trim().toLowerCase()===name.toLowerCase());
-   if(!paper){
-    const ins=await s.from('vk_independent_papers').insert({package_id:pkg.id,name,display_order:name==='Screening Test'?1:2,is_active:true}).select('*').single();
-    if(ins.error)throw ins.error;paper=ins.data;papers.push(paper);
-   }
-   const current=await s.from('vk_independent_topics').select('id,name').eq('paper_id',paper.id).eq('is_active',true);if(current.error)throw current.error;
-   const names=new Set((current.data||[]).map(x=>String(x.name).trim().toLowerCase()));
-   const missing=VK_APPSC_TOPIC_CATALOG.filter(x=>!names.has(x.name.toLowerCase()));
-   if(missing.length){
-    const ins=await s.from('vk_independent_topics').insert(missing.map(x=>({paper_id:paper.id,name:x.name,display_order:VK_APPSC_TOPIC_CATALOG.findIndex(y=>y.name===x.name)+1,is_active:true}))).select('*');
-    if(ins.error)throw ins.error;
-   }
-  }
- }
- const sr=await s.from('vk_appsc_subjects').select('*').eq('package_id',pkg.id).eq('is_active',true).order('display_order');if(sr.error)throw sr.error;subjects=sr.data||[];
- const tr=await s.from('vk_independent_topics').select('*').in('paper_id',papers.map(x=>x.id).length?papers.map(x=>x.id):['00000000-0000-0000-0000-000000000000']).eq('is_active',true).order('display_order');if(tr.error)throw tr.error;topics=tr.data||[];
- const u=await s.auth.getUser();purchase=null;if(u.data?.user){const q=await s.from('vk_independent_purchases').select('*').eq('package_id',pkg.id).eq('user_id',u.data.user.id).eq('payment_status','paid').gt('expires_at',new Date().toISOString()).order('expires_at',{ascending:false}).limit(1);if(q.error)throw q.error;purchase=q.data?.[0]||null;}
-}
-function mount(){
- let old=$('vkAppscOverlay');if(old)old.remove();
- const el=document.createElement('div');el.id='vkAppscOverlay';el.innerHTML=`<div class="va-wrap"><div id="vaStatus" class="va-status">Loading APPSC…</div><div id="vaContent"></div></div>`;document.body.appendChild(el);
-}
-function status(m){const n=$('vaStatus');if(n)n.textContent=m}
-window.vkAppscClose=()=>{$('vkAppscOverlay')?.remove()};
-window.vkAppscOpen=async function(){mount();try{
- admin=await isAdmin();pkg=await loadPackage();
- if(!pkg&&admin)pkg=await ensurePackage();
- if(!pkg)pkg={id:null,name:'APPSC Topic Wise Test Series',price:29,duration_days:5,is_published:false,_uiOnly:true};
- if(pkg.id)await loadData();else{papers=[];subjects=[];topics=[];purchase=null;}
- status('');renderHome()
- }catch(e){status(e.message||String(e));renderHome()}};
-function renderHome(){
- const host=$('vaContent');if(!host)return;
- const screen=papers.find(p=>/screen/i.test(p.name))||null;
- const mains=papers.find(p=>/mains/i.test(p.name))||null;
- const paperCard=(p,label,kind)=>`<button type="button" class="va-paper-card ${kind==='screen'?'paper1':'paper2'}" ${p?`onclick="window.vkAppscPaper('${p.id}')"`:'disabled'} aria-label="${label}">
-  <span class="va-paper-pill">${kind==='screen'?'📘':'🏛️'} ${label}</span>
-  <strong>${kind==='screen'?'General Studies':'Advanced Studies & Mains Practice'}</strong>
-  <span class="va-card-sub">${kind==='screen'?'Objective Practice · Topic-wise Tests':'Mains Practice · Topic-wise Tests'}</span>
-  <span class="va-card-action">Click Here <span aria-hidden="true">→</span></span>
- </button>`;
- host.innerHTML=`<section class="va-hero"><small>🔒 VK EXAMS · APPSC</small><h1>APPSC Topic Wise Test Series</h1>
-  <p>Choose Screening Test or Mains Test to explore all 24 topics.</p>
-  <div class="va-price"><strong>₹${Number(pkg.price||29)} · ${Number(pkg.duration_days||5)} Days Access</strong>
-  <span>${admin?'ADMIN PREVIEW · ALL TESTS ENABLED':purchase?'✓ PACKAGE UNLOCKED':pkg.is_published?'Purchase the plan to unlock the tests.':'Test series will open after admin publication.'}</span></div>
-  ${!admin&&!purchase&&pkg.is_published?'<button class="va-buy" onclick="vkAppscBuy()">Buy Plan · ₹'+Number(pkg.price||29)+'</button>':''}
- </section>
- <h2 class="va-choose-title">Choose Your Test</h2><p class="va-choose-sub">Select a section. Each has 24 colourful topic cards and separate tests.</p>
- <div class="va-paper-grid">${paperCard(screen,'Screening Test','screen')}${paperCard(mains,'Mains Test','mains')}</div>
- ${admin?'<div class="va-admin-link"><span>Admin preview · Package '+(pkg.is_published?'Published':'Draft')+'</span></div>':''}
- <div id="vaSub"></div>`;
-}
-window.vkAppscPaper=async id=>{
- if(!pkg?.id||(!admin&&!pkg.is_published)){status('APPSC package is not published yet.');return;}
- selectedPaper=id;const p=papers.find(x=>x.id===id);
- if(!p){status('This section is not configured yet. Please reload the APPSC page after the database setup.');return;}
- const catalogNames=new Set(VK_APPSC_TOPIC_CATALOG.map(x=>String(x.name).trim().toLowerCase()));
- const list=topics.filter(t=>t.paper_id===id&&catalogNames.has(String(t.name||'').trim().toLowerCase())).sort((a,b)=>(a.display_order||0)-(b.display_order||0));
- const host=$('vaContent');if(!host)return;
- host.innerHTML=`<section class="va-topic-page"><div class="va-topic-page-top"><button class="va-back-btn" type="button" onclick="window.vkAppscOpen()">← Back to Sections</button><span class="va-topic-section-label">${/mains/i.test(p.name)?'🏛️ MAINS TEST':'📘 SCREENING TEST'}</span></div><div class="va-topic-page-title"><h1>${esc(p.name)}</h1><p>Select a topic to view its uploaded tests.</p></div><div class="va-topic-grid">${list.map((t,i)=>vkAppscTopicCard(t,i)).join('')||'<div class="va-empty">No topics are available yet.</div>'}</div></section>`;
- window.scrollTo({top:0,behavior:'smooth'});
-};
-window.vkAppscTopicCard=(t,i)=>{
- const m=VK_APPSC_TOPIC_CATALOG.find(x=>x.name.toLowerCase()===String(t.name).toLowerCase())||{desc:'Topic-wise practice and mock tests',icon:'📚',photo:'photo-1456513080510-7bf3a84b82f8'};
- const bg=`https://images.unsplash.com/${m.photo}?auto=format&fit=crop&w=760&q=85`;
- return `<button type="button" class="va-topic-card" onclick="vkAppscTests('${t.id}')">
-  <span class="va-topic-image" style="background-image:linear-gradient(180deg,rgba(7,20,42,.04),rgba(7,20,42,.72)),url('${bg}')"><i>${m.icon}</i><small>${String(i+1).padStart(2,'0')}</small></span>
-  <span class="va-topic-copy"><strong>${esc(t.name)}</strong><em>${esc(m.desc)}</em><b>View Tests <span>→</span></b></span>
- </button>`;
-};
-window.vkAppscSubject=async id=>{const sub=subjects.find(x=>x.id===id);status('Subjects are no longer required for APPSC topic cards. Select a topic card directly.');};
-window.vkAppscTests=async id=>{
- const t=topics.find(x=>String(x.id)===String(id));const host=$('vaContent');if(!host)return;
- if(!t){status('Topic not found. Please return and select a topic again.');return;}
- const p=papers.find(x=>x.id===selectedPaper);
- host.innerHTML=`<section class="va-topic-page"><div class="va-topic-page-top"><button class="va-back-btn" type="button" data-paper="${selectedPaper}" onclick="window.vkAppscPaper(this.dataset.paper)">← Back to Topics</button><span class="va-topic-section-label">${/mains/i.test(p?.name||'')?'🏛️ MAINS TEST':'📘 SCREENING TEST'}</span></div><div class="va-topic-page-title"><h1>${esc(t.name)}</h1><p>Choose a test card to start your exam.</p></div><div id="vaTests" class="va-tests-loading">Loading tests…</div></section>`;
- window.scrollTo({top:0,behavior:'smooth'});
- try{
-  const r=await (await sb()).from('vk_independent_tests').select('id,name,question_count,duration_minutes').eq('topic_id',id).eq('is_active',true).order('created_at',{ascending:true});
-  if(r.error)throw r.error;
-  const rows=r.data||[],unlocked=admin||!!purchase,results=$('vaTests');if(!results)return;
-  results.innerHTML=`<div class="va-tests-heading"><strong>${rows.length} Tests</strong><span>${unlocked?'Available to start':'Unlock the package to attempt these tests'}</span></div><div class="va-tests-grid">${rows.map((x,i)=>`<article class="va-test-card"><div class="va-test-card-top"><span class="va-test-number">${String(i+1).padStart(2,'0')}</span><span class="va-test-status">${unlocked?'✓ Available':'🔒 Locked'}</span></div><h3>${esc(x.name)}</h3><p>${Number(x.question_count)||0} Questions · ${Number(x.duration_minutes)||'—'} Minutes</p><button type="button" onclick="${unlocked?`vkIpStartTest('${x.id}')`:'vkAppscBuy()'}">${unlocked?'Start Exam →':'Unlock · ₹'+Number(pkg.price||29)}</button></article>`).join('')||'<p class="va-muted">No tests uploaded in this topic yet. Tests uploaded by the administrator will appear here.</p>'}</div>`;
- }catch(e){const results=$('vaTests');if(results)results.innerHTML=`<p class="va-empty">${esc(e.message||String(e))}</p>`;}
-};
-window.vkAppscBuy=async function(){
- try{if(!pkg?.id||!pkg.is_published)throw Error('APPSC Test Series is not published yet.');const s=await sb(),u=await s.auth.getUser();if(!u.data?.user){if(typeof openLogin==='function')openLogin();else status('Please login first.');return}if(!window.Razorpay)throw Error('Razorpay did not load. Refresh and try again.');
- status('Preparing secure payment…');const o=await s.functions.invoke('create-razorpay-order',{body:{package_id:pkg.id,product_type:'independent'}});if(o.error||!o.data?.success)throw Error(o.data?.error||o.error?.message||'Order creation failed.');
- const opts={key:o.data.key_id,amount:Number(o.data.amount),currency:o.data.currency||'INR',name:'VK Exams',description:'APPSC Topic Wise Test Series',order_id:o.data.order_id,prefill:{email:u.data.user.email||''},theme:{color:'#742323'},handler:async response=>{const v=await s.functions.invoke('verify-razorpay-payment',{body:{razorpay_payment_id:response.razorpay_payment_id,razorpay_order_id:response.razorpay_order_id,razorpay_signature:response.razorpay_signature}});if(v.error||!v.data?.success){status(v.data?.error||v.error?.message||'Payment verification pending.');return}await loadData();status('Payment successful. APPSC access activated.');renderHome()}};
- const rz=new Razorpay(opts);rz.on('payment.failed',e=>status(e?.error?.description||'Payment failed'));rz.open();status('Complete payment in the Razorpay window.');
- }catch(e){status(e.message||String(e))}
-};
-window.vkAppscAdmin=async function(){
- if(!admin)return;if(!pkg?.id)pkg=await ensurePackage();const host=$('vaContent');host.innerHTML=`<div class="va-card"><div class="va-row"><h2>APPSC Admin</h2><button class="secondary" onclick="vkAppscOpen()">Student View</button></div>
- <label>Package title<input id="vaPkgName" value="${esc(pkg.name)}"></label><div class="va-grid"><label>Price (₹)<input id="vaPrice" type="number" value="${Number(pkg.price||29)}"></label><label>Validity days<input id="vaDays" type="number" value="${Number(pkg.duration_days||5)}"></label></div><button onclick="vkAppscSavePackage()">Save Package</button><button onclick="vkAppscPublish()">${pkg.is_published?'Unpublish':'Publish'} APPSC</button>
- <hr><h3>Add Section</h3><input id="vaPaperName" placeholder="Screening Test / Mains Test"><button onclick="vkAppscAddPaper()">Add Section</button>
- <hr><h3>Add Subject</h3><select id="vaAdminPaper">${papers.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select><input id="vaSubjectName" placeholder="Subject name"><button onclick="vkAppscAddSubject()">Add Subject</button>
- <hr><h3>Add Topic</h3><select id="vaTopicSubject">${subjects.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('')}</select><input id="vaTopicName" placeholder="Topic name"><button onclick="vkAppscAddTopic()">Add Topic</button>
- <hr><h3>Create Test</h3><select id="vaTestTopic"><option value="">Select topic</option>${papers.map(p=>`<optgroup label="${esc(p.name)}">${topics.filter(t=>t.paper_id===p.id).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('')}</select><div class="va-grid"><label>Test name<input id="vaTestName"></label><label>Duration (minutes)<input id="vaTestDuration" type="number" value="30"></label></div><button onclick="vkAppscAddTest()">Create Draft Test</button>
- <hr><h3>Import Questions from Excel / CSV</h3><select id="vaImportTest"><option value="">Select test</option></select><input id="vaExcel" type="file" accept=".xlsx,.xls,.csv"><div class="va-muted">Columns: Question, Option A, Option B, Option C, Option D, Correct Option (A/B/C/D), Explanation</div><button onclick="vkAppscImport()">Import Questions</button>
- </div>`;fillTestSelect();
-};
-function fillTestSelect(){const s=$('vaImportTest');if(!s)return;(async()=>{const ids=topics.map(t=>t.id);if(!ids.length)return;const r=await (await sb()).from('vk_independent_tests').select('id,name').in('topic_id',ids);if(!r.error)s.innerHTML='<option value="">Select test</option>'+(r.data||[]).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')})()}
-window.vkAppscSavePackage=async()=>{try{const r=await (await sb()).from('vk_independent_packages').update({name:$('vaPkgName').value.trim(),price:Number($('vaPrice').value),duration_days:Number($('vaDays').value)}).eq('id',pkg.id);if(r.error)throw r.error;pkg.name=$('vaPkgName').value;pkg.price=Number($('vaPrice').value);pkg.duration_days=Number($('vaDays').value);status('Package saved.')}catch(e){status(e.message)}};
-window.vkAppscPublish=async()=>{try{const s=await sb(),next=!pkg.is_published;if(next){
- const required=['Screening Test','Mains Test'];for(const name of required){const p=papers.find(x=>String(x.name).toLowerCase()===name.toLowerCase());if(!p)throw Error('Both Screening Test and Mains Test sections are required.');const pts=topics.filter(t=>t.paper_id===p.id);if(!pts.length)throw Error('Initialize the 24 topic categories under '+p.name+'.');const ts=await s.from('vk_independent_tests').select('id,question_count').in('topic_id',pts.map(t=>t.id)).eq('is_active',true);if(ts.error)throw ts.error;if(!ts.data?.length)throw Error('Upload at least one active test under '+p.name+'.');const qs=await s.from('vk_independent_questions').select('id,test_id').in('test_id',ts.data.map(t=>t.id)).eq('is_active',true);if(qs.error)throw qs.error;const ks=await s.from('vk_independent_question_keys').select('question_id').in('question_id',(qs.data||[]).map(q=>q.id));if(ks.error)throw ks.error;const keyed=new Set((ks.data||[]).map(k=>k.question_id));for(const t of ts.data){const own=(qs.data||[]).filter(q=>q.test_id===t.id);if(own.length!==Number(t.question_count)||own.some(q=>!keyed.has(q.id)))throw Error('Check question count and answer keys for '+p.name+' tests.');}}
- }const r=await s.from('vk_independent_packages').update({is_published:next}).eq('id',pkg.id);if(r.error)throw r.error;pkg.is_published=next;status(next?'APPSC package published.':'APPSC package unpublished.');await loadData();renderHome()}catch(e){status(e.message)}};
-window.vkAppscAddPaper=async()=>{try{const name=$('vaPaperName').value.trim();if(!name)throw Error('Enter section name.');const r=await (await sb()).from('vk_independent_papers').insert({package_id:pkg.id,name,display_order:papers.length+1,is_active:true}).select('*').single();if(r.error)throw r.error;papers.push(r.data);status('Section added.');vkAppscAdmin()}catch(e){status(e.message)}};
-window.vkAppscAddSubject=async()=>{try{const name=$('vaSubjectName').value.trim(),paper_id=$('vaAdminPaper').value;if(!name||!paper_id)throw Error('Select section and enter subject.');const r=await (await sb()).from('vk_appsc_subjects').insert({package_id:pkg.id,paper_id,name,display_order:subjects.filter(x=>x.paper_id===paper_id).length+1,is_active:true}).select('*').single();if(r.error)throw r.error;subjects.push(r.data);status('Subject added.');vkAppscAdmin()}catch(e){status(e.message)}};
-window.vkAppscAddTopic=async()=>{try{const subject_id=$('vaTopicSubject').value,name=$('vaTopicName').value.trim(),sub=subjects.find(x=>x.id===subject_id);if(!sub||!name)throw Error('Select subject and enter topic.');const s=await sb(),r=await s.from('vk_independent_topics').insert({paper_id:sub.paper_id,name,display_order:topics.filter(x=>x.paper_id===sub.paper_id).length+1,is_active:true}).select('*').single();if(r.error)throw r.error;const m=await s.from('vk_appsc_topic_subject_map').insert({topic_id:r.data.id,subject_id,package_id:pkg.id,paper_id:sub.paper_id});if(m.error){await s.from('vk_independent_topics').delete().eq('id',r.data.id);throw m.error}topics.push(r.data);status('Topic added and linked to subject.');vkAppscAdmin()}catch(e){status(e.message)}};
-window.vkAppscAddTest=async()=>{try{const topic_id=$('vaTestTopic').value,name=$('vaTestName').value.trim(),duration_minutes=Number($('vaTestDuration').value)||30;if(!topic_id||!name)throw Error('Select topic and enter test name.');const r=await (await sb()).from('vk_independent_tests').insert({topic_id,name,question_count:0,duration_minutes,is_active:false}).select('*').single();if(r.error)throw r.error;status('Draft test created. Import questions before publishing it.');vkAppscAdmin()}catch(e){status(e.message)}};
-window.vkAppscImport=async()=>{try{const f=$('vaExcel').files?.[0],testId=$('vaImportTest').value;if(!f||!testId)throw Error('Select a test and Excel/CSV file.');if(!window.XLSX)throw Error('Excel reader unavailable.');const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});const norm=rows.map(r=>{const get=(...k)=>{const key=Object.keys(r).find(x=>k.includes(x.trim().toLowerCase()));return key?r[key]:''};return {question_text:get('question','question_text'),option_a:get('option a','option_a','a'),option_b:get('option b','option_b','b'),option_c:get('option c','option_c','c'),option_d:get('option d','option_d','d'),correct_option:String(get('correct option','correct_option','answer')).trim().toUpperCase(),explanation:get('explanation')}}).filter(x=>String(x.question_text).trim());if(!norm.length||norm.some(x=>!x.question_text||!x.option_a||!x.option_b||!x.option_c||!x.option_d||!['A','B','C','D'].includes(x.correct_option)))throw Error('Check the Excel columns and correct answers A/B/C/D.');if(!confirm('Import '+norm.length+' questions into this test?'))return;const s=await sb(),c=await s.from('vk_independent_questions').select('id',{count:'exact',head:true}).eq('test_id',testId);if(c.error)throw c.error;const off=c.count||0;if(off+norm.length>1000)throw Error('Maximum 1,000 questions per test.');const ins=await s.from('vk_independent_questions').insert(norm.map((x,i)=>({...x,test_id:testId,display_order:off+i+1,is_active:true}))).select('id');if(ins.error)throw ins.error;const keys=await s.from('vk_independent_question_keys').insert(ins.data.map((q,i)=>({question_id:q.id,correct_option:norm[i].correct_option})));if(keys.error){await s.from('vk_independent_questions').delete().in('id',ins.data.map(q=>q.id));throw keys.error}const upd=await s.from('vk_independent_tests').update({question_count:off+norm.length,is_active:true}).eq('id',testId);if(upd.error)throw upd.error;status(norm.length+' questions imported. Test is now active.');}catch(e){status('Import failed: '+e.message)}};
-// APPSC Topic Wise Test Series is restored on the homepage by vkEnsureAppscHomeCard().
-// The dedicated student module and Admin management entry remain separate.
-})();
-</script>
-
-
-
-<style id="vk-appsc-endowment-matching-ui">
-#vkAppscOverlay{position:fixed;inset:54px 0 0;z-index:9998;overflow:auto;background:linear-gradient(135deg,#f7f8ff 0%,#fff8f2 100%);padding:32px 18px 60px;color:#14213d}
-#vkAppscOverlay .va-page{width:min(100%,1000px);margin:0 auto}
-#vkAppscOverlay .va-back{display:inline-flex;align-items:center;margin:0 0 16px;padding:10px 17px;border:1px solid #cbd5ff;border-radius:11px;background:#fff;color:#1746b5;font-weight:800;cursor:pointer;box-shadow:0 5px 14px #1d4ed80d}
-#vkAppscOverlay .va-status{margin:0 0 12px;color:#b42318;font-size:14px}
-#vkAppscOverlay .va-status:empty{display:none}
-#vkAppscOverlay .va-hero{padding:24px;border-radius:21px;color:#fff;background:linear-gradient(110deg,#54251f,#8b3d26 55%,#d58a38);box-shadow:0 14px 32px #54251f22;margin:8px 0 20px}
-#vkAppscOverlay .va-hero small{font-size:12px;letter-spacing:.3px}
-#vkAppscOverlay .va-hero h1{margin:9px 0;font-size:clamp(25px,4vw,34px);line-height:1.15;font-weight:950;color:#fff}
-#vkAppscOverlay .va-hero p{margin:7px 0 13px;color:#fff2e7;font-size:14px}
-#vkAppscOverlay .va-price{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px}
-#vkAppscOverlay .va-price strong{font-weight:900}
-#vkAppscOverlay .va-buy{margin-top:14px;padding:11px 19px;border:0;border-radius:999px;background:#fff1c8;color:#682c1c;font-weight:900;cursor:pointer}
-#vkAppscOverlay .va-choose-title{margin:18px 0 2px;font-size:21px;font-weight:900;color:#10213f}
-#vkAppscOverlay .va-choose-sub{margin:0;color:#475569;font-size:14px}
-#vkAppscOverlay .va-paper-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:20px 0}
-#vkAppscOverlay .va-paper-card{position:relative;min-height:225px;overflow:hidden;border:2px solid #fff;border-radius:22px;padding:23px;text-align:left;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:12px;box-shadow:0 13px 28px #1e293b24;transition:transform .18s,box-shadow .18s}
-#vkAppscOverlay .va-paper-card:hover{transform:translateY(-3px);box-shadow:0 18px 34px #1e293b35}
-#vkAppscOverlay .va-paper-card.screen{background:radial-gradient(circle at 82% 45%,#41c8f5 0 10%,transparent 34%),linear-gradient(115deg,#063b8b,#087bd4 60%,#082d69)}
-#vkAppscOverlay .va-paper-card.mains{background:radial-gradient(circle at 83% 45%,#ffbd50 0 8%,transparent 34%),linear-gradient(115deg,#761d25,#b64428 58%,#e18b37)}
-#vkAppscOverlay .va-card-tag{padding:7px 13px;border-radius:30px;background:#fff;color:#173b73;font-weight:900;font-size:14px}
-#vkAppscOverlay .va-paper-card.mains .va-card-tag{color:#76252a}
-#vkAppscOverlay .va-paper-card strong{font-size:clamp(24px,3vw,31px);line-height:1.1;font-weight:950;text-shadow:0 2px 5px #0005}
-#vkAppscOverlay .va-card-sub{font-size:14px;font-weight:700;color:#fff}
-#vkAppscOverlay .va-card-action{display:inline-block;margin-top:2px;padding:9px 18px;border-radius:30px;background:#fff;color:#123c7a;font-weight:900}
-#vkAppscOverlay .va-paper-card.mains .va-card-action{color:#852d29}
-#vkAppscOverlay .va-admin-link{display:flex;align-items:center;gap:12px;margin:10px 0;color:#64748b;font-size:12px}
-#vkAppscOverlay .va-admin-link button{padding:10px 16px;border:0;border-radius:10px;background:#742923;color:white;font-weight:800;cursor:pointer}
-#vkAppscOverlay .va-card{margin:14px 0;padding:18px;border:1px solid #dbe3ef;border-radius:14px;background:#fff;box-shadow:0 8px 22px #1725540b}
-#vkAppscOverlay .va-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e7edf5}
-#vkAppscOverlay .va-row button,#vkAppscOverlay .va-card button{cursor:pointer}
-@media(max-width:650px){#vkAppscOverlay{padding:20px 13px 40px}#vkAppscOverlay .va-paper-grid{grid-template-columns:1fr}#vkAppscOverlay .va-paper-card{min-height:190px}#vkAppscOverlay .va-hero{padding:20px}}
-</style>
-
-
-<!-- VK APPSC Topic Wise Admin entry point: isolated bridge; Endowment code untouched -->
-<script id="vk-appsc-admin-builder-entry-v1">
-(function(){
-  'use strict';
-  window.vkOpenAppscTopicAdmin = async function(){
-    const btn=document.getElementById('vkOpenAppscTopicAdmin');
-    if(btn){btn.disabled=true;btn.textContent='Opening APPSC Admin…';}
-    try{
-      if(typeof window.vkAppscOpen!=='function' || typeof window.vkAppscAdmin!=='function'){
-        throw new Error('APPSC Topic Wise module did not load. Please refresh the page.');
-      }
-      await window.vkAppscOpen();
-      const overlay=document.getElementById('vkAppscOverlay');
-      if(!overlay) throw new Error('Could not open APPSC management screen.');
-      const status=document.getElementById('vaStatus');
-      if(status && /admin permission|not authorized|service is loading/i.test(status.textContent||'')){
-        throw new Error(status.textContent);
-      }
-      // The module verifies admin access before rendering this management panel.
-      window.vkAppscAdmin();
-      overlay.scrollTo({top:0,behavior:'smooth'});
-    }catch(e){
-      alert('APPSC Admin: '+(e.message||e));
-    }finally{
-      if(btn){btn.disabled=false;btn.textContent='🏛️ Manage APPSC Topic Wise Tests';}
-    }
-  };
-})();
-</script>
+<!-- APPSC Topic Wise Test Series module permanently retired. -->
 
 </body> on EVERY public page.
      Keep the Supabase URL and publishable/anon key identical to your existing site setup. -->
@@ -20049,43 +19687,6 @@ window.vkAppscImport=async()=>{try{const f=$('vaExcel').files?.[0],testId=$('vaI
   window.setInterval(() => sendEvent('heartbeat'), 60 * 1000);
 })();
 </script>
-
-
-
-
-<style id="vk-appsc-module-v1-style">
-#vkAppscOverlay{position:fixed;inset:0;z-index:999990;background:#f4f7fb;overflow:auto;color:#172033;font-family:inherit}
-#vkAppscOverlay .va-wrap{max-width:1100px;margin:auto;padding:20px}
-#vkAppscOverlay .va-head{background:linear-gradient(120deg,#742323,#9b4545);color:#fff;padding:24px;border-radius:16px;margin-bottom:18px}
-#vkAppscOverlay .va-head h1{margin:8px 0;font-size:26px}
-#vkAppscOverlay .va-card{background:#fff;border:1px solid #e1e7ef;border-radius:13px;padding:16px;margin:12px 0}
-#vkAppscOverlay .va-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-#vkAppscOverlay input,#vkAppscOverlay select,#vkAppscOverlay textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin:5px 0 10px;background:#fff;color:#172033}
-#vkAppscOverlay button{border:0;border-radius:8px;padding:10px 14px;background:#742323;color:#fff;font-weight:700;cursor:pointer;margin:4px}
-#vkAppscOverlay button.secondary{background:#e9eef5;color:#243247}
-#vkAppscOverlay .va-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #edf0f4;padding:10px 0}
-#vkAppscOverlay .va-muted{color:#64748b;font-size:13px}
-#vkAppscOverlay .va-status{padding:10px;border-radius:8px;background:#fff7ed;color:#9a3412;margin:10px 0;white-space:pre-wrap}
-@media(max-width:600px){#vkAppscOverlay .va-wrap{padding:10px}#vkAppscOverlay .va-head{padding:17px}}
-</style>
-
-
-
-<style id="vk-appsc-banner-visual-only-v2">
-/* APPSC banner: same full-width 3:1 layout as Endowment; click handler remains intact. */
-#home #vkHomepageExamCards button[data-vk-appsc-card="1"]{
-  display:block!important;grid-column:1/-1!important;width:100%!important;min-width:0!important;
-  aspect-ratio:3/1!important;height:auto!important;min-height:0!important;max-height:none!important;
-  margin:0!important;padding:0!important;overflow:hidden!important;
-  border:0!important;border-radius:0!important;box-shadow:none!important;
-  background-image:url("assets/vk-image-52.webp")!important;
-  background-position:center!important;background-size:cover!important;background-repeat:no-repeat!important;
-  cursor:pointer!important;
-}
-#home #vkHomepageExamCards button[data-vk-appsc-card="1"]>*{visibility:hidden!important}
-#home #vkHomepageExamCards button[data-vk-appsc-card="1"]:focus-visible{outline:3px solid #2563eb!important;outline-offset:4px!important}
-@media(max-width:560px){#home #vkHomepageExamCards button[data-vk-appsc-card="1"]{aspect-ratio:3/1!important}}
-</style>
 
 
 
