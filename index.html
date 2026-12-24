@@ -2453,6 +2453,11 @@ body > footer .vk-legal-footer a:focus-visible{
 .jobs-toolbar{display:grid;grid-template-columns:2fr 1fr;gap:12px;margin:20px 0}
 .jobs-input,.jobs-select{width:100%;padding:13px 14px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#172033;box-shadow:0 2px 8px rgba(30,64,175,.04)}
 .jobs-filter-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 18px}
+.jobs-filter-row .jobs-input{width:auto;min-width:155px;flex:1 1 155px;padding:10px 12px}
+.job-global-tags{display:flex;gap:6px;flex-wrap:wrap;margin:0 12px 8px}
+.job-global-tag{display:inline-flex;align-items:center;background:#eef6ff;color:#1e40af;border:1px solid #dbeafe;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:750}
+.job-global-location{font-size:12px;color:#475569;margin:0 12px 8px}
+@media(max-width:650px){.jobs-filter-row .jobs-input{width:100%;flex:1 1 100%}}
 .jobs-filter-chip{border:1px solid #dbe3f0;border-radius:999px;background:#fff;color:#334155;padding:8px 14px;font-weight:700;font-size:13px}
 .jobs-filter-chip.active{background:#2563eb;color:#fff;border-color:#2563eb}
 .jobs-sort{margin-left:auto;min-width:155px;padding:9px 12px;border:1px solid #dbe3f0;border-radius:10px;background:#fff}
@@ -4519,10 +4524,17 @@ id="solutions">
       <p>Latest recruitment notifications, eligibility details and official application links.</p>
     </div>
     <div class="jobs-toolbar">
-      <input id="jobsSearch" class="jobs-input" type="search" placeholder="Search job title, department or qualification..." oninput="filterJobs()" aria-label="Search jobs">
+      <input id="jobsSearch" class="jobs-input" type="search" placeholder="Search title, organization, country, skills or qualification..." oninput="filterJobs()" aria-label="Search jobs">
+      <select id="jobsCountry" class="jobs-input" onchange="filterJobs()" aria-label="Filter by country"><option value="">All Countries</option></select>
     </div>
     <div class="jobs-filter-row">
+      <select id="jobsEmployment" class="jobs-input" onchange="filterJobs()" aria-label="Filter by employment type"><option value="">All Employment Types</option></select>
+      <select id="jobsWorkMode" class="jobs-input" onchange="filterJobs()" aria-label="Filter by work mode"><option value="">All Work Modes</option></select>
+      <select id="jobsExperience" class="jobs-input" onchange="filterJobs()" aria-label="Filter by experience"><option value="">All Experience Levels</option></select>
+      <select id="jobsIndustry" class="jobs-input" onchange="filterJobs()" aria-label="Filter by industry"><option value="">All Industries</option></select>
+      <select id="jobsVisa" class="jobs-input" onchange="filterJobs()" aria-label="Filter by visa sponsorship"><option value="">Visa Sponsorship: Any</option><option value="yes">Visa Sponsorship Available</option><option value="no">No Sponsorship / Not Specified</option></select>
       <select id="jobsSort" class="jobs-sort" onchange="filterJobs()" aria-label="Sort jobs"><option value="latest">Sort: Latest First</option><option value="closing">Closing Soon</option><option value="title">Job Title A–Z</option></select>
+      <button class="btn btn-outline" type="button" onclick="resetGlobalJobFilters()">Clear Filters</button>
     </div>
     <p id="jobsStatus" style="color:#64748b;margin:0 0 14px">Loading jobs...</p>
     <div id="jobsList" class="jobs-list"></div>
@@ -11421,7 +11433,7 @@ async function loadJobs(){
         let timeoutId;
         const request = supabaseClient
             .from('jobs')
-            .select('id,title,organization,category,posts,qualification,age_limit,salary,notification_date,last_date,apply_mode,apply_link,description,status,image_url,notification_url,notification_number,application_fee,selection_process,exam_pattern,syllabus,documents_required,important_instructions,slug')
+            .select('id,title,organization,category,posts,qualification,age_limit,salary,notification_date,last_date,apply_mode,apply_link,description,status,image_url,notification_url,notification_number,application_fee,selection_process,exam_pattern,syllabus,documents_required,important_instructions,slug,country_name,country_code,region,city,employment_type,work_mode,experience_level,industry,visa_sponsorship,application_language')
             .ilike('status','active')
             .order('notification_date',{ascending:false});
         const result = await Promise.race([
@@ -11431,6 +11443,11 @@ async function loadJobs(){
         clearTimeout(timeoutId);
         if(result.error) throw result.error;
         vkJobsCache = result.data || [];
+        vkJobPopulateFilter('jobsCountry','country_name','All Countries');
+        vkJobPopulateFilter('jobsEmployment','employment_type','All Employment Types');
+        vkJobPopulateFilter('jobsWorkMode','work_mode','All Work Modes');
+        vkJobPopulateFilter('jobsExperience','experience_level','All Experience Levels');
+        vkJobPopulateFilter('jobsIndustry','industry','All Industries');
         filterJobs();
     }catch(err){
         console.error('Jobs load error:',err);
@@ -11438,19 +11455,53 @@ async function loadJobs(){
         list.innerHTML='<div class="job-empty">Unable to load job notifications right now. <button class="btn btn-blue" type="button" onclick="loadJobs()">Retry</button></div>';
     }
 }
+function vkJobUniqueValues(field){
+    return [...new Set((vkJobsCache||[]).map(j=>String(j[field]||'').trim()).filter(Boolean))]
+      .sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base'}));
+}
+function vkJobPopulateFilter(id,field,placeholder){
+    const el=$(id); if(!el) return;
+    const previous=el.value;
+    const values=vkJobUniqueValues(field);
+    el.innerHTML='<option value="">'+vkJobsEscape(placeholder)+'</option>'+
+      values.map(v=>'<option value="'+vkJobsEscape(v)+'">'+vkJobsEscape(v)+'</option>').join('');
+    if(values.includes(previous)) el.value=previous;
+}
+function resetGlobalJobFilters(){
+    ['jobsSearch','jobsCountry','jobsEmployment','jobsWorkMode','jobsExperience','jobsIndustry','jobsVisa'].forEach(id=>{
+      const el=$(id); if(el) el.value='';
+    });
+    const sort=$('jobsSort'); if(sort) sort.value='latest';
+    filterJobs();
+}
 function filterJobs(){
     const search = (($('jobsSearch')||{}).value || '').trim().toLowerCase();
-    const today=new Date();today.setHours(0,0,0,0);
+    const country=(($('jobsCountry')||{}).value||'').toLowerCase();
+    const employment=(($('jobsEmployment')||{}).value||'').toLowerCase();
+    const workMode=(($('jobsWorkMode')||{}).value||'').toLowerCase();
+    const experience=(($('jobsExperience')||{}).value||'').toLowerCase();
+    const industry=(($('jobsIndustry')||{}).value||'').toLowerCase();
+    const visa=(($('jobsVisa')||{}).value||'');
     let filtered = vkJobsCache.filter(j=>{
-        const text=[j.title,j.organization,j.category,j.posts,j.qualification,j.description].join(' ').toLowerCase();
-        return !search || text.includes(search);
+        const text=[j.title,j.organization,j.category,j.posts,j.qualification,j.description,
+          j.country_name,j.country_code,j.region,j.city,j.employment_type,j.work_mode,
+          j.experience_level,j.industry,j.application_language].join(' ').toLowerCase();
+        if(search && !text.includes(search)) return false;
+        if(country && String(j.country_name||'').toLowerCase()!==country) return false;
+        if(employment && String(j.employment_type||'').toLowerCase()!==employment) return false;
+        if(workMode && String(j.work_mode||'').toLowerCase()!==workMode) return false;
+        if(experience && String(j.experience_level||'').toLowerCase()!==experience) return false;
+        if(industry && String(j.industry||'').toLowerCase()!==industry) return false;
+        if(visa==='yes' && j.visa_sponsorship!==true) return false;
+        if(visa==='no' && j.visa_sponsorship===true) return false;
+        return true;
     });
     const sort=(($('jobsSort')||{}).value||'latest');
     if(sort==='closing') filtered.sort((a,b)=>(a.last_date||'9999').localeCompare(b.last_date||'9999'));
     else if(sort==='title') filtered.sort((a,b)=>(a.title||'').localeCompare(b.title||''));
     else filtered.sort((a,b)=>(b.notification_date||'').localeCompare(a.notification_date||''));
     $('jobsStatus').textContent = filtered.length + (filtered.length===1?' job found':' jobs found');
-    if(!filtered.length){ $('jobsList').innerHTML='<div class="job-empty">No active jobs found. Please check again later.</div>'; return; }
+    if(!filtered.length){ $('jobsList').innerHTML='<div class="job-empty">No jobs match these filters. Try clearing or changing your filters.</div>'; return; }
     $('jobsList').innerHTML=filtered.map(j=>{
         const applyUrl=String(j.apply_link||'').trim();
         const safeApply=/^https:\/\//i.test(applyUrl) ? applyUrl : '';
@@ -11458,25 +11509,31 @@ function filterJobs(){
         const safeImage=/^https:\/\//i.test(image)?image:'';
         const lastDate=j.last_date?new Date(j.last_date+'T23:59:59'):null;
         const expired=lastDate && !Number.isNaN(lastDate.getTime()) && lastDate<new Date();
-        const poster=safeImage?`<img class="job-poster" src="${vkJobsEscape(safeImage)}" alt="${vkJobsEscape(j.title||'Government job')} recruitment poster" loading="lazy" onerror="this.style.display='none'" decoding="async">`:`<div class="job-poster-fallback">${vkJobsEscape(j.organization||'VK EXAMS')}<br>${vkJobsEscape(j.title||'Government Recruitment')}</div>`;
+        const poster=safeImage?`<img class="job-poster" src="${vkJobsEscape(safeImage)}" alt="${vkJobsEscape(j.title||'Job vacancy')} recruitment poster" loading="lazy" onerror="this.style.display='none'" decoding="async">`:`<div class="job-poster-fallback">${vkJobsEscape(j.organization||j.country_name||'VK EXAMS')}<br>${vkJobsEscape(j.title||'Job Opportunity')}</div>`;
         const detailParts=[j.description,j.selection_process?'Selection Process: '+j.selection_process:'',j.exam_pattern?'Exam Pattern: '+j.exam_pattern:'',j.syllabus?'Syllabus: '+j.syllabus:'',j.documents_required?'Documents Required: '+j.documents_required:'',j.important_instructions?'Important Instructions: '+j.important_instructions:''].filter(Boolean).join('\n\n');
         const safePdf=/^https:\/\//i.test(String(j.notification_url||''))?String(j.notification_url):'';
+        const location=[j.city,j.region,j.country_name].filter(Boolean).join(', ');
+        const tags=[j.employment_type,j.work_mode,j.experience_level,j.industry].filter(Boolean);
+        if(j.visa_sponsorship===true) tags.push('Visa Sponsorship');
+        const tagHtml=tags.map(t=>'<span class="job-global-tag">'+vkJobsEscape(t)+'</span>').join('');
         return `<article class="job-card">
           ${poster}
-          <span class="job-tag">${vkJobsEscape(j.category||'Government Job')}${expired?' · Deadline passed':''}</span>
-          <h3>${vkJobsEscape(j.title||'Untitled Recruitment')}</h3>
-          <p class="job-org">${vkJobsEscape(j.organization||'Department not specified')}</p>
+          <span class="job-tag">${vkJobsEscape(j.category||'Job Opportunity')}${expired?' · Deadline passed':''}</span>
+          <h3>${vkJobsEscape(j.title||'Untitled Job')}</h3>
+          <p class="job-org">${vkJobsEscape(j.organization||'Organization not specified')}</p>
+          ${location?`<p class="job-global-location">📍 ${vkJobsEscape(location)}</p>`:''}
+          ${tagHtml?`<div class="job-global-tags">${tagHtml}</div>`:''}
           <div class="job-card-body"><div class="job-meta">
             <div><strong>Vacancies</strong>${vkJobsEscape(j.posts||'See notification')}</div>
             <div><strong>Qualification</strong>${vkJobsEscape(j.qualification||'See notification')}</div>
-            <div><strong>Age Limit</strong>${vkJobsEscape(j.age_limit||'See notification')}</div>
+            <div><strong>Experience</strong>${vkJobsEscape(j.experience_level||'Not specified')}</div>
             <div><strong>Salary</strong>${vkJobsEscape(j.salary||'As per notification')}</div>
             <div><strong>Notification</strong>${vkJobsDate(j.notification_date)}</div>
             <div><strong>Last Date</strong>${vkJobsDate(j.last_date)}</div>
           </div>
           <div class="job-actions">
             <button class="btn btn-blue" type="button" onclick="openJobDetails('${vkJobsEscape(j.slug||j.id)}')">View Details →</button>
-            <button class="btn btn-outline" type="button" onclick="shareJob('${vkJobsEscape(j.slug||j.id)}','${vkJobsEscape(j.title||'Government Job')}')">↗ Share</button>
+            <button class="btn btn-outline" type="button" onclick="shareJob('${vkJobsEscape(j.slug||j.id)}','${vkJobsEscape(j.title||'Job Opportunity')}')">↗ Share</button>
           </div>
           <div class="job-description" id="jobDescription-${vkJobsEscape(j.id)}">${vkJobsEscape(detailParts||'Please read the official notification for complete details.')}${j.notification_number?'<br><br><b>Notification No:</b> '+vkJobsEscape(j.notification_number):''}${j.application_fee?'<br><b>Application Fee:</b> '+vkJobsEscape(j.application_fee):''}${safePdf?'<br><br><a href="'+vkJobsEscape(safePdf)+'" target="_blank" rel="noopener">Official Notification PDF ↗</a>':''}${safeApply?'<br><br><a href="'+vkJobsEscape(safeApply)+'" target="_blank" rel="noopener">Apply Online ↗</a>':''}</div>
           </div>
@@ -11507,6 +11564,7 @@ function vkRenderJobDetail(j){
       <div class="vk-job-detail-actions">${pdf?`<a class="btn btn-outline" href="${vkJobsEscape(pdf)}" target="_blank" rel="noopener">Official Notification PDF ↗</a>`:''}${apply?`<a class="btn btn-blue" href="${vkJobsEscape(apply)}" target="_blank" rel="noopener">Apply Online ↗</a>`:''}<button class="btn btn-outline" type="button" onclick="shareJob('${vkJobsEscape(j.slug||j.id)}','${vkJobsEscape(j.title||'Government Job')}')">↗ Share Job</button></div>
       ${ad}
       ${vkJobDetailSection('Job Description & Eligibility',j.description)}${j.notification_number?vkJobDetailSection('Notification Number',j.notification_number):''}${j.application_fee?vkJobDetailSection('Application Fee',j.application_fee):''}${vkJobDetailSection('Selection Process',j.selection_process)}${vkJobDetailSection('Exam Pattern',j.exam_pattern)}${vkJobDetailSection('Syllabus',j.syllabus)}${vkJobDetailSection('Documents Required',j.documents_required)}${vkJobDetailSection('Important Instructions',j.important_instructions)}
+      ${vkJobDetailSection('Country',j.country_name)}${vkJobDetailSection('Location',[j.city,j.region].filter(Boolean).join(', '))}${vkJobDetailSection('Employment Type',j.employment_type)}${vkJobDetailSection('Work Mode',j.work_mode)}${vkJobDetailSection('Experience Level',j.experience_level)}${vkJobDetailSection('Industry',j.industry)}${vkJobDetailSection('Visa Sponsorship',j.visa_sponsorship===true?'Available':'Not specified')}${vkJobDetailSection('Application Language',j.application_language)}
       <p class="vk-job-detail-disclaimer">Please verify dates, eligibility and application instructions in the official notification before applying.</p>
     </div></article>`;
 }
