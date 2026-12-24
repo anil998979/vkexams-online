@@ -376,12 +376,28 @@ input:focus,select:focus,textarea:focus{outline:3px solid #dfe7ff;border-color:#
 <input id="jobSourceUrl" placeholder="Source website URL (optional)">
 <select id="jobSourceType"><option value="manual">Manual</option><option value="automatic">Automatic import (reviewed)</option></select>
 <textarea id="jobDescription" placeholder="Description, eligibility, important dates..." style="grid-column:1/-1;min-height:100px;padding:12px;border:1px solid #d8e0ec;border-radius:9px;font:inherit"></textarea>
+<div style="grid-column:1/-1;border-top:1px solid #e5eaf4;padding-top:14px;margin-top:4px">
+<h3 style="margin:0 0 10px">Global Job Details</h3>
+<p class="small muted">Optional fields for international and India-wide opportunities. Existing local job records remain compatible.</p>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:10px 0">
+<input id="jobCountryName" list="jobCountryOptions" placeholder="Country name (e.g. United States)">
+<datalist id="jobCountryOptions"><option>India</option><option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option><option>Germany</option><option>United Arab Emirates</option><option>Singapore</option><option>New Zealand</option><option>Ireland</option></datalist>
+<input id="jobCountryCode" maxlength="3" placeholder="Country code (e.g. US, IN)">
+<input id="jobRegion" placeholder="State / Province / Region">
+<input id="jobCity" placeholder="City">
+<select id="jobEmploymentType"><option value="">Employment type</option><option>Full-time</option><option>Part-time</option><option>Contract</option><option>Temporary</option><option>Internship</option><option>Freelance</option><option>Apprenticeship</option></select>
+<select id="jobWorkMode"><option value="">Work mode</option><option>On-site</option><option>Hybrid</option><option>Remote</option></select>
+<select id="jobExperienceLevel"><option value="">Experience level</option><option>Fresher</option><option>Entry-level</option><option>Mid-level</option><option>Senior</option><option>Executive</option><option>Any</option></select>
+<input id="jobIndustry" placeholder="Industry (e.g. IT, Healthcare, Finance)">
+<select id="jobApplicationLanguage"><option value="">Application language</option><option>English</option><option>Hindi</option><option>Telugu</option><option>German</option><option>French</option><option>Other</option></select>
+<label class="small" style="display:flex;align-items:center;gap:9px"><input id="jobVisaSponsorship" type="checkbox" style="width:auto"> Visa sponsorship available</label>
+</div></div>
 </div>
 <div class="toolbar"><button class="btn primary" onclick="saveAdminJob()">Save Job</button><button class="btn" onclick="resetJobForm()">Cancel</button></div>
 <p id="jobFormMsg" class="small muted"></p>
 </div>
-<div class="job-tools"><input id="adminJobSearch" type="search" placeholder="Search job title or organization" oninput="renderAdminJobs()"><select id="adminJobFilter" onchange="renderAdminJobs()"><option value="all">All jobs</option><option value="active">Active jobs</option><option value="draft">Draft jobs</option><option value="expired">Expired jobs</option></select><span id="adminJobCount" class="small muted"></span></div>
-<div class="tablewrap"><table><thead><tr><th>Title</th><th>Organization</th><th>Category</th><th>Source</th><th>Last Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminJobRows"></tbody></table></div>
+<div class="job-tools"><input id="adminJobSearch" type="search" placeholder="Search job title or organization" oninput="renderAdminJobs()"><select id="adminJobFilter" onchange="renderAdminJobs()"><option value="all">All jobs</option><option value="active">Active jobs</option><option value="draft">Draft jobs</option><option value="expired">Expired jobs</option></select><select id="adminJobCountryFilter" onchange="renderAdminJobs()"><option value="">All countries</option></select><select id="adminJobWorkModeFilter" onchange="renderAdminJobs()"><option value="">All work modes</option><option>On-site</option><option>Hybrid</option><option>Remote</option></select><span id="adminJobCount" class="small muted"></span></div>
+<div class="tablewrap"><table><thead><tr><th>Title</th><th>Organization</th><th>Category</th><th>Country</th><th>City</th><th>Work Mode</th><th>Visa</th><th>Source</th><th>Last Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminJobRows"></tbody></table></div>
 </section>
 <section id="cleanupTab" class="panel section hidden">
 <h2>Test Data Cleanup</h2>
@@ -505,33 +521,42 @@ function adminJobIsExpired(j){
  return j.status==='expired'||(!!last && last < today);
 }
 async function loadAdminJobs(){
- const body=$('adminJobRows');if(!body)return;body.innerHTML='<tr><td colspan="7">Loading…</td></tr>';
+ const body=$('adminJobRows');if(!body)return;body.innerHTML='<tr><td colspan="11">Loading…</td></tr>';
  const {data,error}=await sb.from('jobs').select('*').order('created_at',{ascending:false}).limit(500);
- if(error){body.innerHTML='<tr><td colspan="7">Load failed: '+esc(error.message)+'</td></tr>';return}
+ if(error){body.innerHTML='<tr><td colspan="11">Load failed: '+esc(error.message)+'</td></tr>';return}
  adminJobs=data||[];renderAdminJobs();
 }
 function renderAdminJobs(){
  const body=$('adminJobRows');if(!body)return;
  const q=($('adminJobSearch')?.value||'').trim().toLowerCase();
  const filter=$('adminJobFilter')?.value||'all';
+ const countryFilter=$('adminJobCountryFilter')?.value||'';
+ const workModeFilter=$('adminJobWorkModeFilter')?.value||'';
+ const countries=[...new Set(adminJobs.map(j=>String(j.country_name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ const countrySelect=$('adminJobCountryFilter');
+ if(countrySelect){
+  const selected=countrySelect.value;
+  countrySelect.innerHTML='<option value="">All countries</option>'+countries.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+  countrySelect.value=countries.includes(selected)?selected:'';
+ }
  const rows=adminJobs.filter(j=>{
-  const matchesText=!q||[j.title,j.organization,j.category].some(v=>String(v||'').toLowerCase().includes(q));
+  const matchesText=!q||[j.title,j.organization,j.category,j.country_name,j.country_code,j.region,j.city,j.industry,j.employment_type,j.work_mode,j.experience_level].some(v=>String(v||'').toLowerCase().includes(q));
   const expired=adminJobIsExpired(j);
   const matchesFilter=filter==='all'||(filter==='expired'?expired:filter==='active'?(j.status==='active'&&!expired):j.status===filter);
-  return matchesText&&matchesFilter;
+  return matchesText&&matchesFilter&&(!countryFilter||j.country_name===countryFilter)&&(!workModeFilter||j.work_mode===workModeFilter);
  });
  $('adminJobCount').textContent=rows.length+' shown · '+adminJobs.length+' total';
- body.innerHTML=rows.map(j=>{const expired=adminJobIsExpired(j);const status=expired?'Expired':(j.status||'draft');return `<tr><td>${esc(j.title)}</td><td>${esc(j.organization)}</td><td>${esc(j.category)}</td><td>${esc(j.source_type||'manual')}</td><td>${esc(j.last_date||'—')}</td><td>${expired?'<span class="job-status-expired">Expired</span>':status==='active'?'<span class="job-status-active">Active</span>':esc(status)}</td><td><button class="btn action-btn" onclick="editAdminJob('${j.id}')">Edit</button> <button class="btn action-btn danger" onclick="deleteAdminJob('${j.id}')">Delete</button></td></tr>`}).join('')||'<tr><td colspan="7">No matching job notifications.</td></tr>';
+ body.innerHTML=rows.map(j=>{const expired=adminJobIsExpired(j);const status=expired?'Expired':(j.status||'draft');return `<tr><td>${esc(j.title)}</td><td>${esc(j.organization)}</td><td>${esc(j.category)}</td><td>${esc(j.country_name||'India / Not set')}</td><td>${esc(j.city||'—')}</td><td>${esc(j.work_mode||'—')}</td><td>${j.visa_sponsorship?'<span class="job-status-active">Yes</span>':'—'}</td><td>${esc(j.source_type||'manual')}</td><td>${esc(j.last_date||'—')}</td><td>${expired?'<span class="job-status-expired">Expired</span>':status==='active'?'<span class="job-status-active">Active</span>':esc(status)}</td><td><button class="btn action-btn" onclick="editAdminJob('${j.id}')">Edit</button> <button class="btn action-btn danger" onclick="deleteAdminJob('${j.id}')">Delete</button></td></tr>`}).join('')||'<tr><td colspan="11">No matching job notifications.</td></tr>';
 }
 function resetJobForm(){
  $('jobForm').classList.remove('hidden');$('jobFormTitle').textContent='Add Job Notification';$('jobId').value='';
- ['jobTitle','jobOrg','jobPosts','jobQualification','jobAge','jobSalary','jobNotificationDate','jobLastDate','jobApplyLink','jobNotificationUrl','jobImageUrl','jobNotificationNumber','jobApplicationFee','jobSelectionProcess','jobExamPattern','jobSyllabus','jobDocumentsRequired','jobImportantInstructions','jobSourceUrl','jobDescription'].forEach(id=>$(id).value='');
+ ['jobTitle','jobOrg','jobPosts','jobQualification','jobAge','jobSalary','jobNotificationDate','jobLastDate','jobApplyLink','jobNotificationUrl','jobImageUrl','jobNotificationNumber','jobApplicationFee','jobSelectionProcess','jobExamPattern','jobSyllabus','jobDocumentsRequired','jobImportantInstructions','jobSourceUrl','jobDescription','jobCountryName','jobCountryCode','jobRegion','jobCity','jobEmploymentType','jobWorkMode','jobExperienceLevel','jobIndustry','jobApplicationLanguage'].forEach(id=>$(id).value='');
  $('jobImageFile').value='';$('jobImagePreview').hidden=true;$('jobImagePreview').removeAttribute('src');$('jobImageUploadMsg').textContent='';
- $('jobCategory').value='APPSC';$('jobApplyMode').value='Online';$('jobStatus').value='draft';$('jobSourceType').value='manual';$('jobFormMsg').textContent='';
+ $('jobVisaSponsorship').checked=false;$('jobCategory').value='APPSC';$('jobApplyMode').value='Online';$('jobStatus').value='draft';$('jobSourceType').value='manual';$('jobFormMsg').textContent='';
 }
 function editAdminJob(id){
  const j=adminJobs.find(x=>String(x.id)===String(id));if(!j)return;resetJobForm();$('jobFormTitle').textContent='Edit Job Notification';$('jobId').value=j.id;
- $('jobTitle').value=j.title||'';$('jobOrg').value=j.organization||'';$('jobCategory').value=j.category||'Other';$('jobPosts').value=j.posts||'';$('jobQualification').value=j.qualification||'';$('jobAge').value=j.age_limit||'';$('jobSalary').value=j.salary||'';$('jobNotificationDate').value=j.notification_date||'';$('jobLastDate').value=j.last_date||'';$('jobApplyMode').value=j.apply_mode||'Online';$('jobStatus').value=j.status||'draft';$('jobApplyLink').value=j.apply_link||'';$('jobNotificationUrl').value=j.notification_url||'';$('jobImageUrl').value=j.image_url||'';$('jobNotificationNumber').value=j.notification_number||'';$('jobApplicationFee').value=j.application_fee||'';$('jobSelectionProcess').value=j.selection_process||'';$('jobExamPattern').value=j.exam_pattern||'';$('jobSyllabus').value=j.syllabus||'';$('jobDocumentsRequired').value=j.documents_required||'';$('jobImportantInstructions').value=j.important_instructions||'';$('jobSourceUrl').value=j.source_url||'';$('jobSourceType').value=j.source_type||'manual';$('jobDescription').value=j.description||'';
+ $('jobTitle').value=j.title||'';$('jobOrg').value=j.organization||'';$('jobCategory').value=j.category||'Other';$('jobPosts').value=j.posts||'';$('jobQualification').value=j.qualification||'';$('jobAge').value=j.age_limit||'';$('jobSalary').value=j.salary||'';$('jobNotificationDate').value=j.notification_date||'';$('jobLastDate').value=j.last_date||'';$('jobApplyMode').value=j.apply_mode||'Online';$('jobStatus').value=j.status||'draft';$('jobApplyLink').value=j.apply_link||'';$('jobNotificationUrl').value=j.notification_url||'';$('jobImageUrl').value=j.image_url||'';$('jobNotificationNumber').value=j.notification_number||'';$('jobApplicationFee').value=j.application_fee||'';$('jobSelectionProcess').value=j.selection_process||'';$('jobExamPattern').value=j.exam_pattern||'';$('jobSyllabus').value=j.syllabus||'';$('jobDocumentsRequired').value=j.documents_required||'';$('jobImportantInstructions').value=j.important_instructions||'';$('jobSourceUrl').value=j.source_url||'';$('jobSourceType').value=j.source_type||'manual';$('jobDescription').value=j.description||'';$('jobCountryName').value=j.country_name||'';$('jobCountryCode').value=j.country_code||'';$('jobRegion').value=j.region||'';$('jobCity').value=j.city||'';$('jobEmploymentType').value=j.employment_type||'';$('jobWorkMode').value=j.work_mode||'';$('jobExperienceLevel').value=j.experience_level||'';$('jobIndustry').value=j.industry||'';$('jobApplicationLanguage').value=j.application_language||'';$('jobVisaSponsorship').checked=!!j.visa_sponsorship;
  if(j.image_url){$('jobImagePreview').src=j.image_url;$('jobImagePreview').hidden=false;}
  $('jobForm').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -550,7 +575,7 @@ async function saveAdminJob(){
  const id=$('jobId').value;$('jobFormMsg').textContent='Saving…';
  let imageUrl=$('jobImageUrl').value.trim()||null;const imageFile=$('jobImageFile').files[0];
  if(imageFile){$('jobImageUploadMsg').textContent='Uploading poster to Supabase Storage…';try{imageUrl=await saUploadJobPoster(imageFile);$('jobImageUrl').value=imageUrl;$('jobImageUploadMsg').textContent='Poster uploaded successfully.';}catch(e){$('jobFormMsg').textContent='Image upload failed: '+(e.message||String(e));$('jobImageUploadMsg').textContent='Upload failed. Check Supabase Storage permissions and try again.';return}}
- const row={title,organization,category:$('jobCategory').value,posts:$('jobPosts').value.trim(),qualification:$('jobQualification').value.trim(),age_limit:$('jobAge').value.trim(),salary:$('jobSalary').value.trim(),notification_date:$('jobNotificationDate').value||null,last_date:$('jobLastDate').value||null,apply_mode:$('jobApplyMode').value,status:$('jobStatus').value,apply_link:$('jobApplyLink').value.trim()||null,notification_url:$('jobNotificationUrl').value.trim()||null,image_url:imageUrl,notification_number:$('jobNotificationNumber').value.trim()||null,application_fee:$('jobApplicationFee').value.trim()||null,selection_process:$('jobSelectionProcess').value.trim()||null,exam_pattern:$('jobExamPattern').value.trim()||null,syllabus:$('jobSyllabus').value.trim()||null,documents_required:$('jobDocumentsRequired').value.trim()||null,important_instructions:$('jobImportantInstructions').value.trim()||null,source_url:$('jobSourceUrl').value.trim()||null,source_type:$('jobSourceType').value,description:$('jobDescription').value.trim(),updated_at:new Date().toISOString()};
+ const row={title,organization,category:$('jobCategory').value,posts:$('jobPosts').value.trim(),qualification:$('jobQualification').value.trim(),age_limit:$('jobAge').value.trim(),salary:$('jobSalary').value.trim(),notification_date:$('jobNotificationDate').value||null,last_date:$('jobLastDate').value||null,apply_mode:$('jobApplyMode').value,status:$('jobStatus').value,apply_link:$('jobApplyLink').value.trim()||null,notification_url:$('jobNotificationUrl').value.trim()||null,image_url:imageUrl,notification_number:$('jobNotificationNumber').value.trim()||null,application_fee:$('jobApplicationFee').value.trim()||null,selection_process:$('jobSelectionProcess').value.trim()||null,exam_pattern:$('jobExamPattern').value.trim()||null,syllabus:$('jobSyllabus').value.trim()||null,documents_required:$('jobDocumentsRequired').value.trim()||null,important_instructions:$('jobImportantInstructions').value.trim()||null,source_url:$('jobSourceUrl').value.trim()||null,source_type:$('jobSourceType').value,description:$('jobDescription').value.trim(),country_name:$('jobCountryName').value.trim()||null,country_code:$('jobCountryCode').value.trim().toUpperCase()||null,region:$('jobRegion').value.trim()||null,city:$('jobCity').value.trim()||null,employment_type:$('jobEmploymentType').value||null,work_mode:$('jobWorkMode').value||null,experience_level:$('jobExperienceLevel').value||null,industry:$('jobIndustry').value.trim()||null,visa_sponsorship:$('jobVisaSponsorship').checked,application_language:$('jobApplicationLanguage').value||null,updated_at:new Date().toISOString()};
  const result=id?await sb.from('jobs').update(row).eq('id',id):await sb.from('jobs').insert(row);
  if(result.error){$('jobFormMsg').textContent='Save failed: '+result.error.message;return}
  $('jobFormMsg').textContent='Saved successfully.';await logSuperAdminAction(id?'job_updated':'job_created','jobs',id||null,{title,organization});await loadAdminJobs();$('jobForm').classList.add('hidden');
