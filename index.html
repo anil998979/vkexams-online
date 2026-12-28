@@ -4792,10 +4792,7 @@ id="solutions">
     </section>
 
     <style id="vk-read-bulk-style">
-#vkIELTSReadingBuilder .vk-read-import-tools{display:grid;gap:10px;padding:14px;margin:12px 0;border:1px solid #d7def5;border-radius:12px;background:rgba(239,243,255,.7)}
-.vk-read-import-tools input[type=file]{width:100%;max-width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff}
-.vk-read-import-tools small{color:#526078;line-height:1.5}
-.vk-read-bulk{margin:18px 0;padding:16px;border:1px solid #c7d2fe;border-radius:14px;background:linear-gradient(135deg,#f8faff,#f3f0ff)}
+#vkIELTSReadingBuilder .vk-read-bulk{margin:18px 0;padding:16px;border:1px solid #c7d2fe;border-radius:14px;background:linear-gradient(135deg,#f8faff,#f3f0ff)}
 #vkIELTSReadingBuilder .vk-read-bulk summary{cursor:pointer;font-weight:900;color:#243b80;font-size:15px}
 #vkIELTSReadingBuilder .vk-read-bulk p{color:#52627d;font-size:13px;line-height:1.55;margin:9px 0}
 #vkIELTSReadingBuilder #vkReadBulkJson{width:100%;min-height:220px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}
@@ -4861,19 +4858,14 @@ id="solutions">
           <label for="vkReadExplanation">Answer explanation (admin key)</label>
           <textarea id="vkReadExplanation" rows="2" placeholder="Explain why the answer is correct."></textarea>
           <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkReadSaveQuestion()">Save Question</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadResetQuestion()">Clear</button></div>
-          <details class="vk-read-bulk" open>
-            <summary>⚡ Bulk Add Questions — Save All at Once</summary>
-            <p>Import IELTS Reading questions from JSON, CSV or Excel. The same bulk-import workflow used in Test Management is supported, with IELTS-specific question types and private answer keys.</p>
-            <div class="vk-read-import-tools">
-              <label class="vk-read-file-label" for="vkReadBulkFile">Choose IELTS Reading file (.xlsx, .xls, .csv)</label>
-              <input id="vkReadBulkFile" type="file" accept=".xlsx,.xls,.csv">
-              <div class="vk-gem-actions">
-                <button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadDownloadTemplate()">Download CSV Template</button>
-                <button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadImportFile()">Read File & Preview</button>
-              </div>
-              <small>Columns: question_number, question_type, prompt, question_payload, marks, answer_key, explanation, display_order. Use JSON in question_payload and answer_key when needed.</small>
-            </div>
-            <textarea id="vkReadBulkJson" rows="12" spellcheck="false" placeholder=            <div class="vk-gem-actions"><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadValidateBulk()">Validate & Preview</button><button type="button" class="vk-admin-btn" onclick="vkReadSaveBulk()">Save All Questions</button></div>
+          <details class="vk-read-bulk">
+            <summary>⚡ IELTS Reading Bulk Import — Save Questions Together</summary>
+            <p>Import structured IELTS Reading questions for the selected passage using JSON, CSV or Excel. Validate the complete batch before saving; answer keys remain private.</p>
+            <textarea id="vkReadBulkJson" rows="12" spellcheck="false" placeholder='[
+  {"question_number":1,"question_type":"multiple_choice_single","prompt":"Question text","question_payload":{"options":[{"id":"A","text":"Option A"},{"id":"B","text":"Option B"}]},"marks":1,"answer_key":"A","explanation":"Why A is correct"},
+  {"question_number":2,"question_type":"true_false_not_given","prompt":"Statement to assess","question_payload":{"items":[{"id":"1","text":"Statement"}]},"marks":1,"answer_key":"TRUE","explanation":"Evidence from the passage"}
+]'></textarea>
+            <div class="vk-gem-actions"><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadValidateBulk()">Validate & Preview</button><button type="button" class="vk-admin-btn" onclick="vkReadSaveBulk()">Save All Questions</button></div>
             <div id="vkReadBulkPreview" class="vk-gem-list" aria-live="polite">No bulk questions validated yet.</div>
           </details>
           <div id="vkReadQuestionRows" class="vk-gem-list">Select a passage to view its questions.</div>
@@ -5038,8 +5030,8 @@ id="solutions">
     <div class="vk-admin-panel" id="vkAdminBulkImportPanel">
       <div class="vk-admin-qtop">
         <div>
-          <h2>Bulk Question Upload – Free & Paid</h2>
-          <p class="vk-admin-hint">Upload an Excel (.xlsx), CSV file, or paste JSON to import many questions at once.</p>
+          <h2>Bulk Upload – Existing Free & Paid MCQ Tests</h2>
+          <p class="vk-admin-hint">For existing APPSC, Endowment Officer, High Court and other legacy MCQ tests. IELTS Reading structured questions are managed in the IELTS Reading Builder above.</p>
         </div>
         <span class="badge">Bulk Import</span>
       </div>
@@ -20044,7 +20036,7 @@ window.vkIpStartTest = async function(id) {
       readPassages=data||[];
       ps.innerHTML='<option value="">Select a saved passage</option>'+readPassages.map(p=>`<option value="${p.id}">${esc(p.title)} · ${esc(p.status)}</option>`).join('');
       host.innerHTML=readPassages.length?readPassages.map(p=>`<div class="vk-gem-row"><div><strong>${esc(p.title)}</strong><small>${esc(p.status)} · Order ${p.display_order}</small></div></div>`).join(''):'<p>No passages created yet.</p>';
-      if(ps.value && readPassages.some(p=>p.id===ps.value))await readLoadQuestions(ps.value);else{$('vkReadQuestionRows').textContent='Select a passage to view its questions.';}
+      if(ps.value && readPassages.some(p=>p.id===ps.value))await readLoadQuestions(ps.value);else{const qhost=$('vkReadQuestionRows');if(qhost)qhost.textContent='Select a passage to view its questions.';}
     }catch(e){host.textContent='Passage load failed: '+(e.message||e);readStatus('Passage load failed: '+(e.message||e),true);}
   }
   async function readLoadQuestions(passageId){
@@ -20086,42 +20078,6 @@ window.vkIpStartTest = async function(id) {
     }).sort((a,b)=>a.question.question_number-b.question.question_number);
     return rows;
   }
-  window.vkReadDownloadTemplate=function(){
-    const header='question_number,question_type,prompt,question_payload,marks,answer_key,explanation,display_order';
-    const sample='1,multiple_choice_single,"According to the passage, what is the main idea?","{""options"":[{""id"":""A"",""text"":""Option A""},{""id"":""B"",""text"":""Option B""}]}",1,"A","Evidence from paragraph 1",1';
-    const blob=new Blob([header+'\n'+sample+'\n'],{type:'text/csv;charset=utf-8;'});
-    const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='vk-exams-ielts-reading-template.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-  };
-  window.vkReadImportFile=async function(){
-    const input=$('vkReadBulkFile'),file=input?.files?.[0];
-    if(!file){readStatus('Choose an IELTS Reading CSV or Excel file first.',true);return;}
-    try{
-      const ext=file.name.split('.').pop().toLowerCase();let rows;
-      if(ext==='csv'){
-        const parser=window.vkAdminParseCsvText;
-        if(typeof parser!=='function')throw new Error('CSV parser is unavailable. Refresh the page and retry.');
-        rows=parser(await file.text());
-      }else if(ext==='xlsx'||ext==='xls'){
-        if(!window.XLSX)throw new Error('Excel reader could not load. Please use the CSV template or refresh the page.');
-        const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
-        rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
-      }else throw new Error('Upload .xlsx, .xls or .csv only.');
-      if(!rows?.length)throw new Error('No question rows found in this file.');
-      const normalized=rows.map((r,i)=>{
-        const obj={};Object.keys(r).forEach(k=>obj[String(k).trim().toLowerCase().replace(/[\s-]+/g,'_')]=r[k]);
-        const pick=(...keys)=>{for(const k of keys)if(obj[k]!==undefined&&obj[k]!==null&&String(obj[k]).trim()!=='')return obj[k];return '';};
-        let payload=pick('question_payload','payload','question_content')||{};
-        if(typeof payload==='string'&&payload.trim()){try{payload=JSON.parse(payload);}catch(e){throw new Error(`Row ${i+2}: question_payload must contain valid JSON.`);}}
-        let answer=pick('answer_key','correct_answer','answer');
-        if(typeof answer==='string'&&answer.trim().startsWith('[')){try{answer=JSON.parse(answer);}catch(e){throw new Error(`Row ${i+2}: answer_key JSON is invalid.`);}}
-        if(typeof answer==='string'&&answer.trim().startsWith('{')){try{answer=JSON.parse(answer);}catch(e){throw new Error(`Row ${i+2}: answer_key JSON is invalid.`);}}
-        return {question_number:Number(pick('question_number','number')||i+1),question_type:String(pick('question_type','type')||''),prompt:String(pick('prompt','question_prompt','question_text')||''),question_payload:payload,marks:Number(pick('marks','mark')||1),answer_key:answer,explanation:String(pick('explanation','answer_explanation')||''),display_order:Number(pick('display_order','order')||i+1)};
-      });
-      $('vkReadBulkJson').value=JSON.stringify(normalized,null,2);
-      window.vkReadValidateBulk();
-      readStatus(`${normalized.length} questions imported into the IELTS Reading preview. Review before saving.`);
-    }catch(e){readStatus('File import failed: '+e.message,true);$('vkReadBulkPreview').textContent=e.message;}
-  };
   window.vkReadValidateBulk=function(){
     try{const rows=readParseBulk();$('vkReadBulkPreview').innerHTML=`<strong>${rows.length} questions validated.</strong>`+rows.map(x=>`<div class="vk-gem-row"><div><strong>Q${x.question.question_number} · ${esc(x.question.question_type.replaceAll('_',' '))}</strong><small>${esc(x.question.prompt)} · ${x.question.marks} mark(s)</small></div></div>`).join('');readStatus('Bulk validation successful. Review the preview, then click Save All Questions.');return true;}catch(e){$('vkReadBulkPreview').textContent=e.message;readStatus(e.message,true);return false;}
   };
@@ -20464,6 +20420,45 @@ window.vkIpStartTest = async function(id) {
   #vkIELTSReadingBuilder .vk-gem-two{grid-template-columns:minmax(0,1fr)!important}
   #vkIELTSReadingBuilder .vk-gem-notice{display:block}
   #vkIELTSReadingBuilder .vk-gem-notice b{display:block;margin-bottom:4px}
+}
+\n<style id="vk-admin-unified-layout-fix">
+/* Consistent admin width, spacing and typography across Global Engine and legacy builder. */
+#vkAdminMockBuilder{width:min(100% - 32px,1180px)!important;max-width:1180px!important;margin:24px auto!important;}
+#vkAdminMockBuilder .vk-admin-panel,
+#vkAdminMockBuilder #vkIELTSReadingBuilder,
+#vkAdminMockBuilder #vkCustomPackageManager{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:18px 0!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder{padding:clamp(16px,2vw,26px)!important;border-radius:18px!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-card{min-width:0!important;padding:20px!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder input:not([type=checkbox]):not([type=radio]),
+#vkAdminMockBuilder #vkIELTSReadingBuilder select,
+#vkAdminMockBuilder #vkIELTSReadingBuilder textarea{width:100%!important;min-width:0!important;max-width:100%!important;font-size:14px!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder textarea{min-height:90px!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder #vkReadText{min-height:320px!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder #vkReadPayload{min-height:150px!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-read-bulk{margin:18px 0 10px!important;padding:14px!important;border:1px solid #c7d2fe!important;border-radius:13px!important;background:#f5f7ff!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-read-bulk summary{display:flex;align-items:center;gap:8px;min-height:42px;color:#263b78!important;font-size:14px!important;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-read-bulk[open] summary{margin-bottom:8px;}
+#vkAdminMockBuilder #vkIELTSReadingBuilder #vkReadBulkJson{min-height:190px!important;white-space:pre;overflow:auto;}
+#vkAdminMockBuilder #vkAdminBulkImportPanel{margin-top:18px!important;}
+#vkAdminMockBuilder #vkAdminBulkImportPanel .vk-admin-qtop{min-width:0!important;}
+#vkAdminMockBuilder #vkAdminBulkImportPanel .vk-admin-qtop h2{font-size:18px!important;line-height:1.35!important;}
+#vkAdminMockBuilder #vkAdminBulkImportPanel .vk-admin-qtop p{max-width:760px!important;font-size:13px!important;line-height:1.5!important;}
+#vkAdminMockBuilder .vk-admin-field input,
+#vkAdminMockBuilder .vk-admin-field select,
+#vkAdminMockBuilder .vk-admin-field textarea{max-width:100%!important;}
+@media(max-width:900px){
+ #vkAdminMockBuilder{width:calc(100% - 24px)!important;}
+ #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-grid{grid-template-columns:minmax(0,1fr)!important;}
+ #vkAdminMockBuilder #vkIELTSReadingBuilder #vkReadText{min-height:260px!important;}
+}
+@media(max-width:560px){
+ #vkAdminMockBuilder{width:calc(100% - 16px)!important;margin:12px auto!important;}
+ #vkAdminMockBuilder #vkIELTSReadingBuilder{padding:14px!important;}
+ #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-card{padding:14px!important;}
+ #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-two{grid-template-columns:minmax(0,1fr)!important;}
+ #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-actions{gap:8px!important;}
+ #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-actions .vk-admin-btn{flex:1 1 auto;}
 }
 </style>
 
