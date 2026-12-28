@@ -4791,6 +4791,73 @@ id="solutions">
       <p id="vkGemStatus" class="vk-management-status" role="status" aria-live="polite">Global exam management is ready.</p>
     </section>
 
+
+    <!-- IELTS READING BUILDER: isolated additive authoring module -->
+    <section id="vkIELTSReadingBuilder" class="vk-admin-panel" style="margin:20px 0;padding:22px;border:1px solid #cbd8ff;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f7f8ff 100%)">
+      <div class="vk-management-heading">
+        <div><span class="vk-management-kicker">GLOBAL EXAM ENGINE · PHASE 2</span><h2>📖 IELTS Reading Question Builder</h2>
+        <p>Create passage-based reading content and structured questions. Drafts stay private until reviewed and published.</p></div>
+        <span class="vk-management-icon purple">📚</span>
+      </div>
+      <div class="vk-gem-notice"><b>Safe authoring</b><span>This builder stores reading passages, questions and answer keys in separate new tables. It does not change legacy tests, MCQs, student attempts or results. Correct answers are kept in an admin-only table.</span></div>
+      <div class="vk-gem-grid">
+        <section class="vk-gem-card">
+          <h3>01 · Reading Passage</h3>
+          <label for="vkReadSection">IELTS Reading section</label>
+          <select id="vkReadSection"><option value="">Loading IELTS Reading section…</option></select>
+          <label for="vkReadTitle">Passage title</label>
+          <input id="vkReadTitle" maxlength="180" placeholder="e.g. The Development of Urban Gardens">
+          <label for="vkReadInstructions">Student instructions</label>
+          <textarea id="vkReadInstructions" rows="2" placeholder="Read the passage and answer Questions 1–13."></textarea>
+          <label for="vkReadText">Reading passage</label>
+          <textarea id="vkReadText" rows="13" placeholder="Paste or write the complete original reading passage here. Use original or properly licensed content."></textarea>
+          <div class="vk-gem-two">
+            <div><label for="vkReadOrder">Display order</label><input id="vkReadOrder" type="number" min="0" value="1"></div>
+            <div><label for="vkReadStatus">Publishing status</label><select id="vkReadStatus"><option value="draft">Draft (private)</option><option value="review">Ready for review</option></select></div>
+          </div>
+          <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkReadSavePassage()">Save Passage</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadResetPassage()">Clear</button></div>
+          <div id="vkReadPassageRows" class="vk-gem-list">Select an IELTS Reading section.</div>
+        </section>
+        <section class="vk-gem-card">
+          <h3>02 · Questions & Answer Key</h3>
+          <label for="vkReadPassageSelect">Select passage</label>
+          <select id="vkReadPassageSelect"><option value="">Select a saved passage</option></select>
+          <label for="vkReadQuestionNo">Question number</label>
+          <input id="vkReadQuestionNo" type="number" min="1" value="1">
+          <label for="vkReadQuestionType">Question type</label>
+          <select id="vkReadQuestionType">
+            <option value="multiple_choice_single">Multiple Choice – Single Answer</option>
+            <option value="multiple_choice_multiple">Multiple Choice – Multiple Answers</option>
+            <option value="true_false_not_given">True / False / Not Given</option>
+            <option value="yes_no_not_given">Yes / No / Not Given</option>
+            <option value="matching_headings">Matching Headings</option>
+            <option value="matching_information">Matching Information</option>
+            <option value="matching_features">Matching Features</option>
+            <option value="sentence_completion">Sentence Completion</option>
+            <option value="summary_completion">Summary Completion</option>
+            <option value="note_completion">Note Completion</option>
+            <option value="table_completion">Table Completion</option>
+            <option value="flow_chart_completion">Flow-chart Completion</option>
+            <option value="short_answer">Short Answer</option>
+          </select>
+          <label for="vkReadPrompt">Question prompt / task instruction</label>
+          <textarea id="vkReadPrompt" rows="3" placeholder="Enter the question or the shared instruction for this question group."></textarea>
+          <label for="vkReadPayload">Question content (JSON)</label>
+          <textarea id="vkReadPayload" rows="6" spellcheck="false" placeholder='{"options":[{"id":"A","text":"Option A"},{"id":"B","text":"Option B"}],"word_limit":2,"items":[{"id":"1","text":"Statement or blank"}]}'></textarea>
+          <small style="display:block;color:#64748b;margin:5px 0 12px">Use JSON to define options, matching lists, blanks or other type-specific content. The selected question type determines how the future student player interprets it.</small>
+          <div class="vk-gem-two">
+            <div><label for="vkReadMarks">Marks</label><input id="vkReadMarks" type="number" min="0.5" step="0.5" value="1"></div>
+            <div><label for="vkReadAnswer">Answer key (JSON)</label><input id="vkReadAnswer" placeholder='e.g. "B" or ["A","C"]'></div>
+          </div>
+          <label for="vkReadExplanation">Answer explanation (admin key)</label>
+          <textarea id="vkReadExplanation" rows="2" placeholder="Explain why the answer is correct."></textarea>
+          <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkReadSaveQuestion()">Save Question</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadResetQuestion()">Clear</button></div>
+          <div id="vkReadQuestionRows" class="vk-gem-list">Select a passage to view its questions.</div>
+        </section>
+      </div>
+      <p id="vkReadStatus" class="vk-management-status" role="status" aria-live="polite">Reading Builder is ready when its database migration has been applied.</p>
+    </section>
+
     <!-- CUSTOM PAID TEST PACKAGES -->
     <section id="vkCustomPackageManager" class="vk-custom-package-panel">
       <div class="vk-management-heading">
@@ -19891,6 +19958,94 @@ window.vkIpStartTest = async function(id) {
 
 <!-- VK Exams anonymous visitor tracker: add this before 
 <!-- APPSC Topic Wise Test Series module permanently retired. -->
+
+
+<script>
+/* IELTS Reading Builder — isolated admin authoring; no legacy test writes. */
+(function(){
+  const $ = id => document.getElementById(id);
+  let readSections=[], readPassages=[], readQuestions=[];
+  const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function readStatus(msg,isError=false){const el=$('vkReadStatus');if(el){el.textContent=msg;el.style.color=isError?'#b42318':'#475569';}}
+  function readClient(){return window.supabaseClient || (typeof supabaseClient!=='undefined'?supabaseClient:null);}
+  function readAdmin(){return !!(readClient() && typeof vkAdminAuthorized!=='undefined' && vkAdminAuthorized===true);}
+  async function readLoadSections(){
+    const sel=$('vkReadSection'); if(!sel)return;
+    if(!readAdmin()){sel.innerHTML='<option value="">Admin session not verified</option>';readStatus('Please reopen Admin after login.',true);return;}
+    try{
+      const sb=readClient();
+      const {data,error}=await sb.from('exam_sections').select('id,exam_id,name,section_code').eq('section_code','reading').eq('is_active',true).order('created_at');
+      if(error)throw error;
+      readSections=data||[];
+      let examMap={};
+      if(readSections.length){const ids=[...new Set(readSections.map(x=>x.exam_id))];const er=await sb.from('exam_registry').select('id,name').in('id',ids);if(er.error)throw er.error;(er.data||[]).forEach(x=>examMap[x.id]=x.name);}
+      sel.innerHTML='<option value="">Select IELTS Reading section</option>'+readSections.map(x=>`<option value="${x.id}">${esc(examMap[x.exam_id]||'Exam')} – ${esc(x.name)}</option>`).join('');
+      if(readSections.length===1)sel.value=readSections[0].id;
+      await readLoadPassages();
+      readStatus(readSections.length?'IELTS Reading section loaded.':'No active Reading section found. Create an exam Reading section first.');
+    }catch(e){sel.innerHTML='<option value="">Could not load Reading section</option>';readStatus('Section load failed: '+(e.message||e),true);}
+  }
+  async function readLoadPassages(){
+    const sectionId=$('vkReadSection')?.value, host=$('vkReadPassageRows'), ps=$('vkReadPassageSelect');
+    if(!host||!ps)return;
+    if(!sectionId){host.textContent='Select an IELTS Reading section.';ps.innerHTML='<option value="">Select a saved passage</option>';return;}
+    try{
+      const {data,error}=await readClient().from('exam_reading_passages').select('id,title,status,display_order,exam_section_id').eq('exam_section_id',sectionId).order('display_order');
+      if(error)throw error;
+      readPassages=data||[];
+      ps.innerHTML='<option value="">Select a saved passage</option>'+readPassages.map(p=>`<option value="${p.id}">${esc(p.title)} · ${esc(p.status)}</option>`).join('');
+      host.innerHTML=readPassages.length?readPassages.map(p=>`<div class="vk-gem-row"><div><strong>${esc(p.title)}</strong><small>${esc(p.status)} · Order ${p.display_order}</small></div></div>`).join(''):'<p>No passages created yet.</p>';
+      if(ps.value && readPassages.some(p=>p.id===ps.value))await readLoadQuestions(ps.value);else{$('vkReadQuestionRows').textContent='Select a passage to view its questions.';}
+    }catch(e){host.textContent='Passage load failed: '+(e.message||e);readStatus('Passage load failed: '+(e.message||e),true);}
+  }
+  async function readLoadQuestions(passageId){
+    const host=$('vkReadQuestionRows');if(!host)return;
+    if(!passageId){host.textContent='Select a passage to view its questions.';return;}
+    try{
+      const {data,error}=await readClient().from('exam_reading_questions').select('id,question_number,question_type,prompt,marks,display_order').eq('passage_id',passageId).order('display_order');
+      if(error)throw error;readQuestions=data||[];
+      host.innerHTML=readQuestions.length?readQuestions.map(q=>`<div class="vk-gem-row"><div><strong>Q${q.question_number} · ${esc(q.question_type.replaceAll('_',' '))}</strong><small>${esc(q.prompt)} · ${q.marks} mark(s)</small></div></div>`).join(''):'<p>No questions added to this passage yet.</p>';
+    }catch(e){host.textContent='Question load failed: '+(e.message||e);readStatus('Question load failed: '+(e.message||e),true);}
+  }
+  function readResetPassage(){ $('vkReadTitle').value='';$('vkReadInstructions').value='';$('vkReadText').value='';$('vkReadOrder').value='1';$('vkReadStatus').value='draft';}
+  function readResetQuestion(){ $('vkReadQuestionNo').value=String(readQuestions.length+1);$('vkReadQuestionType').value='multiple_choice_single';$('vkReadPrompt').value='';$('vkReadPayload').value='';$('vkReadMarks').value='1';$('vkReadAnswer').value='';$('vkReadExplanation').value='';}
+  async function readSavePassage(){
+    if(!readAdmin())return readStatus('Admin session not verified. Reopen Admin.',true);
+    const exam_section_id=$('vkReadSection').value,title=$('vkReadTitle').value.trim(),passage_text=$('vkReadText').value.trim();
+    if(!exam_section_id||!title||!passage_text)return readStatus('Select a Reading section and enter passage title and text.',true);
+    const statusValue=$('vkReadStatus').value;
+    const row={exam_section_id,title,instructions:$('vkReadInstructions').value.trim()||null,passage_text,display_order:Number($('vkReadOrder').value||1),status:statusValue};
+    const {error}=await readClient().from('exam_reading_passages').insert(row);
+    if(error)return readStatus('Passage save failed: '+error.message,true);
+    readResetPassage();await readLoadPassages();readStatus('Passage saved as '+statusValue+'.');
+  }
+  async function readSaveQuestion(){
+    if(!readAdmin())return readStatus('Admin session not verified. Reopen Admin.',true);
+    const passage_id=$('vkReadPassageSelect').value,prompt=$('vkReadPrompt').value.trim();
+    if(!passage_id||!prompt)return readStatus('Select a saved passage and enter the question prompt.',true);
+    let question_payload={};let answer_key;
+    try{question_payload=$('vkReadPayload').value.trim()?JSON.parse($('vkReadPayload').value):{};}catch(e){return readStatus('Question content is not valid JSON: '+e.message,true);}
+    try{answer_key=$('vkReadAnswer').value.trim()?JSON.parse($('vkReadAnswer').value):null;}catch(e){return readStatus('Answer key is not valid JSON. Example: "B" or ["A","C"].',true);}
+    if(answer_key===null)return readStatus('Enter the answer key. It will be saved in the admin-only table.',true);
+    const question_number=Number($('vkReadQuestionNo').value||0),marks=Number($('vkReadMarks').value||1);
+    if(question_number<1||marks<=0)return readStatus('Question number must be 1 or higher and marks must be positive.',true);
+    const row={passage_id,question_number,question_type:$('vkReadQuestionType').value,prompt,question_payload,marks,display_order:question_number,is_active:true};
+    const {data,error}=await readClient().from('exam_reading_questions').insert(row).select('id').single();
+    if(error)return readStatus('Question save failed: '+error.message,true);
+    const key={question_id:data.id,answer_key,explanation:$('vkReadExplanation').value.trim()||null};
+    const kr=await readClient().from('exam_reading_answer_keys').insert(key);
+    if(kr.error)return readStatus('Question saved, but answer key save failed: '+kr.error.message+'. Do not publish this question yet.',true);
+    await readLoadQuestions(passage_id);readResetQuestion();readStatus('Question and private answer key saved.');
+  }
+  window.vkReadSavePassage=readSavePassage;window.vkReadSaveQuestion=readSaveQuestion;
+  window.vkReadResetPassage=readResetPassage;window.vkReadResetQuestion=readResetQuestion;
+  $('vkReadSection')?.addEventListener('change',()=>readLoadPassages());
+  $('vkReadPassageSelect')?.addEventListener('change',e=>readLoadQuestions(e.target.value));
+  document.addEventListener('DOMContentLoaded',()=>{const p=$('vkAdminMockBuilder');if(p&&!p.hidden&&getComputedStyle(p).display!=='none')setTimeout(readLoadSections,0);});
+  const oldGemLoad=window.vkGemLoad;
+  window.vkGemLoad=async function(){if(typeof oldGemLoad==='function')await oldGemLoad();await readLoadSections();};
+})();
+</script>
 
 </body> on EVERY public page.
      Keep the Supabase URL and publishable/anon key identical to your existing site setup. -->
