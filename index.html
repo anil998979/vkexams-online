@@ -5991,6 +5991,11 @@ function showPage(
     if(page === "vkAdminMockBuilder" && typeof window.vkEnsureTopicWiseAdminPanel === "function"){
         window.vkEnsureTopicWiseAdminPanel();
     }
+    // Also initialize Global Exam Management when the Admin page is restored
+    // directly from a URL/hash or browser refresh, bypassing the Admin button handler.
+    if(page === "vkAdminMockBuilder" && typeof window.vkGemLoad === "function"){
+        setTimeout(function(){ window.vkGemLoad(); }, 0);
+    }
 
 
     window.scrollTo(
@@ -19959,27 +19964,64 @@ window.vkIpStartTest = async function(id) {
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let categories = [], exams = [], sections = [];
   function status(message, error=false){const el=$('vkGemStatus');if(el){el.textContent=message;el.style.color=error?'#b42318':'#475569';}}
-  function adminReady(){return !!(window.supabaseClient && typeof vkAdminAuthorized !== 'undefined' && vkAdminAuthorized === true);}
+  function getClient(){
+    return window.supabaseClient || (typeof supabaseClient !== 'undefined' ? supabaseClient : null);
+  }
+  function adminReady(){return !!(getClient() && typeof vkAdminAuthorized !== 'undefined' && vkAdminAuthorized === true);}
   async function load(){
-    if(!window.supabaseClient || typeof vkAdminAuthorized === 'undefined' || !vkAdminAuthorized){return;}
-    status('Loading Global Exam Registry…');
-    const sb=window.supabaseClient;
-    const [c,e]=await Promise.all([
-      sb.from('exam_categories').select('id,slug,name,description,icon,display_order,is_active').order('display_order'),
-      sb.from('exam_registry').select('id,slug,name,short_name,description,exam_family,country_scope,is_active,is_featured,display_order').order('display_order')
-    ]);
-    if(c.error||e.error){status('Load failed: '+(c.error||e.error).message,true);return;}
-    categories=c.data||[];exams=e.data||[];
-    renderCategories();renderExams();fillCategoryOptions();fillExamOptions();
-    const examId=$('vkGemSectionExam')?.value;
-    if(examId) await loadSections(examId); else renderSections();
-    status(`Loaded ${categories.length} categories and ${exams.length} exams.`);
+    const hostCategories=$('vkGemCategoryRows'), hostExams=$('vkGemExamRows');
+    if(hostCategories) hostCategories.textContent='Checking admin access…';
+    if(hostExams) hostExams.textContent='Checking admin access…';
+    try{
+      let sb=getClient();
+      if(!sb){
+        status('Supabase client is not ready. Please refresh after the page finishes loading.',true);
+        if(hostCategories) hostCategories.textContent='Supabase connection is not ready.';
+        if(hostExams) hostExams.textContent='Supabase connection is not ready.';
+        return;
+      }
+      let authorized=typeof vkAdminAuthorized !== 'undefined' && vkAdminAuthorized === true;
+      if(!authorized && typeof refreshVkAdminAccess === 'function'){
+        authorized=await refreshVkAdminAccess();
+      }
+      if(!authorized){
+        status('Admin authorization could not be confirmed. Sign in with the authorized Admin account, then reopen this page.',true);
+        if(hostCategories) hostCategories.textContent='Admin authorization required.';
+        if(hostExams) hostExams.textContent='Admin authorization required.';
+        return;
+      }
+      // Refresh the client reference after the asynchronous authorization check.
+      sb=getClient();
+      status('Loading Global Exam Registry…');
+      const [c,e]=await Promise.all([
+        sb.from('exam_categories').select('id,slug,name,description,icon,display_order,is_active').order('display_order'),
+        sb.from('exam_registry').select('id,slug,name,short_name,description,exam_family,country_scope,is_active,is_featured,display_order').order('display_order')
+      ]);
+      if(c.error||e.error){
+        const message=(c.error||e.error).message;
+        status('Load failed: '+message,true);
+        if(hostCategories) hostCategories.textContent='Could not load categories: '+message;
+        if(hostExams) hostExams.textContent='Could not load exams: '+message;
+        return;
+      }
+      categories=c.data||[];exams=e.data||[];
+      renderCategories();renderExams();fillCategoryOptions();fillExamOptions();
+      const examId=$('vkGemSectionExam')?.value;
+      if(examId) await loadSections(examId); else renderSections();
+      status(`Loaded ${categories.length} categories and ${exams.length} exams.`);
+    }catch(error){
+      console.error('Global Exam Management load failed:',error);
+      const message=error?.message||String(error);
+      status('Global Exam Management load failed: '+message,true);
+      if(hostCategories) hostCategories.textContent='Load failed: '+message;
+      if(hostExams) hostExams.textContent='Load failed: '+message;
+    }
   }
   function renderCategories(){const host=$('vkGemCategoryRows');if(!host)return;host.innerHTML=categories.length?categories.map(c=>`<div class="vk-gem-row"><div><strong>${esc(c.icon||'🌐')} ${esc(c.name)}</strong><small>${esc(c.slug)} · ${c.is_active?'Active':'Inactive'}</small></div><div><button type="button" onclick="vkGemEditCategory('${c.id}')">Edit</button> <button type="button" onclick="vkGemToggleCategory('${c.id}',${!c.is_active})">${c.is_active?'Disable':'Enable'}</button></div></div>`).join(''):'<p>No exam categories created yet.</p>';}
   function renderExams(){const host=$('vkGemExamRows');if(!host)return;host.innerHTML=exams.length?exams.map(e=>`<div class="vk-gem-row"><div><strong>${esc(e.name)}</strong><small>${esc(e.slug)} · ${esc(e.country_scope)} · ${e.is_active?'Active':'Inactive'}</small></div><div><button type="button" onclick="vkGemEditExam('${e.id}')">Edit</button> <button type="button" onclick="vkGemToggleExam('${e.id}',${!e.is_active})">${e.is_active?'Disable':'Enable'}</button></div></div>`).join(''):'<p>No exams created yet.</p>';}
   function fillCategoryOptions(selected=[]){const el=$('vkGemExamCategories');if(!el)return;el.innerHTML=categories.filter(c=>c.is_active).map(c=>`<option value="${c.id}" ${selected.includes(c.id)?'selected':''}>${esc(c.name)}</option>`).join('');}
   function fillExamOptions(){const el=$('vkGemSectionExam');if(!el)return;const old=el.value;el.innerHTML='<option value="">Select an exam</option>'+exams.filter(e=>e.is_active).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');if(exams.some(e=>e.id===old))el.value=old;}
-  async function loadSections(examId){const host=$('vkGemSectionRows');if(!host)return;if(!examId){host.textContent='Select an exam to view sections.';return;}const {data,error}=await window.supabaseClient.from('exam_sections').select('id,exam_id,section_code,name,description,display_order,default_duration_seconds,is_active').eq('exam_id',examId).order('display_order');if(error){status('Section load failed: '+error.message,true);return;}sections=data||[];host.innerHTML=sections.length?sections.map(x=>`<div class="vk-gem-row"><div><strong>${esc(x.name)} <small>(${esc(x.section_code)})</small></strong><small>${x.default_duration_seconds?Math.round(x.default_duration_seconds/60)+' min · ':''}${x.is_active?'Active':'Inactive'}</small></div><div><button type="button" onclick="vkGemEditSection('${x.id}')">Edit</button> <button type="button" onclick="vkGemToggleSection('${x.id}',${!x.is_active})">${x.is_active?'Disable':'Enable'}</button></div></div>`).join(''):'<p>No sections added to this exam yet.</p>';}
+  async function loadSections(examId){const host=$('vkGemSectionRows');if(!host)return;if(!examId){host.textContent='Select an exam to view sections.';return;}try{const sb=getClient();if(!sb)throw new Error('Supabase client is not ready.');const {data,error}=await sb.from('exam_sections').select('id,exam_id,section_code,name,description,display_order,default_duration_seconds,is_active').eq('exam_id',examId).order('display_order');if(error)throw error;sections=data||[];host.innerHTML=sections.length?sections.map(x=>`<div class="vk-gem-row"><div><strong>${esc(x.name)} <small>(${esc(x.section_code)})</small></strong><small>${x.default_duration_seconds?Math.round(x.default_duration_seconds/60)+' min · ':''}${x.is_active?'Active':'Inactive'}</small></div><div><button type="button" onclick="vkGemEditSection('${x.id}')">Edit</button> <button type="button" onclick="vkGemToggleSection('${x.id}',${!x.is_active})">${x.is_active?'Disable':'Enable'}</button></div></div>`).join(''):'<p>No sections added to this exam yet.</p>';}catch(error){const message=error?.message||String(error);host.textContent='Section load failed: '+message;status('Section load failed: '+message,true);}}
   function resetCategory(){$('vkGemCategoryId').value='';$('vkGemCategoryName').value='';$('vkGemCategorySlug').value='';$('vkGemCategoryIcon').value='';$('vkGemCategoryDescription').value='';$('vkGemCategoryOrder').value='10';}
   function resetExam(){$('vkGemExamId').value='';$('vkGemExamName').value='';$('vkGemExamSlug').value='';$('vkGemExamShort').value='';$('vkGemExamDescription').value='';$('vkGemExamFamily').value='';$('vkGemExamScope').value='worldwide';$('vkGemExamFeatured').checked=false;$('vkGemExamOrder').value='10';fillCategoryOptions();}
   function resetSection(){$('vkGemSectionId').value='';$('vkGemSectionCode').value='';$('vkGemSectionName').value='';$('vkGemSectionDescription').value='';$('vkGemSectionDuration').value='';$('vkGemSectionOrder').value='10';}
@@ -19993,7 +20035,14 @@ window.vkIpStartTest = async function(id) {
   window.vkGemToggleCategory=async(id,active)=>{if(!adminReady())return;const {error}=await window.supabaseClient.from('exam_categories').update({is_active:active}).eq('id',id);if(error)return status(error.message,true);await load();};
   window.vkGemToggleExam=async(id,active)=>{if(!adminReady())return;const {error}=await window.supabaseClient.from('exam_registry').update({is_active:active}).eq('id',id);if(error)return status(error.message,true);await load();};
   window.vkGemToggleSection=async(id,active)=>{if(!adminReady())return;const {error}=await window.supabaseClient.from('exam_sections').update({is_active:active}).eq('id',id);if(error)return status(error.message,true);await loadSections($('vkGemSectionExam').value);};
-  document.addEventListener('DOMContentLoaded',()=>{$('vkGemSectionExam')?.addEventListener('change',e=>{resetSection();loadSections(e.target.value);});});
+  document.addEventListener('DOMContentLoaded',()=>{
+    $('vkGemSectionExam')?.addEventListener('change',e=>{resetSection();loadSections(e.target.value);});
+    // A browser refresh can restore the Admin page without re-running the Admin button handler.
+    const adminPage=$('vkAdminMockBuilder');
+    if(adminPage && !adminPage.hidden && getComputedStyle(adminPage).display!=='none'){
+      setTimeout(()=>load(),0);
+    }
+  });
   window.vkGemLoad=load;
 })();
 </script>
