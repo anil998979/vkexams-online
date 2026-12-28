@@ -20007,7 +20007,10 @@ window.vkIpStartTest = async function(id) {
       categories=c.data||[];exams=e.data||[];
       renderCategories();renderExams();fillCategoryOptions();fillExamOptions();
       const examId=$('vkGemSectionExam')?.value;
-      if(examId) await loadSections(examId); else renderSections();
+      if(examId) await loadSections(examId); else {
+        const sectionHost=$('vkGemSectionRows');
+        if(sectionHost) sectionHost.textContent='Select an exam to view sections.';
+      }
       status(`Loaded ${categories.length} categories and ${exams.length} exams.`);
     }catch(error){
       console.error('Global Exam Management load failed:',error);
