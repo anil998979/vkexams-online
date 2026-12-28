@@ -3963,13 +3963,54 @@ Login
   <section class="vkg-section" id="vkg-international-exams">
     <div class="vkg-section-head"><div><div class="vkg-section-kicker">GLOBAL MOCK TESTS</div><h2>International Exams</h2><p>One platform for learners and exam candidates worldwide.</p></div></div>
     <div class="vkg-exam-grid">
-      <article class="vkg-exam-card vkg-card-ielts"><div class="vkg-exam-top"><div class="vkg-exam-icon">🌸</div><span class="vkg-status">DEVELOPMENT PRIORITY 1</span></div><h3>IELTS</h3><p>Academic and General Training practice across Listening, Reading, Writing and Speaking.</p><div class="vkg-exam-meta"><span>Listening</span><span>Reading</span><span>Writing</span><span>Speaking</span></div></article>
-      <article class="vkg-exam-card vkg-card-pte"><div class="vkg-exam-top"><div class="vkg-exam-icon">🎙️</div><span class="vkg-status">DEVELOPMENT PRIORITY 2</span></div><h3>PTE</h3><p>Computer-based English test practice with speaking, writing, reading and listening tasks.</p><div class="vkg-exam-meta"><span>PTE Academic</span><span>PTE Core</span></div></article>
-      <article class="vkg-exam-card vkg-card-toefl"><div class="vkg-exam-top"><div class="vkg-exam-icon">🎓</div><span class="vkg-status">DEVELOPMENT PRIORITY 3</span></div><h3>TOEFL</h3><p>English proficiency preparation with structured skill-based practice and timed mock tests.</p><div class="vkg-exam-meta"><span>Reading</span><span>Listening</span><span>Speaking</span><span>Writing</span></div></article>
-      <article class="vkg-exam-card vkg-card-gre"><div class="vkg-exam-top"><div class="vkg-exam-icon">🧠</div><span class="vkg-status">NEXT PHASE</span></div><h3>GRE</h3><p>Graduate admissions preparation covering Verbal Reasoning, Quantitative Reasoning and Writing.</p><div class="vkg-exam-meta"><span>Verbal</span><span>Quantitative</span><span>Writing</span></div></article>
-      <article class="vkg-exam-card vkg-card-gmat"><div class="vkg-exam-top"><div class="vkg-exam-icon">📈</div><span class="vkg-status">NEXT PHASE</span></div><h3>GMAT</h3><p>Business school admission practice across Quantitative, Verbal and Data Insights.</p><div class="vkg-exam-meta"><span>Quantitative</span><span>Verbal</span><span>Data Insights</span></div></article>
-      <article class="vkg-exam-card vkg-card-sat"><div class="vkg-exam-top"><div class="vkg-exam-icon">✏️</div><span class="vkg-status">NEXT PHASE</span></div><h3>SAT</h3><p>University admission practice covering Reading and Writing as well as Mathematics.</p><div class="vkg-exam-meta"><span>Reading &amp; Writing</span><span>Math</span></div></article>
-      <article class="vkg-exam-card vkg-card-india vkg-india-parent" id="vkGlobalIndiaExamsCard" role="button" tabindex="0" aria-label="Open India Exams" onclick="showPage('indiaExams')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('indiaExams');}"><div class="vkg-exam-top"><div class="vkg-exam-icon">🌏</div><span class="vkg-status">EXPLORE EXAMS</span></div><h3>India Exams</h3><p>Explore competitive, recruitment and public service examinations.</p><div class="vkg-exam-meta vkg-india-general-tags"><span>UPSC</span><span>SSC</span><span>Banking</span><span>RRB</span><span>State PSC</span><span>Teaching</span></div><div class="vkg-india-card-cta">Explore India Exams <strong>→</strong></div></article>
+<article class="vkg-exam-card vkg-cat-english" role="button" tabindex="0" aria-label="Explore English Proficiency Exams" onclick="openGlobalCategory('english')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGlobalCategory('english');}">
+        <div class="vkg-exam-top"><div class="vkg-exam-icon">🌐</div><span class="vkg-status">GLOBAL PRIORITY 1</span></div>
+        <h3>English Proficiency Exams</h3><p>English language tests for study, work and migration.</p>
+        <div class="vkg-exam-meta"><span>IELTS</span><span>PTE</span><span>TOEFL</span><span>Duolingo</span><span>OET</span><span>CELPIP</span><span>TOEIC</span><span>Cambridge English</span></div>
+        <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
+      </article>
+<article class="vkg-exam-card vkg-cat-graduate" role="button" tabindex="0" aria-label="Explore Graduate Admission Exams" onclick="openGlobalCategory('graduate')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGlobalCategory('graduate');}">
+        <div class="vkg-exam-top"><div class="vkg-exam-icon">🎓</div><span class="vkg-status">GLOBAL ADMISSIONS</span></div>
+        <h3>Graduate Admission Exams</h3><p>Graduate school and professional programme admissions.</p>
+        <div class="vkg-exam-meta"><span>GRE</span><span>GMAT</span><span>LSAT</span><span>MCAT</span><span>Executive Assessment</span></div>
+        <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
+      </article>
+<article class="vkg-exam-card vkg-cat-undergrad" role="button" tabindex="0" aria-label="Explore Undergraduate Admission Exams" onclick="openGlobalCategory('undergraduate')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGlobalCategory('undergraduate');}">
+        <div class="vkg-exam-top"><div class="vkg-exam-icon">📚</div><span class="vkg-status">GLOBAL ADMISSIONS</span></div>
+        <h3>Undergraduate Admission Exams</h3><p>University and school-leaving admission assessments.</p>
+        <div class="vkg-exam-meta"><span>SAT</span><span>ACT</span><span>AP Exams</span><span>A-Level</span><span>IB Diploma</span></div>
+        <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
+      </article>
+<article class="vkg-exam-card vkg-cat-languages" role="button" tabindex="0" aria-label="Explore Foreign Language Exams" onclick="openGlobalCategory('languages')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGlobalCategory('languages');}">
+        <div class="vkg-exam-top"><div class="vkg-exam-icon">🗣️</div><span class="vkg-status">LANGUAGE CERTIFICATION</span></div>
+        <h3>Foreign Language Exams</h3><p>Language proficiency and certification exams worldwide.</p>
+        <div class="vkg-exam-meta"><span>JLPT</span><span>TOPIK</span><span>DELE</span><span>DELF / DALF</span><span>Goethe-Zertifikat</span></div>
+        <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
+      </article>
+<article class="vkg-exam-card vkg-cat-professional" role="button" tabindex="0" aria-label="Explore Professional Certification Exams" onclick="openGlobalCategory('professional')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGlobalCategory('professional');}">
+        <div class="vkg-exam-top"><div class="vkg-exam-icon">💼</div><span class="vkg-status">CAREER CERTIFICATION</span></div>
+        <h3>Professional Certification Exams</h3><p>Professional, finance, project and technology credentials.</p>
+        <div class="vkg-exam-meta"><span>CFA</span><span>ACCA</span><span>PMP</span><span>AWS Certification</span><span>Cisco CCNA</span></div>
+        <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
+      </article>
+<article class="vkg-exam-card vkg-cat-healthcare" role="button" tabindex="0" aria-label="Explore Healthcare & Nursing Exams" onclick="openGlobalCategory('healthcare')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGlobalCategory('healthcare');}">
+        <div class="vkg-exam-top"><div class="vkg-exam-icon">🏥</div><span class="vkg-status">HEALTHCARE PATHWAYS</span></div>
+        <h3>Healthcare & Nursing Exams</h3><p>Healthcare licensing and medical qualification exams.</p>
+        <div class="vkg-exam-meta"><span>NCLEX-RN</span><span>NCLEX-PN</span><span>USMLE</span><span>PLAB</span><span>DHA Licensing</span></div>
+        <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
+      </article>
+<article class="vkg-exam-card vkg-card-india" role="button" tabindex="0" aria-label="Explore India Competitive Exams" onclick="showPage('indiaExams')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showPage('indiaExams');}">
+        <div class="vkg-exam-top"><div class="vkg-exam-icon">🌏</div><span class="vkg-status">NATIONAL & REGIONAL</span></div>
+        <h3>India Competitive Exams</h3><p>Public service, recruitment and competitive examinations.</p>
+        <div class="vkg-exam-meta"><span>UPSC</span><span>APPSC</span><span>SSC</span><span>Banking</span><span>RRB</span><span>State PSC</span><span>Teaching</span><span>High Court</span><span>Endowment Officer</span></div>
+        <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
+      </article>
+<article class="vkg-exam-card vkg-cat-immigration" role="button" tabindex="0" aria-label="Explore Immigration & Licensing Exams" onclick="openGlobalCategory('immigration')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGlobalCategory('immigration');}">
+        <div class="vkg-exam-top"><div class="vkg-exam-icon">✈️</div><span class="vkg-status">GLOBAL MOBILITY</span></div>
+        <h3>Immigration & Licensing Exams</h3><p>Language and professional assessments used in global mobility pathways.</p>
+        <div class="vkg-exam-meta"><span>CELPIP</span><span>TEF Canada</span><span>TCF Canada</span><span>NAATI CCL</span><span>IELTS General Training</span></div>
+        <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
+      </article>
     </div>
     <div class="vkg-global-note"><strong>One platform. Every region.</strong> Explore exams from around the world in one place. Availability is configured by exam, and only mock tests that are actually published will be shown as available.</div>
   </section>
@@ -3991,6 +4032,20 @@ Login
 </div>
 </div>
 
+
+<!-- Global exam category detail page: catalogue only; published mock tests are linked when available. -->
+<div id="globalCategoryPage" class="page">
+  <div class="container vkg-global-category-container">
+    <button class="back" type="button" onclick="showPage('home')">← Back to Global Exams</button>
+    <div class="vkg-global-category-hero">
+      <div class="vkg-section-kicker" style="color:#ffe36b">GLOBAL EXAM CATALOGUE</div>
+      <h1 id="vkgGlobalCategoryTitle">Explore Exams</h1>
+      <p id="vkgGlobalCategoryDescription">Explore examinations from around the world.</p>
+    </div>
+    <div id="vkgGlobalCategoryExamGrid" class="vkg-global-category-exams"></div>
+    <div class="vkg-global-category-note">Mock tests will be available here only after they are created, reviewed and published by VK Exams. Category listings do not imply that an official exam provider endorses VK Exams or that a mock test is already live.</div>
+  </div>
+</div>
 
 <!-- =====================================================
      INDIA EXAMS PAGE — shown only after selecting the India Exams catalogue card
@@ -5797,6 +5852,31 @@ function toggleVkDarkMode(){
     const enabled = localStorage.getItem("vkDarkMode") === "true";
     localStorage.setItem("vkDarkMode", enabled ? "false" : "true");
     applyVkTheme();
+}
+
+const vkGlobalExamCategories = {
+  english: {title:"English Proficiency Exams",description:"English language assessments for study, work and international mobility.",exams:["IELTS Academic","IELTS General Training","PTE Academic","PTE Core","TOEFL iBT","Duolingo English Test","OET","CELPIP","TOEIC","Cambridge English"]},
+  graduate: {title:"Graduate Admission Exams",description:"Admissions assessments for graduate, business, law and medical programmes.",exams:["GRE","GMAT","LSAT","MCAT","Executive Assessment"]},
+  undergraduate: {title:"Undergraduate Admission Exams",description:"University entrance and school-leaving assessments from different education systems.",exams:["SAT","ACT","AP Exams","A-Level","IB Diploma"]},
+  languages: {title:"Foreign Language Exams",description:"Language proficiency and certification examinations across regions.",exams:["JLPT","TOPIK","DELE","DELF / DALF","Goethe-Zertifikat"]},
+  professional: {title:"Professional Certification Exams",description:"Professional credentials in finance, accounting, project management and technology.",exams:["CFA","ACCA","PMP","AWS Certification","Cisco CCNA"]},
+  healthcare: {title:"Healthcare & Nursing Exams",description:"Medical, nursing and healthcare licensing assessments.",exams:["NCLEX-RN","NCLEX-PN","USMLE","PLAB","DHA Licensing"]},
+  immigration: {title:"Immigration & Licensing Exams",description:"Language and professional assessments commonly used in migration and licensing pathways.",exams:["CELPIP","TEF Canada","TCF Canada","NAATI CCL","IELTS General Training"]}
+};
+
+function openGlobalCategory(categoryKey){
+  const category = vkGlobalExamCategories[categoryKey];
+  if(!category) return;
+  const title = document.getElementById("vkgGlobalCategoryTitle");
+  const description = document.getElementById("vkgGlobalCategoryDescription");
+  const grid = document.getElementById("vkgGlobalCategoryExamGrid");
+  if(!title || !description || !grid) return;
+  title.textContent = category.title;
+  description.textContent = category.description;
+  grid.innerHTML = category.exams.map(function(exam){
+    return '<article class="vkg-global-exam-item"><h3>'+exam+'</h3><p>Exam catalogue entry. Practice format and test availability will be added after validation.</p><span class="vkg-exam-state">Mock tests: publishing in phases</span></article>';
+  }).join("");
+  showPage("globalCategoryPage");
 }
 
 function showPage(
@@ -16613,6 +16693,31 @@ document.addEventListener(
 #vkAdminMockBuilder .vk-management-card{padding:16px}
 #vkAdminMockBuilder .vk-admin-panel.vk-accordion-panel{padding:18px}
 #vkAdminMockBuilder .vk-admin-panel.vk-accordion-panel>.vk-accordion-body{padding-top:16px}
+
+/* Global category catalogue cards */
+.vkg-exam-card[role="button"]{cursor:pointer;outline:none}
+.vkg-exam-card[role="button"]:focus-visible{outline:4px solid #ffe45c;outline-offset:4px}
+.vkg-category-cta{display:inline-flex;align-items:center;gap:9px;margin-top:15px;padding:8px 12px;border-radius:999px;background:#fff;color:var(--chip-ink,#17315d);font-size:12px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.13)}
+.vkg-exam-card.vkg-india-parent{grid-column:auto;min-height:220px;padding:23px}
+.vkg-cat-english{--card-start:#e90055;--card-end:#a90048;--card-ink:#fff;--chip-ink:#8b123e;--status-ink:#8b123e;--tint:#ff9cbd}
+.vkg-cat-graduate{--card-start:#8738ed;--card-end:#4b18a8;--card-ink:#fff;--chip-ink:#54249a;--status-ink:#54249a;--tint:#d2aaff}
+.vkg-cat-undergrad{--card-start:#0878ed;--card-end:#123fbd;--card-ink:#fff;--chip-ink:#123d91;--status-ink:#123d91;--tint:#8dc5ff}
+.vkg-cat-languages{--card-start:#00a878;--card-end:#006b72;--card-ink:#fff;--chip-ink:#07594e;--status-ink:#07594e;--tint:#82f0d0}
+.vkg-cat-professional{--card-start:#ff9b00;--card-end:#e45a00;--card-ink:#241300;--chip-ink:#733000;--status-ink:#733000;--tint:#ffe09a}
+.vkg-cat-healthcare{--card-start:#00a9d6;--card-end:#0759b9;--card-ink:#fff;--chip-ink:#07518b;--status-ink:#07518b;--tint:#9deaff}
+.vkg-cat-immigration{--card-start:#c02c91;--card-end:#721caa;--card-ink:#fff;--chip-ink:#711b65;--status-ink:#711b65;--tint:#f0a9e0}
+.vkg-global-category-container{padding-top:24px;padding-bottom:48px}
+.vkg-global-category-hero{padding:28px 30px;border-radius:22px;background:linear-gradient(120deg,#123fbd,#7130d5);color:#fff;box-shadow:0 14px 30px rgba(35,42,110,.18)}
+.vkg-global-category-hero h1{font-size:clamp(26px,4vw,38px);margin:8px 0;color:#fff}
+.vkg-global-category-hero p{color:#fff;max-width:760px;line-height:1.6}
+.vkg-global-category-exams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.vkg-global-exam-item{padding:19px;border-radius:17px;background:#fff;border:1px solid #e6eaf4;box-shadow:0 8px 22px rgba(30,45,90,.07)}
+.vkg-global-exam-item h3{font-size:17px;color:#20345e;margin-bottom:7px}
+.vkg-global-exam-item p{font-size:12px;color:#66738c;line-height:1.5}
+.vkg-global-exam-item .vkg-exam-state{display:inline-block;margin-top:12px;padding:6px 9px;border-radius:99px;background:#fff3d8;color:#805300;font-size:10px;font-weight:900}
+.vkg-global-category-note{margin-top:18px;padding:15px 17px;border-radius:14px;background:#eef3ff;color:#405477;font-size:13px;line-height:1.6}
+@media(max-width:850px){.vkg-global-category-exams{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.vkg-global-category-exams{grid-template-columns:1fr}}
 </style>
 <script id="vk-admin-exclusive-accordion-js">
 (function(){
