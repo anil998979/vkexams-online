@@ -4812,7 +4812,7 @@ id="solutions">
           <textarea id="vkReadText" rows="13" placeholder="Paste or write the complete original reading passage here. Use original or properly licensed content."></textarea>
           <div class="vk-gem-two">
             <div><label for="vkReadOrder">Display order</label><input id="vkReadOrder" type="number" min="0" value="1"></div>
-            <div><label for="vkReadStatus">Publishing status</label><select id="vkReadStatus"><option value="draft">Draft (private)</option><option value="review">Ready for review</option></select></div>
+            <div><label for="vkReadPublishingStatus">Publishing status</label><select id="vkReadPublishingStatus"><option value="draft">Draft (private)</option><option value="review">Ready for review</option></select></div>
           </div>
           <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkReadSavePassage()">Save Passage</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadResetPassage()">Clear</button></div>
           <div id="vkReadPassageRows" class="vk-gem-list">Select an IELTS Reading section.</div>
@@ -20031,13 +20031,13 @@ window.vkIpStartTest = async function(id) {
       host.innerHTML=readQuestions.length?readQuestions.map(q=>`<div class="vk-gem-row"><div><strong>Q${q.question_number} · ${esc(q.question_type.replaceAll('_',' '))}</strong><small>${esc(q.prompt)} · ${q.marks} mark(s)</small></div></div>`).join(''):'<p>No questions added to this passage yet.</p>';
     }catch(e){host.textContent='Question load failed: '+(e.message||e);readStatus('Question load failed: '+(e.message||e),true);}
   }
-  function readResetPassage(){ $('vkReadTitle').value='';$('vkReadInstructions').value='';$('vkReadText').value='';$('vkReadOrder').value='1';$('vkReadStatus').value='draft';}
+  function readResetPassage(){ $('vkReadTitle').value='';$('vkReadInstructions').value='';$('vkReadText').value='';$('vkReadOrder').value='1';$('vkReadPublishingStatus').value='draft';}
   function readResetQuestion(){ $('vkReadQuestionNo').value=String(readQuestions.length+1);$('vkReadQuestionType').value='multiple_choice_single';$('vkReadPrompt').value='';$('vkReadPayload').value='';$('vkReadMarks').value='1';$('vkReadAnswer').value='';$('vkReadExplanation').value='';}
   async function readSavePassage(){
     if(!await readAdmin())return readStatus('Admin access could not be verified. Please sign in with the authorized admin account and retry.',true);
     const exam_section_id=$('vkReadSection').value,title=$('vkReadTitle').value.trim(),passage_text=$('vkReadText').value.trim();
     if(!exam_section_id||!title||!passage_text)return readStatus('Select a Reading section and enter passage title and text.',true);
-    const statusValue=$('vkReadStatus').value;
+    const statusValue=$('vkReadPublishingStatus').value;
     const row={exam_section_id,title,instructions:$('vkReadInstructions').value.trim()||null,passage_text,display_order:Number($('vkReadOrder').value||1),status:statusValue};
     const {error}=await readClient().from('exam_reading_passages').insert(row);
     if(error)return readStatus('Passage save failed: '+error.message,true);
