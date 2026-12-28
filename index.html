@@ -4791,7 +4791,14 @@ id="solutions">
       <p id="vkGemStatus" class="vk-management-status" role="status" aria-live="polite">Global exam management is ready.</p>
     </section>
 
-    <!-- IELTS READING BUILDER: isolated additive authoring module -->
+    <style id="vk-read-bulk-style">
+#vkIELTSReadingBuilder .vk-read-bulk{margin:18px 0;padding:16px;border:1px solid #c7d2fe;border-radius:14px;background:linear-gradient(135deg,#f8faff,#f3f0ff)}
+#vkIELTSReadingBuilder .vk-read-bulk summary{cursor:pointer;font-weight:900;color:#243b80;font-size:15px}
+#vkIELTSReadingBuilder .vk-read-bulk p{color:#52627d;font-size:13px;line-height:1.55;margin:9px 0}
+#vkIELTSReadingBuilder #vkReadBulkJson{width:100%;min-height:220px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}
+#vkIELTSReadingBuilder #vkReadBulkPreview{margin-top:10px;max-height:230px;overflow:auto}
+</style>
+<!-- IELTS READING BUILDER: isolated additive authoring module -->
     <section id="vkIELTSReadingBuilder" class="vk-admin-panel" style="margin:20px 0;padding:22px;border:1px solid #cbd8ff;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f7f8ff 100%)">
       <div class="vk-management-heading">
         <div><span class="vk-management-kicker">GLOBAL EXAM ENGINE · PHASE 2</span><h2>📖 IELTS Reading Question Builder</h2>
@@ -4812,7 +4819,7 @@ id="solutions">
           <textarea id="vkReadText" rows="13" placeholder="Paste or write the complete original reading passage here. Use original or properly licensed content."></textarea>
           <div class="vk-gem-two">
             <div><label for="vkReadOrder">Display order</label><input id="vkReadOrder" type="number" min="0" value="1"></div>
-            <div><label for="vkReadPublishingStatus">Publishing status</label><select id="vkReadPublishingStatus"><option value="draft">Draft (private)</option><option value="review">Ready for review</option></select></div>
+            <div><label for="vkReadStatus">Publishing status</label><select id="vkReadStatus"><option value="draft">Draft (private)</option><option value="review">Ready for review</option></select></div>
           </div>
           <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkReadSavePassage()">Save Passage</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadResetPassage()">Clear</button></div>
           <div id="vkReadPassageRows" class="vk-gem-list">Select an IELTS Reading section.</div>
@@ -4851,6 +4858,16 @@ id="solutions">
           <label for="vkReadExplanation">Answer explanation (admin key)</label>
           <textarea id="vkReadExplanation" rows="2" placeholder="Explain why the answer is correct."></textarea>
           <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkReadSaveQuestion()">Save Question</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadResetQuestion()">Clear</button></div>
+          <details class="vk-read-bulk" open>
+            <summary>⚡ Bulk Add Questions — Save All at Once</summary>
+            <p>Paste a JSON array containing all questions and answer keys. Validate first, then save the complete batch to the selected passage.</p>
+            <textarea id="vkReadBulkJson" rows="12" spellcheck="false" placeholder='[
+  {"question_number":1,"question_type":"multiple_choice_single","prompt":"Question text","question_payload":{"options":[{"id":"A","text":"Option A"},{"id":"B","text":"Option B"}]},"marks":1,"answer_key":"A","explanation":"Why A is correct"},
+  {"question_number":2,"question_type":"true_false_not_given","prompt":"Statement to assess","question_payload":{"items":[{"id":"1","text":"Statement"}]},"marks":1,"answer_key":"TRUE","explanation":"Evidence from the passage"}
+]'></textarea>
+            <div class="vk-gem-actions"><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadValidateBulk()">Validate & Preview</button><button type="button" class="vk-admin-btn" onclick="vkReadSaveBulk()">Save All Questions</button></div>
+            <div id="vkReadBulkPreview" class="vk-gem-list" aria-live="polite">No bulk questions validated yet.</div>
+          </details>
           <div id="vkReadQuestionRows" class="vk-gem-list">Select a passage to view its questions.</div>
         </section>
       </div>
@@ -20031,18 +20048,62 @@ window.vkIpStartTest = async function(id) {
       host.innerHTML=readQuestions.length?readQuestions.map(q=>`<div class="vk-gem-row"><div><strong>Q${q.question_number} · ${esc(q.question_type.replaceAll('_',' '))}</strong><small>${esc(q.prompt)} · ${q.marks} mark(s)</small></div></div>`).join(''):'<p>No questions added to this passage yet.</p>';
     }catch(e){host.textContent='Question load failed: '+(e.message||e);readStatus('Question load failed: '+(e.message||e),true);}
   }
-  function readResetPassage(){ $('vkReadTitle').value='';$('vkReadInstructions').value='';$('vkReadText').value='';$('vkReadOrder').value='1';$('vkReadPublishingStatus').value='draft';}
+  function readResetPassage(){ $('vkReadTitle').value='';$('vkReadInstructions').value='';$('vkReadText').value='';$('vkReadOrder').value='1';$('vkReadStatus').value='draft';}
   function readResetQuestion(){ $('vkReadQuestionNo').value=String(readQuestions.length+1);$('vkReadQuestionType').value='multiple_choice_single';$('vkReadPrompt').value='';$('vkReadPayload').value='';$('vkReadMarks').value='1';$('vkReadAnswer').value='';$('vkReadExplanation').value='';}
   async function readSavePassage(){
     if(!await readAdmin())return readStatus('Admin access could not be verified. Please sign in with the authorized admin account and retry.',true);
     const exam_section_id=$('vkReadSection').value,title=$('vkReadTitle').value.trim(),passage_text=$('vkReadText').value.trim();
     if(!exam_section_id||!title||!passage_text)return readStatus('Select a Reading section and enter passage title and text.',true);
-    const statusValue=$('vkReadPublishingStatus').value;
+    const statusValue=$('vkReadStatus').value;
     const row={exam_section_id,title,instructions:$('vkReadInstructions').value.trim()||null,passage_text,display_order:Number($('vkReadOrder').value||1),status:statusValue};
     const {error}=await readClient().from('exam_reading_passages').insert(row);
     if(error)return readStatus('Passage save failed: '+error.message,true);
     readResetPassage();await readLoadPassages();readStatus('Passage saved as '+statusValue+'.');
   }
+  function readParseBulk(){
+    const passageId=$('vkReadPassageSelect')?.value;
+    if(!passageId)throw new Error('Select a saved passage first.');
+    let items;try{items=JSON.parse($('vkReadBulkJson').value||'');}catch(e){throw new Error('Bulk JSON is invalid: '+e.message);}
+    if(!Array.isArray(items)||!items.length)throw new Error('Enter a JSON array with at least one question.');
+    const seen=new Set();
+    const rows=items.map((q,i)=>{
+      const n=Number(q.question_number),marks=Number(q.marks??1);
+      if(!Number.isInteger(n)||n<1)throw new Error(`Item ${i+1}: question_number must be a positive integer.`);
+      if(seen.has(n))throw new Error(`Duplicate question number ${n} in this batch.`);seen.add(n);
+      if(!String(q.prompt||'').trim())throw new Error(`Item ${i+1}: prompt is required.`);
+      if(!q.question_type)throw new Error(`Item ${i+1}: question_type is required.`);
+      if(!Number.isFinite(marks)||marks<=0)throw new Error(`Item ${i+1}: marks must be positive.`);
+      if(!Object.prototype.hasOwnProperty.call(q,'answer_key'))throw new Error(`Item ${i+1}: answer_key is required.`);
+      return {question:{passage_id:passageId,question_number:n,question_type:String(q.question_type),prompt:String(q.prompt).trim(),question_payload:q.question_payload??{},marks,display_order:Number(q.display_order??n),is_active:true},key:{answer_key:q.answer_key,explanation:String(q.explanation||'').trim()||null}};
+    }).sort((a,b)=>a.question.question_number-b.question.question_number);
+    return rows;
+  }
+  window.vkReadValidateBulk=function(){
+    try{const rows=readParseBulk();$('vkReadBulkPreview').innerHTML=`<strong>${rows.length} questions validated.</strong>`+rows.map(x=>`<div class="vk-gem-row"><div><strong>Q${x.question.question_number} · ${esc(x.question.question_type.replaceAll('_',' '))}</strong><small>${esc(x.question.prompt)} · ${x.question.marks} mark(s)</small></div></div>`).join('');readStatus('Bulk validation successful. Review the preview, then click Save All Questions.');return true;}catch(e){$('vkReadBulkPreview').textContent=e.message;readStatus(e.message,true);return false;}
+  };
+  window.vkReadSaveBulk=async function(){
+    if(!await readAdmin())return readStatus('Admin access could not be verified. Please sign in with the authorized admin account and retry.',true);
+    let rows;try{rows=readParseBulk();}catch(e){$('vkReadBulkPreview').textContent=e.message;return readStatus(e.message,true);}
+    const passageId=$('vkReadPassageSelect').value;
+    const existing=readQuestions.map(q=>Number(q.question_number));
+    const duplicates=rows.map(x=>x.question.question_number).filter(n=>existing.includes(n));
+    if(duplicates.length)return readStatus('These question numbers already exist for this passage: '+duplicates.join(', ')+'. Change the numbers or edit existing questions first.',true);
+    const btn=document.querySelector('#vkIELTSReadingBuilder button[onclick="vkReadSaveBulk()"]');if(btn){btn.disabled=true;btn.textContent='Saving questions…';}
+    try{
+      const sb=readClient();
+      const inserted=await sb.from('exam_reading_questions').insert(rows.map(x=>x.question)).select('id,question_number');
+      if(inserted.error)throw inserted.error;
+      const keyRows=(inserted.data||[]).map(q=>{const source=rows.find(x=>x.question.question_number===q.question_number);return {question_id:q.id,answer_key:source.key.answer_key,explanation:source.key.explanation};});
+      const keys=await sb.from('exam_reading_answer_keys').insert(keyRows);
+      if(keys.error){
+        const ids=(inserted.data||[]).map(q=>q.id);
+        await sb.from('exam_reading_questions').delete().in('id',ids);
+        throw new Error('Answer keys could not be saved; the newly inserted questions were rolled back. '+keys.error.message);
+      }
+      $('vkReadBulkJson').value='';$('vkReadBulkPreview').textContent='';
+      await readLoadQuestions(passageId);readStatus(`${keyRows.length} questions and private answer keys saved successfully.`);
+    }catch(e){readStatus('Bulk save failed: '+(e.message||e),true);}finally{if(btn){btn.disabled=false;btn.textContent='Save All Questions';}}
+  };
   async function readSaveQuestion(){
     if(!await readAdmin())return readStatus('Admin access could not be verified. Please sign in with the authorized admin account and retry.',true);
     const passage_id=$('vkReadPassageSelect').value,prompt=$('vkReadPrompt').value.trim();
