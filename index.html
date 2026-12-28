@@ -20202,6 +20202,116 @@ window.vkIpStartTest = async function(id) {
 })();
 </script>
 
+
+<style id="vk-ielts-reading-builder-polish">
+/* IELTS Reading Builder — clean, aligned admin workspace */
+#vkIELTSReadingBuilder{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  margin:24px 0!important;padding:clamp(18px,2.2vw,30px)!important;
+  border:1px solid #d8e2f2!important;border-radius:22px!important;
+  background:linear-gradient(145deg,#f8faff 0%,#f1f5ff 52%,#fbfcff 100%)!important;
+  box-shadow:0 14px 38px rgba(31,57,112,.08)!important;
+  color:#172554;
+}
+#vkIELTSReadingBuilder *{box-sizing:border-box}
+#vkIELTSReadingBuilder .vk-management-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid #e0e8f5;
+}
+#vkIELTSReadingBuilder .vk-management-kicker{
+  display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;
+  background:#e8edff;color:#4054b5;font-size:11px;font-weight:900;letter-spacing:.09em;
+}
+#vkIELTSReadingBuilder .vk-management-heading h2{
+  margin:10px 0 6px!important;color:#172554;font-size:clamp(21px,2.2vw,28px);
+  line-height:1.25;font-weight:900;
+}
+#vkIELTSReadingBuilder .vk-management-heading p{
+  margin:0!important;color:#64748b;font-size:14px;line-height:1.6;
+}
+#vkIELTSReadingBuilder .vk-management-icon{flex:0 0 auto}
+#vkIELTSReadingBuilder .vk-gem-notice{
+  display:flex;align-items:flex-start;gap:10px;padding:13px 15px;margin:0 0 20px;
+  border:1px solid #c9d7ff;border-left:4px solid #5269dc;border-radius:12px;
+  background:#eef2ff;color:#475569;font-size:13px;line-height:1.55;
+}
+#vkIELTSReadingBuilder .vk-gem-notice b{white-space:nowrap;color:#3347a7}
+#vkIELTSReadingBuilder .vk-gem-grid{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  align-items:start;gap:20px!important;
+}
+#vkIELTSReadingBuilder .vk-gem-card{
+  display:flex;flex-direction:column;min-width:0;padding:22px!important;
+  border:1px solid #e1e8f4!important;border-radius:18px!important;
+  background:#fff!important;box-shadow:0 7px 22px rgba(30,55,105,.055)!important;
+}
+#vkIELTSReadingBuilder .vk-gem-card h3{
+  display:flex;align-items:center;min-height:28px;margin:0 0 18px!important;
+  padding:0 0 13px;border-bottom:1px solid #edf1f7;
+  color:#263b78!important;font-size:17px!important;font-weight:900!important;
+}
+#vkIELTSReadingBuilder label{
+  display:block;margin:13px 0 6px;color:#34456b;font-size:13px;
+  font-weight:800;line-height:1.35;
+}
+#vkIELTSReadingBuilder input:not([type=checkbox]):not([type=radio]),
+#vkIELTSReadingBuilder select,
+#vkIELTSReadingBuilder textarea{
+  display:block;width:100%!important;max-width:100%;min-width:0;
+  margin:0;padding:11px 13px;border:1px solid #cbd5e1;border-radius:11px;
+  background:#fbfdff;color:#172554;font-family:inherit;font-size:14px;font-weight:500;line-height:1.5;
+  box-shadow:inset 0 1px 2px rgba(15,23,42,.025);
+}
+#vkIELTSReadingBuilder input:focus,
+#vkIELTSReadingBuilder select:focus,
+#vkIELTSReadingBuilder textarea:focus{
+  outline:none;border-color:#7185ed;box-shadow:0 0 0 3px rgba(91,111,225,.14);
+  background:#fff;
+}
+#vkIELTSReadingBuilder textarea{resize:vertical;min-height:82px}
+#vkIELTSReadingBuilder #vkReadText{min-height:360px;line-height:1.7}
+#vkIELTSReadingBuilder #vkReadPrompt{min-height:105px}
+#vkIELTSReadingBuilder #vkReadPayload{min-height:190px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+#vkIELTSReadingBuilder #vkReadExplanation{min-height:90px}
+#vkIELTSReadingBuilder .vk-gem-two{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:14px!important;margin:12px 0!important;
+}
+#vkIELTSReadingBuilder .vk-gem-two>div{min-width:0}
+#vkIELTSReadingBuilder .vk-gem-two label{margin-top:4px}
+#vkIELTSReadingBuilder .vk-gem-card small{
+  color:#64748b!important;font-size:12px!important;line-height:1.55;
+}
+#vkIELTSReadingBuilder .vk-gem-actions{
+  display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px!important;
+}
+#vkIELTSReadingBuilder .vk-gem-actions .vk-admin-btn{
+  min-height:42px;padding:10px 18px;border-radius:11px;font-size:13px;font-weight:800;
+}
+#vkIELTSReadingBuilder .vk-gem-list{
+  width:100%;max-height:300px;overflow:auto;margin-top:12px;padding:13px;
+  border:1px solid #e7ecf5;border-radius:12px;background:#f8faff;
+  color:#64748b;font-size:13px;line-height:1.55;
+}
+#vkIELTSReadingBuilder .vk-management-status{
+  margin:16px 0 0;padding:12px 14px;border:1px solid #e0e7f2;
+  border-radius:11px;background:#f8faff;color:#52627f;font-size:13px;line-height:1.5;
+}
+@media(max-width:900px){
+  #vkIELTSReadingBuilder .vk-gem-grid{grid-template-columns:minmax(0,1fr)!important}
+  #vkIELTSReadingBuilder #vkReadText{min-height:280px}
+}
+@media(max-width:560px){
+  #vkIELTSReadingBuilder{padding:15px!important;border-radius:16px!important}
+  #vkIELTSReadingBuilder .vk-management-heading{align-items:flex-start}
+  #vkIELTSReadingBuilder .vk-management-icon{display:none}
+  #vkIELTSReadingBuilder .vk-gem-card{padding:15px!important}
+  #vkIELTSReadingBuilder .vk-gem-two{grid-template-columns:minmax(0,1fr)!important}
+  #vkIELTSReadingBuilder .vk-gem-notice{display:block}
+  #vkIELTSReadingBuilder .vk-gem-notice b{display:block;margin-bottom:4px}
+}
+</style>
+
 </body>
 </html>
  
