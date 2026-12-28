@@ -5998,19 +5998,28 @@ const vkGlobalExamCategories = {
   immigration: {title:"Immigration & Licensing Exams",description:"Language and professional assessments commonly used in migration and licensing pathways.",exams:["CELPIP","TEF Canada","TCF Canada","NAATI CCL","IELTS General Training"]}
 };
 
-function openGlobalCategory(categoryKey){
+function openGlobalCategory(categoryKey, addHistory = true){
   const category = vkGlobalExamCategories[categoryKey];
-  if(!category) return;
+  if(!category) return false;
   const title = document.getElementById("vkgGlobalCategoryTitle");
   const description = document.getElementById("vkgGlobalCategoryDescription");
   const grid = document.getElementById("vkgGlobalCategoryExamGrid");
-  if(!title || !description || !grid) return;
+  if(!title || !description || !grid) return false;
   title.textContent = category.title;
   description.textContent = category.description;
   grid.innerHTML = category.exams.map(function(exam){
     return '<article class="vkg-global-exam-item"><h3>'+exam+'</h3><p>Exam catalogue entry. Practice format and test availability will be added after validation.</p><span class="vkg-exam-state">Mock tests: publishing in phases</span></article>';
   }).join("");
-  showPage("globalCategoryPage");
+  // Persist the selected category in the URL so refresh, direct links and browser
+  // back/forward restore the same catalogue instead of the empty default page.
+  showPage("globalCategoryPage", false);
+  const route = "#globalCategoryPage?category=" + encodeURIComponent(categoryKey);
+  if(addHistory){
+    history.pushState({vkPage:"globalCategoryPage", category:categoryKey}, "", route);
+  }else{
+    history.replaceState({...(history.state || {}), vkPage:"globalCategoryPage", category:categoryKey}, "", route);
+  }
+  return true;
 }
 
 function showPage(
@@ -16378,6 +16387,13 @@ if(
             return;
         }
 
+        if(page === "globalCategoryPage"){
+            const categoryKey = hashParams.get("category") || event.state?.category;
+            if(categoryKey) openGlobalCategory(categoryKey, false);
+            else showHome();
+            return;
+        }
+
         if(page === "jobs"){
             openJobs(false);
             return;
@@ -16682,6 +16698,11 @@ else if(initialPage === "freeMocks"){
     }else{
         openFreeMocks(false);
     }
+}
+else if(initialPage === "globalCategoryPage"){
+    const categoryKey = initialHashParams.get("category");
+    if(categoryKey) openGlobalCategory(categoryKey, false);
+    else showHome();
 }
 else if(initialPage === "jobs"){
     openJobs(false);
