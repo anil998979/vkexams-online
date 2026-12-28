@@ -3331,6 +3331,27 @@ body.dark-mode .vk-theme-toggle{background:#243247;color:#f8fafc;border-color:#4
 
 #course.vk-eo-premium .vk-eo-free{display:none!important}
 #course.vk-eo-premium .vk-eo-topicwise{border:2px solid #7c3aed;background:linear-gradient(125deg,#11164f 0%,#312e81 38%,#6d28d9 72%,#a21caf 100%);box-shadow:0 14px 32px rgba(49,46,129,.32),0 0 0 4px rgba(124,58,237,.15)}
+
+/* Global Exam Management — additive admin styles */
+#vkGlobalExamManager .vk-gem-notice{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;margin:0 0 18px;border:1px solid #cbd8ff;border-radius:13px;background:#eef3ff;color:#30456f;font-size:13px}
+#vkGlobalExamManager .vk-gem-notice b{white-space:nowrap;color:#294fc1}
+#vkGlobalExamManager .vk-gem-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#vkGlobalExamManager .vk-gem-card{min-width:0;padding:17px;border:1px solid #e0e7fb;border-radius:17px;background:#fff;box-shadow:0 5px 18px rgba(39,64,130,.045)}
+#vkGlobalExamManager .vk-gem-card h3{margin:0 0 15px;color:#253d82;font-size:16px;font-weight:900}
+#vkGlobalExamManager .vk-gem-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+#vkGlobalExamManager .vk-gem-card select[multiple]{width:100%;min-height:118px}
+#vkGlobalExamManager .vk-gem-card small{display:block;margin-top:5px;color:#71809a;font-size:11px}
+#vkGlobalExamManager .vk-gem-actions{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0}
+#vkGlobalExamManager .vk-gem-list{max-height:290px;overflow:auto;margin-top:12px;border-top:1px solid #edf0f8;padding-top:8px}
+#vkGlobalExamManager .vk-gem-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #edf0f8;font-size:12px;color:#263858}
+#vkGlobalExamManager .vk-gem-row strong{display:block;font-size:13px;color:#1d315e}
+#vkGlobalExamManager .vk-gem-row small{margin:3px 0 0}
+#vkGlobalExamManager .vk-gem-row button{padding:6px 9px;border:1px solid #dbe3f4;border-radius:8px;background:#f5f7ff;color:#3156b9;font-size:11px;font-weight:800;cursor:pointer}
+#vkGlobalExamManager .vk-gem-check{display:flex!important;align-items:center;gap:8px;padding-top:22px}
+#vkGlobalExamManager .vk-gem-check input{width:auto;min-height:auto}
+#vkGlobalExamManager .vk-gem-sections-card{grid-column:1/-1}
+@media(max-width:760px){#vkGlobalExamManager .vk-gem-grid{grid-template-columns:1fr}#vkGlobalExamManager .vk-gem-sections-card{grid-column:auto}#vkGlobalExamManager .vk-gem-two{grid-template-columns:1fr}#vkGlobalExamManager .vk-gem-notice{display:block}#vkGlobalExamManager .vk-gem-notice b{display:block;margin-bottom:4px}}
+
 </style>
 
 
@@ -4725,6 +4746,50 @@ id="solutions">
         </div>
       </section>
     </div>
+
+    <!-- GLOBAL EXAM REGISTRY: additive admin module; existing managers remain unchanged -->
+    <section id="vkGlobalExamManager" class="vk-admin-panel" style="margin:20px 0;border:1px solid #c9d7ff;background:linear-gradient(135deg,#fff 0%,#f7f8ff 100%)">
+      <div class="vk-management-heading">
+        <div><span class="vk-management-kicker">GLOBAL EXAM ENGINE · PHASE 1</span><h2>🌍 Global Exam Management</h2><p>Manage worldwide exam categories, exams and exam sections without changing legacy courses or test records.</p></div>
+        <span class="vk-management-icon purple">🌐</span>
+      </div>
+      <div class="vk-gem-notice"><b>Safe additive workflow</b><span>This module writes only to exam_categories, exam_registry, exam_category_map and exam_sections. Existing APPSC, Endowment Officer and High Court records are not modified.</span></div>
+      <div class="vk-gem-grid">
+        <section class="vk-gem-card">
+          <h3>01 · Exam Categories</h3>
+          <input id="vkGemCategoryId" type="hidden">
+          <label for="vkGemCategoryName">Category name</label><input id="vkGemCategoryName" maxlength="120" placeholder="English Proficiency Exams">
+          <div class="vk-gem-two"><div><label for="vkGemCategorySlug">Slug</label><input id="vkGemCategorySlug" maxlength="120" placeholder="english-proficiency"></div><div><label for="vkGemCategoryIcon">Icon / Emoji</label><input id="vkGemCategoryIcon" maxlength="40" placeholder="🌐"></div></div>
+          <label for="vkGemCategoryDescription">Description</label><textarea id="vkGemCategoryDescription" rows="2" maxlength="300" placeholder="Short category description"></textarea>
+          <label for="vkGemCategoryOrder">Display order</label><input id="vkGemCategoryOrder" type="number" min="0" value="10">
+          <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkGemSaveCategory()">Save Category</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkGemResetCategory()">Clear</button></div>
+          <div id="vkGemCategoryRows" class="vk-gem-list">Loading categories…</div>
+        </section>
+        <section class="vk-gem-card">
+          <h3>02 · Exam Registry</h3>
+          <input id="vkGemExamId" type="hidden">
+          <label for="vkGemExamName">Exam name</label><input id="vkGemExamName" maxlength="150" placeholder="IELTS Academic">
+          <div class="vk-gem-two"><div><label for="vkGemExamSlug">Slug</label><input id="vkGemExamSlug" maxlength="150" placeholder="ielts-academic"></div><div><label for="vkGemExamShort">Short name</label><input id="vkGemExamShort" maxlength="40" placeholder="IELTS Academic"></div></div>
+          <label for="vkGemExamDescription">Description</label><textarea id="vkGemExamDescription" rows="2" maxlength="500" placeholder="Exam overview"></textarea>
+          <div class="vk-gem-two"><div><label for="vkGemExamFamily">Exam family</label><input id="vkGemExamFamily" maxlength="80" placeholder="English proficiency"></div><div><label for="vkGemExamScope">Country scope</label><select id="vkGemExamScope"><option value="worldwide">Worldwide</option><option value="india">India</option><option value="country_specific">Country specific</option></select></div></div>
+          <label for="vkGemExamCategories">Assign categories (Ctrl/Cmd for multiple)</label><select id="vkGemExamCategories" multiple size="5" aria-describedby="vkGemCategoryHelp"></select><small id="vkGemCategoryHelp">One exam can appear in multiple categories.</small>
+          <div class="vk-gem-two"><label class="vk-gem-check"><input id="vkGemExamFeatured" type="checkbox"> Featured exam</label><div><label for="vkGemExamOrder">Display order</label><input id="vkGemExamOrder" type="number" min="0" value="10"></div></div>
+          <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkGemSaveExam()">Save Exam</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkGemResetExam()">Clear</button></div>
+          <div id="vkGemExamRows" class="vk-gem-list">Loading exams…</div>
+        </section>
+        <section class="vk-gem-card vk-gem-sections-card">
+          <h3>03 · Exam Sections</h3>
+          <input id="vkGemSectionId" type="hidden">
+          <label for="vkGemSectionExam">Select exam</label><select id="vkGemSectionExam"><option value="">Select an exam</option></select>
+          <div class="vk-gem-two"><div><label for="vkGemSectionCode">Section code</label><input id="vkGemSectionCode" maxlength="40" placeholder="listening"></div><div><label for="vkGemSectionName">Section name</label><input id="vkGemSectionName" maxlength="120" placeholder="Listening"></div></div>
+          <label for="vkGemSectionDescription">Description</label><textarea id="vkGemSectionDescription" rows="2" maxlength="300" placeholder="Section overview"></textarea>
+          <div class="vk-gem-two"><div><label for="vkGemSectionDuration">Default duration (minutes)</label><input id="vkGemSectionDuration" type="number" min="1" max="600" placeholder="30"></div><div><label for="vkGemSectionOrder">Display order</label><input id="vkGemSectionOrder" type="number" min="0" value="10"></div></div>
+          <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkGemSaveSection()">Save Section</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkGemResetSection()">Clear</button></div>
+          <div id="vkGemSectionRows" class="vk-gem-list">Select an exam to view sections.</div>
+        </section>
+      </div>
+      <p id="vkGemStatus" class="vk-management-status" role="status" aria-live="polite">Global exam management is ready.</p>
+    </section>
 
     <!-- CUSTOM PAID TEST PACKAGES -->
     <section id="vkCustomPackageManager" class="vk-custom-package-panel">
@@ -9660,6 +9725,7 @@ async function openAdminMockBuilder(){
     // Initialize Topic Wise panel for normal Admin-button navigation as well.
     await window.vkEnsureTopicWiseAdminPanel();
     await vkLoadCategoryManager();
+    if (typeof window.vkGemLoad === "function") await window.vkGemLoad();
     await vkCpInit();
     vkAdminOnTestTypeChange();
     if(!document.getElementById("vkAdminQuestions").children.length){
@@ -19884,6 +19950,53 @@ window.vkIpStartTest = async function(id) {
 
 
 
+
+
+<script>
+/* VK Exams Global Exam Management — Phase 1 admin CRUD */
+(function(){
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let categories = [], exams = [], sections = [];
+  function status(message, error=false){const el=$('vkGemStatus');if(el){el.textContent=message;el.style.color=error?'#b42318':'#475569';}}
+  function adminReady(){return !!(window.supabaseClient && typeof vkAdminAuthorized !== 'undefined' && vkAdminAuthorized === true);}
+  async function load(){
+    if(!window.supabaseClient || typeof vkAdminAuthorized === 'undefined' || !vkAdminAuthorized){return;}
+    status('Loading Global Exam Registry…');
+    const sb=window.supabaseClient;
+    const [c,e]=await Promise.all([
+      sb.from('exam_categories').select('id,slug,name,description,icon,display_order,is_active').order('display_order'),
+      sb.from('exam_registry').select('id,slug,name,short_name,description,exam_family,country_scope,is_active,is_featured,display_order').order('display_order')
+    ]);
+    if(c.error||e.error){status('Load failed: '+(c.error||e.error).message,true);return;}
+    categories=c.data||[];exams=e.data||[];
+    renderCategories();renderExams();fillCategoryOptions();fillExamOptions();
+    const examId=$('vkGemSectionExam')?.value;
+    if(examId) await loadSections(examId); else renderSections();
+    status(`Loaded ${categories.length} categories and ${exams.length} exams.`);
+  }
+  function renderCategories(){const host=$('vkGemCategoryRows');if(!host)return;host.innerHTML=categories.length?categories.map(c=>`<div class="vk-gem-row"><div><strong>${esc(c.icon||'🌐')} ${esc(c.name)}</strong><small>${esc(c.slug)} · ${c.is_active?'Active':'Inactive'}</small></div><div><button type="button" onclick="vkGemEditCategory('${c.id}')">Edit</button> <button type="button" onclick="vkGemToggleCategory('${c.id}',${!c.is_active})">${c.is_active?'Disable':'Enable'}</button></div></div>`).join(''):'<p>No exam categories created yet.</p>';}
+  function renderExams(){const host=$('vkGemExamRows');if(!host)return;host.innerHTML=exams.length?exams.map(e=>`<div class="vk-gem-row"><div><strong>${esc(e.name)}</strong><small>${esc(e.slug)} · ${esc(e.country_scope)} · ${e.is_active?'Active':'Inactive'}</small></div><div><button type="button" onclick="vkGemEditExam('${e.id}')">Edit</button> <button type="button" onclick="vkGemToggleExam('${e.id}',${!e.is_active})">${e.is_active?'Disable':'Enable'}</button></div></div>`).join(''):'<p>No exams created yet.</p>';}
+  function fillCategoryOptions(selected=[]){const el=$('vkGemExamCategories');if(!el)return;el.innerHTML=categories.filter(c=>c.is_active).map(c=>`<option value="${c.id}" ${selected.includes(c.id)?'selected':''}>${esc(c.name)}</option>`).join('');}
+  function fillExamOptions(){const el=$('vkGemSectionExam');if(!el)return;const old=el.value;el.innerHTML='<option value="">Select an exam</option>'+exams.filter(e=>e.is_active).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');if(exams.some(e=>e.id===old))el.value=old;}
+  async function loadSections(examId){const host=$('vkGemSectionRows');if(!host)return;if(!examId){host.textContent='Select an exam to view sections.';return;}const {data,error}=await window.supabaseClient.from('exam_sections').select('id,exam_id,section_code,name,description,display_order,default_duration_seconds,is_active').eq('exam_id',examId).order('display_order');if(error){status('Section load failed: '+error.message,true);return;}sections=data||[];host.innerHTML=sections.length?sections.map(x=>`<div class="vk-gem-row"><div><strong>${esc(x.name)} <small>(${esc(x.section_code)})</small></strong><small>${x.default_duration_seconds?Math.round(x.default_duration_seconds/60)+' min · ':''}${x.is_active?'Active':'Inactive'}</small></div><div><button type="button" onclick="vkGemEditSection('${x.id}')">Edit</button> <button type="button" onclick="vkGemToggleSection('${x.id}',${!x.is_active})">${x.is_active?'Disable':'Enable'}</button></div></div>`).join(''):'<p>No sections added to this exam yet.</p>';}
+  function resetCategory(){$('vkGemCategoryId').value='';$('vkGemCategoryName').value='';$('vkGemCategorySlug').value='';$('vkGemCategoryIcon').value='';$('vkGemCategoryDescription').value='';$('vkGemCategoryOrder').value='10';}
+  function resetExam(){$('vkGemExamId').value='';$('vkGemExamName').value='';$('vkGemExamSlug').value='';$('vkGemExamShort').value='';$('vkGemExamDescription').value='';$('vkGemExamFamily').value='';$('vkGemExamScope').value='worldwide';$('vkGemExamFeatured').checked=false;$('vkGemExamOrder').value='10';fillCategoryOptions();}
+  function resetSection(){$('vkGemSectionId').value='';$('vkGemSectionCode').value='';$('vkGemSectionName').value='';$('vkGemSectionDescription').value='';$('vkGemSectionDuration').value='';$('vkGemSectionOrder').value='10';}
+  async function saveCategory(){if(!adminReady())return status('Admin session not verified. Please reopen Admin.',true);const id=$('vkGemCategoryId').value;const name=$('vkGemCategoryName').value.trim();const slug=$('vkGemCategorySlug').value.trim().toLowerCase();if(!name||!slug)return status('Category name and slug are required.',true);const row={name,slug,icon:$('vkGemCategoryIcon').value.trim()||null,description:$('vkGemCategoryDescription').value.trim()||null,display_order:Number($('vkGemCategoryOrder').value||0)};const q=id?window.supabaseClient.from('exam_categories').update(row).eq('id',id):window.supabaseClient.from('exam_categories').insert(row);const {error}=await q;if(error)return status('Category save failed: '+error.message,true);resetCategory();await load();status('Exam category saved.');}
+  async function saveExam(){if(!adminReady())return status('Admin session not verified. Please reopen Admin.',true);const id=$('vkGemExamId').value;const name=$('vkGemExamName').value.trim();const slug=$('vkGemExamSlug').value.trim().toLowerCase();if(!name||!slug)return status('Exam name and slug are required.',true);const row={name,slug,short_name:$('vkGemExamShort').value.trim()||null,description:$('vkGemExamDescription').value.trim()||null,exam_family:$('vkGemExamFamily').value.trim()||null,country_scope:$('vkGemExamScope').value,is_featured:$('vkGemExamFeatured').checked,display_order:Number($('vkGemExamOrder').value||0)};const q=id?window.supabaseClient.from('exam_registry').update(row).eq('id',id).select('id').single():window.supabaseClient.from('exam_registry').insert(row).select('id').single();const result=await q;if(result.error)return status('Exam save failed: '+result.error.message,true);const examId=result.data.id;const selected=Array.from($('vkGemExamCategories').selectedOptions).map(o=>o.value);const del=await window.supabaseClient.from('exam_category_map').delete().eq('exam_id',examId);if(del.error)return status('Exam saved, but category mapping update failed: '+del.error.message,true);if(selected.length){const ins=await window.supabaseClient.from('exam_category_map').insert(selected.map((category_id,i)=>({exam_id:examId,category_id,display_order:i})));if(ins.error)return status('Exam saved, but category mapping failed: '+ins.error.message,true);}resetExam();await load();status('Exam and category assignments saved.');}
+  async function saveSection(){if(!adminReady())return status('Admin session not verified. Please reopen Admin.',true);const id=$('vkGemSectionId').value;const exam_id=$('vkGemSectionExam').value;const name=$('vkGemSectionName').value.trim();const section_code=$('vkGemSectionCode').value.trim().toLowerCase().replace(/\s+/g,'_');if(!exam_id||!name||!section_code)return status('Select an exam and enter section name and code.',true);const minutes=$('vkGemSectionDuration').value;const row={exam_id,name,section_code,description:$('vkGemSectionDescription').value.trim()||null,default_duration_seconds:minutes?Number(minutes)*60:null,display_order:Number($('vkGemSectionOrder').value||0)};const q=id?window.supabaseClient.from('exam_sections').update(row).eq('id',id):window.supabaseClient.from('exam_sections').insert(row);const {error}=await q;if(error)return status('Section save failed: '+error.message,true);resetSection();await loadSections(exam_id);status('Exam section saved.');}
+  window.vkGemSaveCategory=saveCategory;window.vkGemSaveExam=saveExam;window.vkGemSaveSection=saveSection;window.vkGemResetCategory=resetCategory;window.vkGemResetExam=resetExam;window.vkGemResetSection=resetSection;
+  window.vkGemEditCategory=id=>{const c=categories.find(x=>x.id===id);if(!c)return;$('vkGemCategoryId').value=c.id;$('vkGemCategoryName').value=c.name||'';$('vkGemCategorySlug').value=c.slug||'';$('vkGemCategoryIcon').value=c.icon||'';$('vkGemCategoryDescription').value=c.description||'';$('vkGemCategoryOrder').value=c.display_order??0;$('vkGemCategoryName').scrollIntoView({behavior:'smooth',block:'center'});};
+  window.vkGemEditExam=async id=>{const e=exams.find(x=>x.id===id);if(!e)return;const {data,error}=await window.supabaseClient.from('exam_category_map').select('category_id').eq('exam_id',id);if(error)return status(error.message,true);$('vkGemExamId').value=e.id;$('vkGemExamName').value=e.name||'';$('vkGemExamSlug').value=e.slug||'';$('vkGemExamShort').value=e.short_name||'';$('vkGemExamDescription').value=e.description||'';$('vkGemExamFamily').value=e.exam_family||'';$('vkGemExamScope').value=e.country_scope||'worldwide';$('vkGemExamFeatured').checked=!!e.is_featured;$('vkGemExamOrder').value=e.display_order??0;fillCategoryOptions((data||[]).map(x=>x.category_id));$('vkGemExamName').scrollIntoView({behavior:'smooth',block:'center'});};
+  window.vkGemEditSection=id=>{const x=sections.find(v=>v.id===id);if(!x)return;$('vkGemSectionId').value=x.id;$('vkGemSectionExam').value=x.exam_id;$('vkGemSectionCode').value=x.section_code||'';$('vkGemSectionName').value=x.name||'';$('vkGemSectionDescription').value=x.description||'';$('vkGemSectionDuration').value=x.default_duration_seconds?Math.round(x.default_duration_seconds/60):'';$('vkGemSectionOrder').value=x.display_order??0;$('vkGemSectionName').scrollIntoView({behavior:'smooth',block:'center'});};
+  window.vkGemToggleCategory=async(id,active)=>{if(!adminReady())return;const {error}=await window.supabaseClient.from('exam_categories').update({is_active:active}).eq('id',id);if(error)return status(error.message,true);await load();};
+  window.vkGemToggleExam=async(id,active)=>{if(!adminReady())return;const {error}=await window.supabaseClient.from('exam_registry').update({is_active:active}).eq('id',id);if(error)return status(error.message,true);await load();};
+  window.vkGemToggleSection=async(id,active)=>{if(!adminReady())return;const {error}=await window.supabaseClient.from('exam_sections').update({is_active:active}).eq('id',id);if(error)return status(error.message,true);await loadSections($('vkGemSectionExam').value);};
+  document.addEventListener('DOMContentLoaded',()=>{$('vkGemSectionExam')?.addEventListener('change',e=>{resetSection();loadSections(e.target.value);});});
+  window.vkGemLoad=load;
+})();
+</script>
 
 </body>
 </html>
