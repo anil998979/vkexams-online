@@ -4791,88 +4791,74 @@ id="solutions">
       <p id="vkGemStatus" class="vk-management-status" role="status" aria-live="polite">Global exam management is ready.</p>
     </section>
 
-    <style id="vk-read-bulk-style">
-#vkIELTSReadingBuilder .vk-read-bulk{margin:18px 0;padding:16px;border:1px solid #c7d2fe;border-radius:14px;background:linear-gradient(135deg,#f8faff,#f3f0ff)}
-#vkIELTSReadingBuilder .vk-read-bulk summary{cursor:pointer;font-weight:900;color:#243b80;font-size:15px}
-#vkIELTSReadingBuilder .vk-read-bulk p{color:#52627d;font-size:13px;line-height:1.55;margin:9px 0}
-#vkIELTSReadingBuilder #vkReadBulkJson{width:100%;min-height:220px;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;tab-size:2}
-#vkIELTSReadingBuilder #vkReadBulkPreview{margin-top:10px;max-height:230px;overflow:auto}
+    <style id="vk-universal-exam-builder-style">
+#vkUniversalExamBuilder{box-sizing:border-box;width:100%;margin:20px 0;padding:clamp(16px,2vw,26px);border:1px solid #cbd8ff;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f5f7ff 100%);color:#172554}
+#vkUniversalExamBuilder *{box-sizing:border-box}
+#vkUniversalExamBuilder .vk-gem-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+#vkUniversalExamBuilder .vk-gem-card{min-width:0;padding:20px;border:1px solid #e1e8f4;border-radius:16px;background:#fff;box-shadow:0 7px 22px rgba(30,55,105,.05)}
+#vkUniversalExamBuilder .vk-gem-card h3{margin:0 0 14px;color:#263b78;font-size:17px}
+#vkUniversalExamBuilder label{display:block;margin:12px 0 6px;color:#34456b;font-size:13px;font-weight:800}
+#vkUniversalExamBuilder input:not([type=checkbox]),#vkUniversalExamBuilder select,#vkUniversalExamBuilder textarea{display:block;width:100%;max-width:100%;min-width:0;padding:10px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fbfdff;color:#172554;font:14px/1.5 inherit}
+#vkUniversalExamBuilder textarea{resize:vertical;min-height:84px}
+#vkUniversalExamBuilder .vk-gem-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#vkUniversalExamBuilder .vk-gem-actions{display:flex;flex-wrap:wrap;gap:9px;margin:15px 0 8px}
+#vkUniversalExamBuilder .vk-gem-actions button{min-height:40px;padding:9px 15px;border-radius:10px;font-weight:800}
+#vkUniversalExamBuilder .vk-gem-list{max-height:280px;overflow:auto;margin-top:12px;padding:12px;border:1px solid #e7ecf5;border-radius:11px;background:#f8faff;color:#52627f;font-size:13px;line-height:1.55}
+#vkUniversalExamBuilder .vk-ue-row{padding:9px 0;border-bottom:1px solid #e5eaf3}
+#vkUniversalExamBuilder .vk-ue-row:last-child{border-bottom:0}
+#vkUniversalExamBuilder .vk-management-status{margin:16px 0 0;padding:12px 14px;border:1px solid #e0e7f2;border-radius:11px;background:#f8faff;color:#52627f;font-size:13px}
+#vkUniversalExamBuilder .vk-ue-note{padding:12px 14px;margin:12px 0 18px;border:1px solid #c9d7ff;border-left:4px solid #5269dc;border-radius:11px;background:#eef2ff;color:#475569;font-size:13px;line-height:1.55}
+@media(max-width:850px){#vkUniversalExamBuilder .vk-gem-grid{grid-template-columns:1fr}}
+@media(max-width:560px){#vkUniversalExamBuilder{padding:14px}.vk-ue-two{grid-template-columns:1fr!important}}
 </style>
-<!-- IELTS READING BUILDER: isolated additive authoring module -->
-    <section id="vkIELTSReadingBuilder" class="vk-admin-panel" style="margin:20px 0;padding:22px;border:1px solid #cbd8ff;border-radius:18px;background:linear-gradient(135deg,#fff 0%,#f7f8ff 100%)">
-      <div class="vk-management-heading">
-        <div><span class="vk-management-kicker">GLOBAL EXAM ENGINE · PHASE 2</span><h2>📖 IELTS Reading Question Builder</h2>
-        <p>Create passage-based reading content and structured questions. Drafts stay private until reviewed and published.</p></div>
-        <span class="vk-management-icon purple">📚</span>
-      </div>
-      <div class="vk-gem-notice"><b>Safe authoring</b><span>This builder stores reading passages, questions and answer keys in separate new tables. It does not change legacy tests, MCQs, student attempts or results. Correct answers are kept in an admin-only table.</span></div>
-      <div class="vk-gem-grid">
-        <section class="vk-gem-card">
-          <h3>01 · Reading Passage</h3>
-          <label for="vkReadSection">IELTS Reading section</label>
-          <select id="vkReadSection"><option value="">Loading IELTS Reading section…</option></select>
-          <label for="vkReadTitle">Passage title</label>
-          <input id="vkReadTitle" maxlength="180" placeholder="e.g. The Development of Urban Gardens">
-          <label for="vkReadInstructions">Student instructions</label>
-          <textarea id="vkReadInstructions" rows="2" placeholder="Read the passage and answer Questions 1–13."></textarea>
-          <label for="vkReadText">Reading passage</label>
-          <textarea id="vkReadText" rows="13" placeholder="Paste or write the complete original reading passage here. Use original or properly licensed content."></textarea>
-          <div class="vk-gem-two">
-            <div><label for="vkReadOrder">Display order</label><input id="vkReadOrder" type="number" min="0" value="1"></div>
-            <div><label for="vkReadStatus">Publishing status</label><select id="vkReadStatus"><option value="draft">Draft (private)</option><option value="review">Ready for review</option></select></div>
-          </div>
-          <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkReadSavePassage()">Save Passage</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadResetPassage()">Clear</button></div>
-          <div id="vkReadPassageRows" class="vk-gem-list">Select an IELTS Reading section.</div>
-        </section>
-        <section class="vk-gem-card">
-          <h3>02 · Questions & Answer Key</h3>
-          <label for="vkReadPassageSelect">Select passage</label>
-          <select id="vkReadPassageSelect"><option value="">Select a saved passage</option></select>
-          <label for="vkReadQuestionNo">Question number</label>
-          <input id="vkReadQuestionNo" type="number" min="1" value="1">
-          <label for="vkReadQuestionType">Question type</label>
-          <select id="vkReadQuestionType">
-            <option value="multiple_choice_single">Multiple Choice – Single Answer</option>
-            <option value="multiple_choice_multiple">Multiple Choice – Multiple Answers</option>
-            <option value="true_false_not_given">True / False / Not Given</option>
-            <option value="yes_no_not_given">Yes / No / Not Given</option>
-            <option value="matching_headings">Matching Headings</option>
-            <option value="matching_information">Matching Information</option>
-            <option value="matching_features">Matching Features</option>
-            <option value="sentence_completion">Sentence Completion</option>
-            <option value="summary_completion">Summary Completion</option>
-            <option value="note_completion">Note Completion</option>
-            <option value="table_completion">Table Completion</option>
-            <option value="flow_chart_completion">Flow-chart Completion</option>
-            <option value="short_answer">Short Answer</option>
-          </select>
-          <label for="vkReadPrompt">Question prompt / task instruction</label>
-          <textarea id="vkReadPrompt" rows="3" placeholder="Enter the question or the shared instruction for this question group."></textarea>
-          <label for="vkReadPayload">Question content (JSON)</label>
-          <textarea id="vkReadPayload" rows="6" spellcheck="false" placeholder='{"options":[{"id":"A","text":"Option A"},{"id":"B","text":"Option B"}],"word_limit":2,"items":[{"id":"1","text":"Statement or blank"}]}'></textarea>
-          <small style="display:block;color:#64748b;margin:5px 0 12px">Use JSON to define options, matching lists, blanks or other type-specific content. The selected question type determines how the future student player interprets it.</small>
-          <div class="vk-gem-two">
-            <div><label for="vkReadMarks">Marks</label><input id="vkReadMarks" type="number" min="0.5" step="0.5" value="1"></div>
-            <div><label for="vkReadAnswer">Answer key (JSON)</label><input id="vkReadAnswer" placeholder='e.g. "B" or ["A","C"]'></div>
-          </div>
-          <label for="vkReadExplanation">Answer explanation (admin key)</label>
-          <textarea id="vkReadExplanation" rows="2" placeholder="Explain why the answer is correct."></textarea>
-          <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkReadSaveQuestion()">Save Question</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadResetQuestion()">Clear</button></div>
-          <details class="vk-read-bulk">
-            <summary>⚡ IELTS Reading Bulk Import — Save Questions Together</summary>
-            <p>Import structured IELTS Reading questions for the selected passage using JSON, CSV or Excel. Validate the complete batch before saving; answer keys remain private.</p>
-            <textarea id="vkReadBulkJson" rows="12" spellcheck="false" placeholder='[
-  {"question_number":1,"question_type":"multiple_choice_single","prompt":"Question text","question_payload":{"options":[{"id":"A","text":"Option A"},{"id":"B","text":"Option B"}]},"marks":1,"answer_key":"A","explanation":"Why A is correct"},
-  {"question_number":2,"question_type":"true_false_not_given","prompt":"Statement to assess","question_payload":{"items":[{"id":"1","text":"Statement"}]},"marks":1,"answer_key":"TRUE","explanation":"Evidence from the passage"}
-]'></textarea>
-            <div class="vk-gem-actions"><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkReadValidateBulk()">Validate & Preview</button><button type="button" class="vk-admin-btn" onclick="vkReadSaveBulk()">Save All Questions</button></div>
-            <div id="vkReadBulkPreview" class="vk-gem-list" aria-live="polite">No bulk questions validated yet.</div>
-          </details>
-          <div id="vkReadQuestionRows" class="vk-gem-list">Select a passage to view its questions.</div>
-        </section>
-      </div>
-      <p id="vkReadStatus" class="vk-management-status" role="status" aria-live="polite">Reading Builder is ready when its database migration has been applied.</p>
+<section id="vkUniversalExamBuilder" class="vk-admin-panel">
+  <div class="vk-management-heading">
+    <div><span class="vk-management-kicker">GLOBAL EXAM ENGINE · UNIVERSAL BUILDER</span><h2>🌍 Universal Exam Builder</h2>
+    <p>Manage question content for IELTS, PTE, TOEFL, GRE, GMAT, SAT and regional examinations from one workspace.</p></div>
+    <span class="vk-management-icon purple">🧩</span>
+  </div>
+  <div class="vk-ue-note"><b>Safe replacement:</b> This replaces the old IELTS-only authoring interface. Existing IELTS Reading records in <code>exam_reading_*</code> tables are not deleted or modified. New content is saved in the universal <code>global_exam_*</code> tables. Existing legacy Free/Paid MCQ tools remain unchanged. Existing IELTS records are not automatically migrated.</div>
+  <div class="vk-gem-grid">
+    <section class="vk-gem-card">
+      <h3>01 · Select Test Section & Add Stimulus</h3>
+      <label for="vkUESection">Test section (from existing test setup)</label>
+      <select id="vkUESection"><option value="">Loading test sections…</option></select>
+      <div class="vk-gem-actions"><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkUELoadSections()">Refresh sections</button></div>
+      <label for="vkUEStimulusType">Stimulus type</label>
+      <select id="vkUEStimulusType"><option value="reading_passage">Reading passage</option><option value="audio">Audio / Listening</option><option value="image">Image / Diagram</option><option value="chart_table">Chart / Table</option><option value="case_study">Case study</option><option value="shared_context">Shared question context</option><option value="other">Other</option></select>
+      <label for="vkUEStimulusTitle">Title</label><input id="vkUEStimulusTitle" maxlength="180" placeholder="Passage / audio / stimulus title">
+      <label for="vkUEStimulusInstructions">Student instructions</label><textarea id="vkUEStimulusInstructions" rows="2" placeholder="Instructions shown with this content"></textarea>
+      <label for="vkUEStimulusContent">Content (JSON)</label><textarea id="vkUEStimulusContent" rows="8" spellcheck="false" placeholder='{"text":"Paste original reading passage here"}'></textarea>
+      <div class="vk-gem-two"><div><label for="vkUEStimulusOrder">Display order</label><input id="vkUEStimulusOrder" type="number" min="0" value="1"></div><div><label for="vkUEStimulusStatus">Status</label><select id="vkUEStimulusStatus"><option value="draft">Draft (private)</option><option value="review">Ready for review</option><option value="published">Published</option></select></div></div>
+      <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkUESaveStimulus()">Save stimulus</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkUEResetStimulus()">Clear</button></div>
+      <div id="vkUEStimulusRows" class="vk-gem-list">Select a test section to view its content.</div>
     </section>
+    <section class="vk-gem-card">
+      <h3>02 · Universal Question Builder</h3>
+      <label for="vkUEQuestionStimulus">Attach stimulus (optional)</label><select id="vkUEQuestionStimulus"><option value="">No shared stimulus</option></select>
+      <div class="vk-gem-two"><div><label for="vkUEQuestionNo">Question number</label><input id="vkUEQuestionNo" type="number" min="1" value="1"></div><div><label for="vkUEQuestionType">Question type</label><select id="vkUEQuestionType">
+        <option value="mcq_single">MCQ · Single answer</option><option value="mcq_multiple">MCQ · Multiple answers</option><option value="true_false_not_given">True / False / Not Given</option><option value="yes_no_not_given">Yes / No / Not Given</option><option value="matching">Matching</option><option value="matching_headings">Matching headings</option><option value="fill_blank">Fill in the blanks</option><option value="sentence_completion">Sentence completion</option><option value="summary_completion">Summary completion</option><option value="table_completion">Table completion</option><option value="ordering">Ordering / Sequencing</option><option value="drag_drop">Drag and drop</option><option value="short_answer">Short answer</option><option value="numeric">Numeric response</option><option value="essay">Essay / Writing response</option><option value="speaking_response">Speaking response</option><option value="audio_response">Audio-based response</option><option value="custom">Custom JSON question</option>
+      </select></div></div>
+      <label for="vkUEPrompt">Question prompt / task instruction</label><textarea id="vkUEPrompt" rows="3" placeholder="Enter the question or task instructions"></textarea>
+      <label for="vkUEPayload">Question content (JSON)</label><textarea id="vkUEPayload" rows="7" spellcheck="false" placeholder='{"options":[{"id":"A","text":"Option A"},{"id":"B","text":"Option B"}],"word_limit":2}'></textarea>
+      <div class="vk-gem-two"><div><label for="vkUEMarks">Marks</label><input id="vkUEMarks" type="number" min="0.01" step="0.25" value="1"></div><div><label for="vkUENegative">Negative marks</label><input id="vkUENegative" type="number" min="0" step="0.01" value="0"></div></div><label for="vkUEQuestionStatus">Question status</label><select id="vkUEQuestionStatus"><option value="draft">Draft (private)</option><option value="review">Ready for review</option><option value="published">Published</option></select>
+      <label for="vkUEAnswer">Answer key (JSON · admin only)</label><textarea id="vkUEAnswer" rows="3" spellcheck="false" placeholder='"B" or ["A","C"] or {"accepted":["answer"]}'></textarea>
+      <label for="vkUEExplanation">Answer explanation (admin only)</label><textarea id="vkUEExplanation" rows="2" placeholder="Explanation for review and feedback"></textarea>
+      <div class="vk-gem-actions"><button type="button" class="vk-admin-btn" onclick="vkUESaveQuestion()">Save question</button><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkUEResetQuestion()">Clear</button></div>
+      <div id="vkUEQuestionRows" class="vk-gem-list">Select a test section to view its questions.</div>
+    </section>
+  </div>
+  <section class="vk-gem-card" style="margin-top:18px">
+    <h3>03 · Universal Bulk Import</h3>
+    <p style="color:#64748b;font-size:13px;line-height:1.55">Paste a JSON array. Each item can include question fields and a private answer key. Validate the entire batch before saving.</p>
+    <label for="vkUEBulkJson">Question batch (JSON)</label><textarea id="vkUEBulkJson" rows="12" spellcheck="false" placeholder='[
+  {"question_number":1,"question_type":"mcq_single","prompt":"Question text","question_payload":{"options":[{"id":"A","text":"Option A"},{"id":"B","text":"Option B"}]},"marks":1,"negative_marks":0,"answer_key":"A","explanation":"Answer rationale"}
+]'></textarea>
+    <div class="vk-gem-actions"><button type="button" class="vk-admin-btn vk-admin-btn-secondary" onclick="vkUEValidateBulk()">Validate & Preview</button><button type="button" class="vk-admin-btn" onclick="vkUESaveBulk()">Save all questions</button></div>
+    <div id="vkUEBulkPreview" class="vk-gem-list" aria-live="polite">No bulk questions validated yet.</div>
+  </section>
+  <p id="vkUEStatus" class="vk-management-status" role="status" aria-live="polite">Universal Builder is ready. Select a test section to begin.</p>
+</section>
 
     <!-- CUSTOM PAID TEST PACKAGES -->
     <section id="vkCustomPackageManager" class="vk-custom-package-panel">
@@ -5031,7 +5017,7 @@ id="solutions">
       <div class="vk-admin-qtop">
         <div>
           <h2>Bulk Upload – Existing Free & Paid MCQ Tests</h2>
-          <p class="vk-admin-hint">For existing APPSC, Endowment Officer, High Court and other legacy MCQ tests. IELTS Reading structured questions are managed in the IELTS Reading Builder above.</p>
+          <p class="vk-admin-hint">For existing APPSC, Endowment Officer, High Court and other legacy MCQ tests. Structured global exam questions are managed in the Universal Exam Builder above.</p>
         </div>
         <span class="badge">Bulk Import</span>
       </div>
@@ -19976,199 +19962,32 @@ window.vkIpStartTest = async function(id) {
 <!-- APPSC Topic Wise Test Series module permanently retired. -->
 
 <script>
-/* IELTS Reading Builder — isolated admin authoring; no legacy test writes. */
+/* Universal Exam Builder: writes only to global_exam_* tables. */
 (function(){
-  const $ = id => document.getElementById(id);
-  let readSections=[], readPassages=[], readQuestions=[];
-  const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  function readStatus(msg,isError=false){const el=$('vkReadStatus');if(el){el.textContent=msg;el.style.color=isError?'#b42318':'#475569';}}
-  function readClient(){return window.supabaseClient || (typeof supabaseClient!=='undefined'?supabaseClient:null);}
-  async function readAdmin(){
-    // Do not rely on the cached vkAdminAuthorized flag: it can still be false
-    // immediately after Supabase restores a valid login session.
-    let sb=readClient();
-    for(let i=0;!sb&&i<20;i++){
-      await new Promise(resolve=>setTimeout(resolve,250));
-      sb=readClient();
-    }
-    if(!sb||!sb.auth||typeof sb.auth.getSession!=='function') return false;
-    try{
-      let sessionResult=await sb.auth.getSession();
-      let session=sessionResult&&sessionResult.data&&sessionResult.data.session;
-      for(let i=0;(!session||!session.user)&&i<12;i++){
-        await new Promise(resolve=>setTimeout(resolve,250));
-        sessionResult=await sb.auth.getSession();
-        session=sessionResult&&sessionResult.data&&sessionResult.data.session;
-      }
-      if(!session||!session.user||session.user.is_anonymous) return false;
-      const check=await sb.rpc('vk_is_exam_admin');
-      const allowed=!check.error&&check.data===true;
-      if(typeof vkAdminAuthorized!=='undefined') vkAdminAuthorized=allowed;
-      return allowed;
-    }catch(e){
-      console.warn('IELTS Reading admin verification failed:',e);
-      return false;
-    }
-  }
-  async function readLoadSections(){
-    const sel=$('vkReadSection'); if(!sel)return;
-    const previousSectionId=sel.value;
-    const previousPassageId=$('vkReadPassageSelect')?.value||'';
-    if(!await readAdmin()){sel.innerHTML='<option value="">Admin session not verified</option>';readStatus('Please reopen Admin after login.',true);return;}
-    try{
-      const sb=readClient();
-      const {data,error}=await sb.from('exam_sections').select('id,exam_id,name,section_code').eq('section_code','reading').eq('is_active',true).order('created_at');
-      if(error)throw error;
-      readSections=data||[];
-      let examMap={};
-      if(readSections.length){const ids=[...new Set(readSections.map(x=>x.exam_id))];const er=await sb.from('exam_registry').select('id,name').in('id',ids);if(er.error)throw er.error;(er.data||[]).forEach(x=>examMap[x.id]=x.name);}
-      sel.innerHTML='<option value="">Select IELTS Reading section</option>'+readSections.map(x=>`<option value="${x.id}">${esc(examMap[x.exam_id]||'Exam')} – ${esc(x.name)}</option>`).join('');
-      if(readSections.some(x=>x.id===previousSectionId)) sel.value=previousSectionId;
-      else if(readSections.length===1) sel.value=readSections[0].id;
-      await readLoadPassages(previousPassageId);
-      readStatus(readSections.length?'IELTS Reading section loaded.':'No active Reading section found. Create an exam Reading section first.');
-    }catch(e){sel.innerHTML='<option value="">Could not load Reading section</option>';readStatus('Section load failed: '+(e.message||e),true);}
-  }
-  async function readLoadPassages(preferredPassageId=''){
-    const sectionId=$('vkReadSection')?.value, host=$('vkReadPassageRows'), ps=$('vkReadPassageSelect');
-    if(!host||!ps)return;
-    const previousPassageId=preferredPassageId||ps.value||'';
-    if(!sectionId){host.textContent='Select an IELTS Reading section.';ps.innerHTML='<option value="">Select a saved passage</option>';const qhost=$('vkReadQuestionRows');if(qhost)qhost.textContent='Select a passage to view its questions.';return;}
-    try{
-      const {data,error}=await readClient().from('exam_reading_passages').select('id,title,status,display_order,exam_section_id').eq('exam_section_id',sectionId).order('display_order');
-      if(error)throw error;
-      readPassages=data||[];
-      ps.innerHTML='<option value="">Select a saved passage</option>'+readPassages.map(p=>`<option value="${p.id}">${esc(p.title)} · ${esc(p.status)}</option>`).join('');
-      host.innerHTML=readPassages.length?readPassages.map(p=>`<div class="vk-gem-row"><div><strong>${esc(p.title)}</strong><small>${esc(p.status)} · Order ${p.display_order}</small></div></div>`).join(''):'<p>No passages created yet.</p>';
-      const stillExists=readPassages.some(p=>p.id===previousPassageId);
-      if(stillExists){
-        ps.value=previousPassageId;
-        await readLoadQuestions(previousPassageId);
-      }else{
-        ps.value='';
-        const qhost=$('vkReadQuestionRows');if(qhost)qhost.textContent='Select a passage to view its questions.';
-        readQuestions=[];
-      }
-    }catch(e){host.textContent='Passage load failed: '+(e.message||e);readStatus('Passage load failed: '+(e.message||e),true);}
-  }
-  async function readLoadQuestions(passageId){
-    const host=$('vkReadQuestionRows');if(!host)return;
-    if(!passageId){host.textContent='Select a passage to view its questions.';readQuestions=[];return;}
-    host.textContent='Loading saved questions…';
-    try{
-      const {data,error}=await readClient().from('exam_reading_questions').select('id,question_number,question_type,prompt,marks,display_order').eq('passage_id',passageId).order('display_order');
-      if(error)throw error;
-      // Ignore an older request if the admin selected a different passage while this one was loading.
-      if($('vkReadPassageSelect')?.value!==passageId)return;
-      readQuestions=data||[];
-      host.innerHTML=readQuestions.length?readQuestions.map(q=>`<div class="vk-gem-row"><div><strong>Q${q.question_number} · ${esc(q.question_type.replaceAll('_',' '))}</strong><small>${esc(q.prompt)} · ${q.marks} mark(s)</small></div></div>`).join(''):'<p>No questions added to this passage yet.</p>';
-    }catch(e){host.textContent='Question load failed: '+(e.message||e);readStatus('Question load failed: '+(e.message||e),true);}
-  }
-  function readResetPassage(){ $('vkReadTitle').value='';$('vkReadInstructions').value='';$('vkReadText').value='';$('vkReadOrder').value='1';$('vkReadStatus').value='draft';}
-  function readResetQuestion(){ $('vkReadQuestionNo').value=String(readQuestions.length+1);$('vkReadQuestionType').value='multiple_choice_single';$('vkReadPrompt').value='';$('vkReadPayload').value='';$('vkReadMarks').value='1';$('vkReadAnswer').value='';$('vkReadExplanation').value='';}
-  async function readSavePassage(){
-    if(!await readAdmin())return readStatus('Admin access could not be verified. Please sign in with the authorized admin account and retry.',true);
-    const exam_section_id=$('vkReadSection').value,title=$('vkReadTitle').value.trim(),passage_text=$('vkReadText').value.trim();
-    if(!exam_section_id||!title||!passage_text)return readStatus('Select a Reading section and enter passage title and text.',true);
-    const statusValue=$('vkReadStatus').value;
-    const row={exam_section_id,title,instructions:$('vkReadInstructions').value.trim()||null,passage_text,display_order:Number($('vkReadOrder').value||1),status:statusValue};
-    const {error}=await readClient().from('exam_reading_passages').insert(row);
-    if(error)return readStatus('Passage save failed: '+error.message,true);
-    readResetPassage();await readLoadPassages();readStatus('Passage saved as '+statusValue+'.');
-  }
-  function readParseBulk(){
-    const passageId=$('vkReadPassageSelect')?.value;
-    if(!passageId)throw new Error('Select a saved passage first.');
-    let items;try{items=JSON.parse($('vkReadBulkJson').value||'');}catch(e){throw new Error('Bulk JSON is invalid: '+e.message);}
-    if(!Array.isArray(items)||!items.length)throw new Error('Enter a JSON array with at least one question.');
-    const seen=new Set();
-    const rows=items.map((q,i)=>{
-      const n=Number(q.question_number),marks=Number(q.marks??1);
-      if(!Number.isInteger(n)||n<1)throw new Error(`Item ${i+1}: question_number must be a positive integer.`);
-      if(seen.has(n))throw new Error(`Duplicate question number ${n} in this batch.`);seen.add(n);
-      if(!String(q.prompt||'').trim())throw new Error(`Item ${i+1}: prompt is required.`);
-      if(!q.question_type)throw new Error(`Item ${i+1}: question_type is required.`);
-      if(!Number.isFinite(marks)||marks<=0)throw new Error(`Item ${i+1}: marks must be positive.`);
-      if(!Object.prototype.hasOwnProperty.call(q,'answer_key'))throw new Error(`Item ${i+1}: answer_key is required.`);
-      return {question:{passage_id:passageId,question_number:n,question_type:String(q.question_type),prompt:String(q.prompt).trim(),question_payload:q.question_payload??{},marks,display_order:Number(q.display_order??n),is_active:true},key:{answer_key:q.answer_key,explanation:String(q.explanation||'').trim()||null}};
-    }).sort((a,b)=>a.question.question_number-b.question.question_number);
-    return rows;
-  }
-  window.vkReadValidateBulk=function(){
-    try{const rows=readParseBulk();$('vkReadBulkPreview').innerHTML=`<strong>${rows.length} questions validated.</strong>`+rows.map(x=>`<div class="vk-gem-row"><div><strong>Q${x.question.question_number} · ${esc(x.question.question_type.replaceAll('_',' '))}</strong><small>${esc(x.question.prompt)} · ${x.question.marks} mark(s)</small></div></div>`).join('');readStatus('Bulk validation successful. Review the preview, then click Save All Questions.');return true;}catch(e){$('vkReadBulkPreview').textContent=e.message;readStatus(e.message,true);return false;}
-  };
-  window.vkReadSaveBulk=async function(){
-    if(!await readAdmin())return readStatus('Admin access could not be verified. Please sign in with the authorized admin account and retry.',true);
-    let rows;try{rows=readParseBulk();}catch(e){$('vkReadBulkPreview').textContent=e.message;return readStatus(e.message,true);}
-    const passageId=$('vkReadPassageSelect').value;
-    const existing=readQuestions.map(q=>Number(q.question_number));
-    const duplicates=rows.map(x=>x.question.question_number).filter(n=>existing.includes(n));
-    if(duplicates.length)return readStatus('These question numbers already exist for this passage: '+duplicates.join(', ')+'. Change the numbers or edit existing questions first.',true);
-    const btn=document.querySelector('#vkIELTSReadingBuilder button[onclick="vkReadSaveBulk()"]');if(btn){btn.disabled=true;btn.textContent='Saving questions…';}
-    try{
-      const sb=readClient();
-      const inserted=await sb.from('exam_reading_questions').insert(rows.map(x=>x.question)).select('id,question_number');
-      if(inserted.error)throw inserted.error;
-      const keyRows=(inserted.data||[]).map(q=>{const source=rows.find(x=>x.question.question_number===q.question_number);return {question_id:q.id,answer_key:source.key.answer_key,explanation:source.key.explanation};});
-      const keys=await sb.from('exam_reading_answer_keys').insert(keyRows);
-      if(keys.error){
-        const ids=(inserted.data||[]).map(q=>q.id);
-        await sb.from('exam_reading_questions').delete().in('id',ids);
-        throw new Error('Answer keys could not be saved; the newly inserted questions were rolled back. '+keys.error.message);
-      }
-      $('vkReadBulkJson').value='';$('vkReadBulkPreview').textContent='';
-      await readLoadQuestions(passageId);readStatus(`${keyRows.length} questions and private answer keys saved successfully.`);
-    }catch(e){readStatus('Bulk save failed: '+(e.message||e),true);}finally{if(btn){btn.disabled=false;btn.textContent='Save All Questions';}}
-  };
-  async function readSaveQuestion(){
-    if(!await readAdmin())return readStatus('Admin access could not be verified. Please sign in with the authorized admin account and retry.',true);
-    const passage_id=$('vkReadPassageSelect').value,prompt=$('vkReadPrompt').value.trim();
-    if(!passage_id||!prompt)return readStatus('Select a saved passage and enter the question prompt.',true);
-    let question_payload={};let answer_key;
-    try{question_payload=$('vkReadPayload').value.trim()?JSON.parse($('vkReadPayload').value):{};}catch(e){return readStatus('Question content is not valid JSON: '+e.message,true);}
-    try{answer_key=$('vkReadAnswer').value.trim()?JSON.parse($('vkReadAnswer').value):null;}catch(e){return readStatus('Answer key is not valid JSON. Example: "B" or ["A","C"].',true);}
-    if(answer_key===null)return readStatus('Enter the answer key. It will be saved in the admin-only table.',true);
-    const question_number=Number($('vkReadQuestionNo').value||0),marks=Number($('vkReadMarks').value||1);
-    if(question_number<1||marks<=0)return readStatus('Question number must be 1 or higher and marks must be positive.',true);
-    const row={passage_id,question_number,question_type:$('vkReadQuestionType').value,prompt,question_payload,marks,display_order:question_number,is_active:true};
-    const {data,error}=await readClient().from('exam_reading_questions').insert(row).select('id').single();
-    if(error)return readStatus('Question save failed: '+error.message,true);
-    const key={question_id:data.id,answer_key,explanation:$('vkReadExplanation').value.trim()||null};
-    const kr=await readClient().from('exam_reading_answer_keys').insert(key);
-    if(kr.error)return readStatus('Question saved, but answer key save failed: '+kr.error.message+'. Do not publish this question yet.',true);
-    await readLoadQuestions(passage_id);readResetQuestion();readStatus('Question and private answer key saved.');
-  }
-  window.vkReadSavePassage=readSavePassage;window.vkReadSaveQuestion=readSaveQuestion;
-  window.vkReadResetPassage=readResetPassage;window.vkReadResetQuestion=readResetQuestion;
-  $('vkReadSection')?.addEventListener('change',()=>{const ps=$('vkReadPassageSelect');if(ps)ps.value='';readLoadPassages('');});
-  $('vkReadPassageSelect')?.addEventListener('change',e=>readLoadQuestions(e.target.value));
-  document.addEventListener('DOMContentLoaded',()=>{const p=$('vkAdminMockBuilder');if(p&&!p.hidden&&getComputedStyle(p).display!=='none')setTimeout(readLoadSections,0);});
-  const oldGemLoad=window.vkGemLoad;
-  window.vkGemLoad=async function(){
-    if(typeof oldGemLoad==='function') await oldGemLoad();
-    await readLoadSections();
-  };
-  // Re-check after Supabase restores a session or an admin signs in.
-  function attachReadingAuthListener(){
-    const sb=readClient();
-    if(!sb||!sb.auth||typeof sb.auth.onAuthStateChange!=='function'||window.__vkReadingAuthListener) return;
-    window.__vkReadingAuthListener=true;
-    sb.auth.onAuthStateChange((event,session)=>{
-      if(session&&session.user&&!session.user.is_anonymous){
-        setTimeout(()=>readLoadSections(),300);
-      }else{
-        const sel=$('vkReadSection');
-        if(sel) sel.innerHTML='<option value="">Sign in as an authorized admin</option>';
-      }
-    });
-  }
-  let authAttempts=0;
-  const authTimer=setInterval(()=>{
-    authAttempts++;
-    attachReadingAuthListener();
-    if(window.__vkReadingAuthListener||authAttempts>=40) clearInterval(authTimer);
-  },500);
-  window.addEventListener('pageshow',()=>setTimeout(()=>readLoadSections(),350));
+  const $=id=>document.getElementById(id);
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let ueStimuli=[],ueQuestions=[];
+  const client=()=>window.supabaseClient||(typeof supabaseClient!=='undefined'?supabaseClient:null);
+  function status(msg,bad=false){const el=$('vkUEStatus');if(el){el.textContent=msg;el.style.color=bad?'#b42318':'#475569';}}
+  async function isAdmin(){let sb=client();for(let i=0;!sb&&i<20;i++){await new Promise(r=>setTimeout(r,250));sb=client();}if(!sb?.auth?.getSession)return false;try{let x=await sb.auth.getSession(),session=x?.data?.session;for(let i=0;!session&&i<12;i++){await new Promise(r=>setTimeout(r,250));x=await sb.auth.getSession();session=x?.data?.session;}if(!session?.user||session.user.is_anonymous)return false;const check=await sb.rpc('vk_is_exam_admin');const ok=!check.error&&check.data===true;if(typeof vkAdminAuthorized!=='undefined')vkAdminAuthorized=ok;return ok;}catch(e){console.warn('Universal Builder admin check failed',e);return false;}}
+  function sectionId(){return $('vkUESection')?.value||'';}
+  async function loadSections(){const sel=$('vkUESection');if(!sel)return;if(!await isAdmin()){sel.innerHTML='<option value="">Authorized admin login required</option>';status('Admin access could not be verified. Sign in with the authorized admin account.',true);return;}const sb=client(),previous=sel.value;try{const {data,error}=await sb.from('test_sections').select('id,section_code,name,test_id').order('created_at',{ascending:false});if(error)throw error;const rows=data||[];sel.innerHTML='<option value="">Select a test section</option>'+rows.map(x=>`<option value="${x.id}">${esc(x.name||x.section_code)} · ${esc(x.section_code)} · Test ${esc(x.test_id)}</option>`).join('');if(rows.some(x=>x.id===previous))sel.value=previous;else if(rows.length===1)sel.value=rows[0].id;if(sel.value)await loadContent();else status(rows.length?'Select a test section to manage its content.':'No test sections found. Create a test and its sections first.',!rows.length);}catch(e){sel.innerHTML='<option value="">Could not load test sections</option>';status('Test sections could not be loaded: '+e.message,true);}}
+  async function loadContent(){const sid=sectionId();if(!sid)return;const sb=client();try{const [a,b]=await Promise.all([sb.from('global_exam_stimuli').select('id,stimulus_type,title,status,display_order').eq('test_section_id',sid).order('display_order'),sb.from('global_exam_questions').select('id,question_number,question_type,prompt,marks,negative_marks,status,display_order,stimulus_id').eq('test_section_id',sid).order('display_order')]);if(a.error)throw a.error;if(b.error)throw b.error;ueStimuli=a.data||[];ueQuestions=b.data||[];const ss=$('vkUEStimulusRows'),qs=$('vkUEQuestionRows'),stimSel=$('vkUEQuestionStimulus');if(ss)ss.innerHTML=ueStimuli.length?ueStimuli.map(x=>`<div class="vk-ue-row"><b>${esc(x.title||x.stimulus_type)}</b><br><small>${esc(x.stimulus_type)} · ${esc(x.status)} · Order ${x.display_order}</small></div>`).join(''):'No stimuli saved for this section yet.';if(stimSel)stimSel.innerHTML='<option value="">No shared stimulus</option>'+ueStimuli.map(x=>`<option value="${x.id}">${esc(x.title||x.stimulus_type)} · ${esc(x.status)}</option>`).join('');if(qs)qs.innerHTML=ueQuestions.length?ueQuestions.map(x=>`<div class="vk-ue-row"><b>Q${x.question_number} · ${esc(x.question_type)}</b><br><small>${esc(x.prompt)} · ${x.marks} mark(s) · ${esc(x.status)}</small></div>`).join(''):'No questions saved for this section yet.';$('vkUEQuestionNo').value=String(Math.max(0,...ueQuestions.map(x=>Number(x.question_number)||0))+1);}catch(e){status('Content load failed: '+e.message,true);}}
+  function resetStimulus(){$('vkUEStimulusTitle').value='';$('vkUEStimulusInstructions').value='';$('vkUEStimulusContent').value='';$('vkUEStimulusOrder').value='1';$('vkUEStimulusStatus').value='draft';}
+  function resetQuestion(){$('vkUEQuestionNo').value=String(Math.max(0,...ueQuestions.map(x=>Number(x.question_number)||0))+1);$('vkUEQuestionType').value='mcq_single';$('vkUEPrompt').value='';$('vkUEPayload').value='';$('vkUEMarks').value='1';$('vkUENegative').value='0';$('vkUEAnswer').value='';$('vkUEExplanation').value='';$('vkUEQuestionStatus').value='draft';}
+  async function saveStimulus(){if(!await isAdmin())return status('Admin access required.',true);const sid=sectionId(),title=$('vkUEStimulusTitle').value.trim();if(!sid||!title)return status('Select a test section and enter a stimulus title.',true);let content;try{content=JSON.parse($('vkUEStimulusContent').value||'{}');}catch(e){return status('Stimulus content must be valid JSON: '+e.message,true);}const row={test_section_id:sid,stimulus_type:$('vkUEStimulusType').value,title,instructions:$('vkUEStimulusInstructions').value.trim()||null,content,display_order:Number($('vkUEStimulusOrder').value||0),status:$('vkUEStimulusStatus').value,is_active:true};const {error}=await client().from('global_exam_stimuli').insert(row);if(error)return status('Stimulus save failed: '+error.message,true);resetStimulus();await loadContent();status('Stimulus saved successfully.');}
+  function parseQuestion(q,i,sid){const n=Number(q.question_number),marks=Number(q.marks??1),negative=Number(q.negative_marks??0);if(!Number.isInteger(n)||n<1)throw new Error(`Item ${i+1}: question_number must be a positive integer.`);if(!String(q.question_type||'').trim())throw new Error(`Item ${i+1}: question_type is required.`);if(!String(q.prompt||'').trim())throw new Error(`Item ${i+1}: prompt is required.`);if(!Number.isFinite(marks)||marks<=0||!Number.isFinite(negative)||negative<0)throw new Error(`Item ${i+1}: marks or negative_marks is invalid.`);if(!Object.prototype.hasOwnProperty.call(q,'answer_key'))throw new Error(`Item ${i+1}: answer_key is required.`);return {question:{test_section_id:sid,stimulus_id:q.stimulus_id||null,question_number:n,question_type:String(q.question_type),prompt:String(q.prompt).trim(),question_payload:q.question_payload??{},marks,negative_marks:negative,display_order:Number(q.display_order??n),status:q.status||'draft',is_active:true},key:{answer_key:q.answer_key,scoring_config:q.scoring_config??{},explanation:String(q.explanation||'').trim()||null}};}
+  async function saveQuestion(){if(!await isAdmin())return status('Admin access required.',true);const sid=sectionId();if(!sid)return status('Select a test section first.',true);let payload,key;try{payload=JSON.parse($('vkUEPayload').value||'{}');key=JSON.parse($('vkUEAnswer').value||'null');}catch(e){return status('Question content and answer key must be valid JSON: '+e.message,true);}try{const item=parseQuestion({question_number:$('vkUEQuestionNo').value,question_type:$('vkUEQuestionType').value,prompt:$('vkUEPrompt').value,question_payload:payload,marks:$('vkUEMarks').value,negative_marks:$('vkUENegative').value,answer_key:key,explanation:$('vkUEExplanation').value,stimulus_id:$('vkUEQuestionStimulus').value,status:$('vkUEQuestionStatus').value},0,sid);const {data,error}=await client().from('global_exam_questions').insert(item.question).select('id').single();if(error)throw error;const kr=await client().from('global_exam_answer_keys').insert({question_id:data.id,...item.key});if(kr.error){await client().from('global_exam_questions').delete().eq('id',data.id);throw new Error('Question insert rolled back because answer key save failed: '+kr.error.message);}await loadContent();resetQuestion();status('Question and private answer key saved.');}catch(e){status('Question save failed: '+e.message,true);}}
+  function parseBulk(){const sid=sectionId();if(!sid)throw new Error('Select a test section first.');let items;try{items=JSON.parse($('vkUEBulkJson').value||'');}catch(e){throw new Error('Bulk JSON is invalid: '+e.message);}if(!Array.isArray(items)||!items.length)throw new Error('Enter a JSON array containing at least one question.');const seen=new Set();return items.map((q,i)=>{const x=parseQuestion(q,i,sid);if(seen.has(x.question.question_number))throw new Error('Duplicate question number '+x.question.question_number+' in this batch.');seen.add(x.question.question_number);return x;}).sort((a,b)=>a.question.question_number-b.question.question_number);}
+  window.vkUEValidateBulk=()=>{try{const rows=parseBulk();$('vkUEBulkPreview').innerHTML=`<b>${rows.length} questions validated.</b>`+rows.map(x=>`<div class="vk-ue-row">Q${x.question.question_number} · ${esc(x.question.question_type)} · ${esc(x.question.prompt)}</div>`).join('');status('Bulk validation successful. Review the preview, then save.');return true;}catch(e){$('vkUEBulkPreview').textContent=e.message;status(e.message,true);return false;}};
+  window.vkUESaveBulk=async()=>{if(!await isAdmin())return status('Admin access required.',true);let rows;try{rows=parseBulk();}catch(e){$('vkUEBulkPreview').textContent=e.message;return status(e.message,true);}const existing=new Set(ueQuestions.map(x=>Number(x.question_number)));const dup=rows.map(x=>x.question.question_number).filter(n=>existing.has(n));if(dup.length)return status('Question numbers already exist in this section: '+dup.join(', '),true);const btn=document.querySelector('#vkUniversalExamBuilder button[onclick="vkUESaveBulk()"]');if(btn){btn.disabled=true;btn.textContent='Saving…';}const sb=client();let ids=[];try{const ins=await sb.from('global_exam_questions').insert(rows.map(x=>x.question)).select('id,question_number');if(ins.error)throw ins.error;ids=(ins.data||[]).map(x=>x.id);const keys=(ins.data||[]).map(q=>{const src=rows.find(x=>x.question.question_number===q.question_number);return {question_id:q.id,...src.key};});const kr=await sb.from('global_exam_answer_keys').insert(keys);if(kr.error){if(ids.length)await sb.from('global_exam_questions').delete().in('id',ids);throw new Error('New questions were rolled back because answer keys failed: '+kr.error.message);} $('vkUEBulkJson').value='';$('vkUEBulkPreview').textContent='';await loadContent();status(`${keys.length} questions and private answer keys saved successfully.`);}catch(e){status('Bulk save failed: '+e.message,true);}finally{if(btn){btn.disabled=false;btn.textContent='Save all questions';}}};
+  window.vkUELoadSections=loadSections;window.vkUESaveStimulus=saveStimulus;window.vkUESaveQuestion=saveQuestion;window.vkUEResetStimulus=resetStimulus;window.vkUEResetQuestion=resetQuestion;
+  $('vkUESection')?.addEventListener('change',loadContent);
+  const oldLoad=window.vkGemLoad;window.vkGemLoad=async function(){if(typeof oldLoad==='function')await oldLoad();await loadSections();};
+  function attachAuth(){const sb=client();if(!sb?.auth?.onAuthStateChange||window.__vkUniversalBuilderAuth)return;window.__vkUniversalBuilderAuth=true;sb.auth.onAuthStateChange((event,session)=>{if(session?.user&&!session.user.is_anonymous)setTimeout(loadSections,250);else{$('vkUESection').innerHTML='<option value="">Authorized admin login required</option>';}});}
+  let tries=0;const timer=setInterval(()=>{tries++;attachAuth();if(window.__vkUniversalBuilderAuth||tries>40)clearInterval(timer);},500);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(loadSections,300),{once:true});else setTimeout(loadSections,300);
+  window.addEventListener('pageshow',()=>setTimeout(loadSections,350));
 })();
 </script>
 </body> on EVERY public page.
@@ -20332,7 +20151,7 @@ window.vkIpStartTest = async function(id) {
 
 <style id="vk-ielts-reading-builder-polish">
 /* IELTS Reading Builder — clean, aligned admin workspace */
-#vkIELTSReadingBuilder{
+#vkUniversalExamBuilder{
   box-sizing:border-box!important;width:100%!important;max-width:100%!important;
   margin:24px 0!important;padding:clamp(18px,2.2vw,30px)!important;
   border:1px solid #d8e2f2!important;border-radius:22px!important;
@@ -20340,122 +20159,122 @@ window.vkIpStartTest = async function(id) {
   box-shadow:0 14px 38px rgba(31,57,112,.08)!important;
   color:#172554;
 }
-#vkIELTSReadingBuilder *{box-sizing:border-box}
-#vkIELTSReadingBuilder .vk-management-heading{
+#vkUniversalExamBuilder *{box-sizing:border-box}
+#vkUniversalExamBuilder .vk-management-heading{
   display:flex;align-items:center;justify-content:space-between;gap:18px;
   padding:0 0 18px;margin:0 0 18px;border-bottom:1px solid #e0e8f5;
 }
-#vkIELTSReadingBuilder .vk-management-kicker{
+#vkUniversalExamBuilder .vk-management-kicker{
   display:inline-flex;align-items:center;padding:6px 10px;border-radius:999px;
   background:#e8edff;color:#4054b5;font-size:11px;font-weight:900;letter-spacing:.09em;
 }
-#vkIELTSReadingBuilder .vk-management-heading h2{
+#vkUniversalExamBuilder .vk-management-heading h2{
   margin:10px 0 6px!important;color:#172554;font-size:clamp(21px,2.2vw,28px);
   line-height:1.25;font-weight:900;
 }
-#vkIELTSReadingBuilder .vk-management-heading p{
+#vkUniversalExamBuilder .vk-management-heading p{
   margin:0!important;color:#64748b;font-size:14px;line-height:1.6;
 }
-#vkIELTSReadingBuilder .vk-management-icon{flex:0 0 auto}
-#vkIELTSReadingBuilder .vk-gem-notice{
+#vkUniversalExamBuilder .vk-management-icon{flex:0 0 auto}
+#vkUniversalExamBuilder .vk-gem-notice{
   display:flex;align-items:flex-start;gap:10px;padding:13px 15px;margin:0 0 20px;
   border:1px solid #c9d7ff;border-left:4px solid #5269dc;border-radius:12px;
   background:#eef2ff;color:#475569;font-size:13px;line-height:1.55;
 }
-#vkIELTSReadingBuilder .vk-gem-notice b{white-space:nowrap;color:#3347a7}
-#vkIELTSReadingBuilder .vk-gem-grid{
+#vkUniversalExamBuilder .vk-gem-notice b{white-space:nowrap;color:#3347a7}
+#vkUniversalExamBuilder .vk-gem-grid{
   display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
   align-items:start;gap:20px!important;
 }
-#vkIELTSReadingBuilder .vk-gem-card{
+#vkUniversalExamBuilder .vk-gem-card{
   display:flex;flex-direction:column;min-width:0;padding:22px!important;
   border:1px solid #e1e8f4!important;border-radius:18px!important;
   background:#fff!important;box-shadow:0 7px 22px rgba(30,55,105,.055)!important;
 }
-#vkIELTSReadingBuilder .vk-gem-card h3{
+#vkUniversalExamBuilder .vk-gem-card h3{
   display:flex;align-items:center;min-height:28px;margin:0 0 18px!important;
   padding:0 0 13px;border-bottom:1px solid #edf1f7;
   color:#263b78!important;font-size:17px!important;font-weight:900!important;
 }
-#vkIELTSReadingBuilder label{
+#vkUniversalExamBuilder label{
   display:block;margin:13px 0 6px;color:#34456b;font-size:13px;
   font-weight:800;line-height:1.35;
 }
-#vkIELTSReadingBuilder input:not([type=checkbox]):not([type=radio]),
-#vkIELTSReadingBuilder select,
-#vkIELTSReadingBuilder textarea{
+#vkUniversalExamBuilder input:not([type=checkbox]):not([type=radio]),
+#vkUniversalExamBuilder select,
+#vkUniversalExamBuilder textarea{
   display:block;width:100%!important;max-width:100%;min-width:0;
   margin:0;padding:11px 13px;border:1px solid #cbd5e1;border-radius:11px;
   background:#fbfdff;color:#172554;font-family:inherit;font-size:14px;font-weight:500;line-height:1.5;
   box-shadow:inset 0 1px 2px rgba(15,23,42,.025);
 }
-#vkIELTSReadingBuilder input:focus,
-#vkIELTSReadingBuilder select:focus,
-#vkIELTSReadingBuilder textarea:focus{
+#vkUniversalExamBuilder input:focus,
+#vkUniversalExamBuilder select:focus,
+#vkUniversalExamBuilder textarea:focus{
   outline:none;border-color:#7185ed;box-shadow:0 0 0 3px rgba(91,111,225,.14);
   background:#fff;
 }
-#vkIELTSReadingBuilder textarea{resize:vertical;min-height:82px}
-#vkIELTSReadingBuilder #vkReadText{min-height:360px;line-height:1.7}
-#vkIELTSReadingBuilder #vkReadPrompt{min-height:105px}
-#vkIELTSReadingBuilder #vkReadPayload{min-height:190px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
-#vkIELTSReadingBuilder #vkReadExplanation{min-height:90px}
-#vkIELTSReadingBuilder .vk-gem-two{
+#vkUniversalExamBuilder textarea{resize:vertical;min-height:82px}
+#vkUniversalExamBuilder #vkReadText{min-height:360px;line-height:1.7}
+#vkUniversalExamBuilder #vkReadPrompt{min-height:105px}
+#vkUniversalExamBuilder #vkReadPayload{min-height:190px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+#vkUniversalExamBuilder #vkReadExplanation{min-height:90px}
+#vkUniversalExamBuilder .vk-gem-two{
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
   gap:14px!important;margin:12px 0!important;
 }
-#vkIELTSReadingBuilder .vk-gem-two>div{min-width:0}
-#vkIELTSReadingBuilder .vk-gem-two label{margin-top:4px}
-#vkIELTSReadingBuilder .vk-gem-card small{
+#vkUniversalExamBuilder .vk-gem-two>div{min-width:0}
+#vkUniversalExamBuilder .vk-gem-two label{margin-top:4px}
+#vkUniversalExamBuilder .vk-gem-card small{
   color:#64748b!important;font-size:12px!important;line-height:1.55;
 }
-#vkIELTSReadingBuilder .vk-gem-actions{
+#vkUniversalExamBuilder .vk-gem-actions{
   display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px!important;
 }
-#vkIELTSReadingBuilder .vk-gem-actions .vk-admin-btn{
+#vkUniversalExamBuilder .vk-gem-actions .vk-admin-btn{
   min-height:42px;padding:10px 18px;border-radius:11px;font-size:13px;font-weight:800;
 }
-#vkIELTSReadingBuilder .vk-gem-list{
+#vkUniversalExamBuilder .vk-gem-list{
   width:100%;max-height:300px;overflow:auto;margin-top:12px;padding:13px;
   border:1px solid #e7ecf5;border-radius:12px;background:#f8faff;
   color:#64748b;font-size:13px;line-height:1.55;
 }
-#vkIELTSReadingBuilder .vk-management-status{
+#vkUniversalExamBuilder .vk-management-status{
   margin:16px 0 0;padding:12px 14px;border:1px solid #e0e7f2;
   border-radius:11px;background:#f8faff;color:#52627f;font-size:13px;line-height:1.5;
 }
 @media(max-width:900px){
-  #vkIELTSReadingBuilder .vk-gem-grid{grid-template-columns:minmax(0,1fr)!important}
-  #vkIELTSReadingBuilder #vkReadText{min-height:280px}
+  #vkUniversalExamBuilder .vk-gem-grid{grid-template-columns:minmax(0,1fr)!important}
+  #vkUniversalExamBuilder #vkReadText{min-height:280px}
 }
 @media(max-width:560px){
-  #vkIELTSReadingBuilder{padding:15px!important;border-radius:16px!important}
-  #vkIELTSReadingBuilder .vk-management-heading{align-items:flex-start}
-  #vkIELTSReadingBuilder .vk-management-icon{display:none}
-  #vkIELTSReadingBuilder .vk-gem-card{padding:15px!important}
-  #vkIELTSReadingBuilder .vk-gem-two{grid-template-columns:minmax(0,1fr)!important}
-  #vkIELTSReadingBuilder .vk-gem-notice{display:block}
-  #vkIELTSReadingBuilder .vk-gem-notice b{display:block;margin-bottom:4px}
+  #vkUniversalExamBuilder{padding:15px!important;border-radius:16px!important}
+  #vkUniversalExamBuilder .vk-management-heading{align-items:flex-start}
+  #vkUniversalExamBuilder .vk-management-icon{display:none}
+  #vkUniversalExamBuilder .vk-gem-card{padding:15px!important}
+  #vkUniversalExamBuilder .vk-gem-two{grid-template-columns:minmax(0,1fr)!important}
+  #vkUniversalExamBuilder .vk-gem-notice{display:block}
+  #vkUniversalExamBuilder .vk-gem-notice b{display:block;margin-bottom:4px}
 }
 \n<style id="vk-admin-unified-layout-fix">
 /* Consistent admin width, spacing and typography across Global Engine and legacy builder. */
 #vkAdminMockBuilder{width:min(100% - 32px,1180px)!important;max-width:1180px!important;margin:24px auto!important;}
 #vkAdminMockBuilder .vk-admin-panel,
-#vkAdminMockBuilder #vkIELTSReadingBuilder,
+#vkAdminMockBuilder #vkUniversalExamBuilder,
 #vkAdminMockBuilder #vkCustomPackageManager{box-sizing:border-box!important;width:100%!important;max-width:100%!important;margin:18px 0!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder{padding:clamp(16px,2vw,26px)!important;border-radius:18px!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-card{min-width:0!important;padding:20px!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder input:not([type=checkbox]):not([type=radio]),
-#vkAdminMockBuilder #vkIELTSReadingBuilder select,
-#vkAdminMockBuilder #vkIELTSReadingBuilder textarea{width:100%!important;min-width:0!important;max-width:100%!important;font-size:14px!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder textarea{min-height:90px!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder #vkReadText{min-height:320px!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder #vkReadPayload{min-height:150px!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-read-bulk{margin:18px 0 10px!important;padding:14px!important;border:1px solid #c7d2fe!important;border-radius:13px!important;background:#f5f7ff!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-read-bulk summary{display:flex;align-items:center;gap:8px;min-height:42px;color:#263b78!important;font-size:14px!important;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder .vk-read-bulk[open] summary{margin-bottom:8px;}
-#vkAdminMockBuilder #vkIELTSReadingBuilder #vkReadBulkJson{min-height:190px!important;white-space:pre;overflow:auto;}
+#vkAdminMockBuilder #vkUniversalExamBuilder{padding:clamp(16px,2vw,26px)!important;border-radius:18px!important;}
+#vkAdminMockBuilder #vkUniversalExamBuilder .vk-gem-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px!important;}
+#vkAdminMockBuilder #vkUniversalExamBuilder .vk-gem-card{min-width:0!important;padding:20px!important;}
+#vkAdminMockBuilder #vkUniversalExamBuilder input:not([type=checkbox]):not([type=radio]),
+#vkAdminMockBuilder #vkUniversalExamBuilder select,
+#vkAdminMockBuilder #vkUniversalExamBuilder textarea{width:100%!important;min-width:0!important;max-width:100%!important;font-size:14px!important;}
+#vkAdminMockBuilder #vkUniversalExamBuilder textarea{min-height:90px!important;}
+#vkAdminMockBuilder #vkUniversalExamBuilder #vkReadText{min-height:320px!important;}
+#vkAdminMockBuilder #vkUniversalExamBuilder #vkReadPayload{min-height:150px!important;}
+#vkAdminMockBuilder #vkUniversalExamBuilder .vk-read-bulk{margin:18px 0 10px!important;padding:14px!important;border:1px solid #c7d2fe!important;border-radius:13px!important;background:#f5f7ff!important;}
+#vkAdminMockBuilder #vkUniversalExamBuilder .vk-read-bulk summary{display:flex;align-items:center;gap:8px;min-height:42px;color:#263b78!important;font-size:14px!important;}
+#vkAdminMockBuilder #vkUniversalExamBuilder .vk-read-bulk[open] summary{margin-bottom:8px;}
+#vkAdminMockBuilder #vkUniversalExamBuilder #vkReadBulkJson{min-height:190px!important;white-space:pre;overflow:auto;}
 #vkAdminMockBuilder #vkAdminBulkImportPanel{margin-top:18px!important;}
 #vkAdminMockBuilder #vkAdminBulkImportPanel .vk-admin-qtop{min-width:0!important;}
 #vkAdminMockBuilder #vkAdminBulkImportPanel .vk-admin-qtop h2{font-size:18px!important;line-height:1.35!important;}
@@ -20465,16 +20284,16 @@ window.vkIpStartTest = async function(id) {
 #vkAdminMockBuilder .vk-admin-field textarea{max-width:100%!important;}
 @media(max-width:900px){
  #vkAdminMockBuilder{width:calc(100% - 24px)!important;}
- #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-grid{grid-template-columns:minmax(0,1fr)!important;}
- #vkAdminMockBuilder #vkIELTSReadingBuilder #vkReadText{min-height:260px!important;}
+ #vkAdminMockBuilder #vkUniversalExamBuilder .vk-gem-grid{grid-template-columns:minmax(0,1fr)!important;}
+ #vkAdminMockBuilder #vkUniversalExamBuilder #vkReadText{min-height:260px!important;}
 }
 @media(max-width:560px){
  #vkAdminMockBuilder{width:calc(100% - 16px)!important;margin:12px auto!important;}
- #vkAdminMockBuilder #vkIELTSReadingBuilder{padding:14px!important;}
- #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-card{padding:14px!important;}
- #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-two{grid-template-columns:minmax(0,1fr)!important;}
- #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-actions{gap:8px!important;}
- #vkAdminMockBuilder #vkIELTSReadingBuilder .vk-gem-actions .vk-admin-btn{flex:1 1 auto;}
+ #vkAdminMockBuilder #vkUniversalExamBuilder{padding:14px!important;}
+ #vkAdminMockBuilder #vkUniversalExamBuilder .vk-gem-card{padding:14px!important;}
+ #vkAdminMockBuilder #vkUniversalExamBuilder .vk-gem-two{grid-template-columns:minmax(0,1fr)!important;}
+ #vkAdminMockBuilder #vkUniversalExamBuilder .vk-gem-actions{gap:8px!important;}
+ #vkAdminMockBuilder #vkUniversalExamBuilder .vk-gem-actions .vk-admin-btn{flex:1 1 auto;}
 }
 </style>
 
