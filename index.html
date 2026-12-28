@@ -19966,10 +19966,36 @@ window.vkIpStartTest = async function(id) {
   const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function readStatus(msg,isError=false){const el=$('vkReadStatus');if(el){el.textContent=msg;el.style.color=isError?'#b42318':'#475569';}}
   function readClient(){return window.supabaseClient || (typeof supabaseClient!=='undefined'?supabaseClient:null);}
-  function readAdmin(){return !!(readClient() && typeof vkAdminAuthorized!=='undefined' && vkAdminAuthorized===true);}
+  async function readAdmin(){
+    // Do not rely on the cached vkAdminAuthorized flag: it can still be false
+    // immediately after Supabase restores a valid login session.
+    let sb=readClient();
+    for(let i=0;!sb&&i<20;i++){
+      await new Promise(resolve=>setTimeout(resolve,250));
+      sb=readClient();
+    }
+    if(!sb||!sb.auth||typeof sb.auth.getSession!=='function') return false;
+    try{
+      let sessionResult=await sb.auth.getSession();
+      let session=sessionResult&&sessionResult.data&&sessionResult.data.session;
+      for(let i=0;(!session||!session.user)&&i<12;i++){
+        await new Promise(resolve=>setTimeout(resolve,250));
+        sessionResult=await sb.auth.getSession();
+        session=sessionResult&&sessionResult.data&&sessionResult.data.session;
+      }
+      if(!session||!session.user||session.user.is_anonymous) return false;
+      const check=await sb.rpc('vk_is_exam_admin');
+      const allowed=!check.error&&check.data===true;
+      if(typeof vkAdminAuthorized!=='undefined') vkAdminAuthorized=allowed;
+      return allowed;
+    }catch(e){
+      console.warn('IELTS Reading admin verification failed:',e);
+      return false;
+    }
+  }
   async function readLoadSections(){
     const sel=$('vkReadSection'); if(!sel)return;
-    if(!readAdmin()){sel.innerHTML='<option value="">Admin session not verified</option>';readStatus('Please reopen Admin after login.',true);return;}
+    if(!await readAdmin()){sel.innerHTML='<option value="">Admin session not verified</option>';readStatus('Please reopen Admin after login.',true);return;}
     try{
       const sb=readClient();
       const {data,error}=await sb.from('exam_sections').select('id,exam_id,name,section_code').eq('section_code','reading').eq('is_active',true).order('created_at');
@@ -20008,7 +20034,7 @@ window.vkIpStartTest = async function(id) {
   function readResetPassage(){ $('vkReadTitle').value='';$('vkReadInstructions').value='';$('vkReadText').value='';$('vkReadOrder').value='1';$('vkReadStatus').value='draft';}
   function readResetQuestion(){ $('vkReadQuestionNo').value=String(readQuestions.length+1);$('vkReadQuestionType').value='multiple_choice_single';$('vkReadPrompt').value='';$('vkReadPayload').value='';$('vkReadMarks').value='1';$('vkReadAnswer').value='';$('vkReadExplanation').value='';}
   async function readSavePassage(){
-    if(!readAdmin())return readStatus('Admin session not verified. Reopen Admin.',true);
+    if(!await readAdmin())return readStatus('Admin access could not be verified. Please sign in with the authorized admin account and retry.',true);
     const exam_section_id=$('vkReadSection').value,title=$('vkReadTitle').value.trim(),passage_text=$('vkReadText').value.trim();
     if(!exam_section_id||!title||!passage_text)return readStatus('Select a Reading section and enter passage title and text.',true);
     const statusValue=$('vkReadStatus').value;
@@ -20018,7 +20044,7 @@ window.vkIpStartTest = async function(id) {
     readResetPassage();await readLoadPassages();readStatus('Passage saved as '+statusValue+'.');
   }
   async function readSaveQuestion(){
-    if(!readAdmin())return readStatus('Admin session not verified. Reopen Admin.',true);
+    if(!await readAdmin())return readStatus('Admin access could not be verified. Please sign in with the authorized admin account and retry.',true);
     const passage_id=$('vkReadPassageSelect').value,prompt=$('vkReadPrompt').value.trim();
     if(!passage_id||!prompt)return readStatus('Select a saved passage and enter the question prompt.',true);
     let question_payload={};let answer_key;
@@ -20041,7 +20067,31 @@ window.vkIpStartTest = async function(id) {
   $('vkReadPassageSelect')?.addEventListener('change',e=>readLoadQuestions(e.target.value));
   document.addEventListener('DOMContentLoaded',()=>{const p=$('vkAdminMockBuilder');if(p&&!p.hidden&&getComputedStyle(p).display!=='none')setTimeout(readLoadSections,0);});
   const oldGemLoad=window.vkGemLoad;
-  window.vkGemLoad=async function(){if(typeof oldGemLoad==='function')await oldGemLoad();await readLoadSections();};
+  window.vkGemLoad=async function(){
+    if(typeof oldGemLoad==='function') await oldGemLoad();
+    await readLoadSections();
+  };
+  // Re-check after Supabase restores a session or an admin signs in.
+  function attachReadingAuthListener(){
+    const sb=readClient();
+    if(!sb||!sb.auth||typeof sb.auth.onAuthStateChange!=='function'||window.__vkReadingAuthListener) return;
+    window.__vkReadingAuthListener=true;
+    sb.auth.onAuthStateChange((event,session)=>{
+      if(session&&session.user&&!session.user.is_anonymous){
+        setTimeout(()=>readLoadSections(),300);
+      }else{
+        const sel=$('vkReadSection');
+        if(sel) sel.innerHTML='<option value="">Sign in as an authorized admin</option>';
+      }
+    });
+  }
+  let authAttempts=0;
+  const authTimer=setInterval(()=>{
+    authAttempts++;
+    attachReadingAuthListener();
+    if(window.__vkReadingAuthListener||authAttempts>=40) clearInterval(authTimer);
+  },500);
+  window.addEventListener('pageshow',()=>setTimeout(()=>readLoadSections(),350));
 })();
 </script>
 </body> on EVERY public page.
