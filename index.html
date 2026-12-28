@@ -20012,6 +20012,8 @@ window.vkIpStartTest = async function(id) {
   }
   async function readLoadSections(){
     const sel=$('vkReadSection'); if(!sel)return;
+    const previousSectionId=sel.value;
+    const previousPassageId=$('vkReadPassageSelect')?.value||'';
     if(!await readAdmin()){sel.innerHTML='<option value="">Admin session not verified</option>';readStatus('Please reopen Admin after login.',true);return;}
     try{
       const sb=readClient();
@@ -20021,30 +20023,44 @@ window.vkIpStartTest = async function(id) {
       let examMap={};
       if(readSections.length){const ids=[...new Set(readSections.map(x=>x.exam_id))];const er=await sb.from('exam_registry').select('id,name').in('id',ids);if(er.error)throw er.error;(er.data||[]).forEach(x=>examMap[x.id]=x.name);}
       sel.innerHTML='<option value="">Select IELTS Reading section</option>'+readSections.map(x=>`<option value="${x.id}">${esc(examMap[x.exam_id]||'Exam')} – ${esc(x.name)}</option>`).join('');
-      if(readSections.length===1)sel.value=readSections[0].id;
-      await readLoadPassages();
+      if(readSections.some(x=>x.id===previousSectionId)) sel.value=previousSectionId;
+      else if(readSections.length===1) sel.value=readSections[0].id;
+      await readLoadPassages(previousPassageId);
       readStatus(readSections.length?'IELTS Reading section loaded.':'No active Reading section found. Create an exam Reading section first.');
     }catch(e){sel.innerHTML='<option value="">Could not load Reading section</option>';readStatus('Section load failed: '+(e.message||e),true);}
   }
-  async function readLoadPassages(){
+  async function readLoadPassages(preferredPassageId=''){
     const sectionId=$('vkReadSection')?.value, host=$('vkReadPassageRows'), ps=$('vkReadPassageSelect');
     if(!host||!ps)return;
-    if(!sectionId){host.textContent='Select an IELTS Reading section.';ps.innerHTML='<option value="">Select a saved passage</option>';return;}
+    const previousPassageId=preferredPassageId||ps.value||'';
+    if(!sectionId){host.textContent='Select an IELTS Reading section.';ps.innerHTML='<option value="">Select a saved passage</option>';const qhost=$('vkReadQuestionRows');if(qhost)qhost.textContent='Select a passage to view its questions.';return;}
     try{
       const {data,error}=await readClient().from('exam_reading_passages').select('id,title,status,display_order,exam_section_id').eq('exam_section_id',sectionId).order('display_order');
       if(error)throw error;
       readPassages=data||[];
       ps.innerHTML='<option value="">Select a saved passage</option>'+readPassages.map(p=>`<option value="${p.id}">${esc(p.title)} · ${esc(p.status)}</option>`).join('');
       host.innerHTML=readPassages.length?readPassages.map(p=>`<div class="vk-gem-row"><div><strong>${esc(p.title)}</strong><small>${esc(p.status)} · Order ${p.display_order}</small></div></div>`).join(''):'<p>No passages created yet.</p>';
-      if(ps.value && readPassages.some(p=>p.id===ps.value))await readLoadQuestions(ps.value);else{const qhost=$('vkReadQuestionRows');if(qhost)qhost.textContent='Select a passage to view its questions.';}
+      const stillExists=readPassages.some(p=>p.id===previousPassageId);
+      if(stillExists){
+        ps.value=previousPassageId;
+        await readLoadQuestions(previousPassageId);
+      }else{
+        ps.value='';
+        const qhost=$('vkReadQuestionRows');if(qhost)qhost.textContent='Select a passage to view its questions.';
+        readQuestions=[];
+      }
     }catch(e){host.textContent='Passage load failed: '+(e.message||e);readStatus('Passage load failed: '+(e.message||e),true);}
   }
   async function readLoadQuestions(passageId){
     const host=$('vkReadQuestionRows');if(!host)return;
-    if(!passageId){host.textContent='Select a passage to view its questions.';return;}
+    if(!passageId){host.textContent='Select a passage to view its questions.';readQuestions=[];return;}
+    host.textContent='Loading saved questions…';
     try{
       const {data,error}=await readClient().from('exam_reading_questions').select('id,question_number,question_type,prompt,marks,display_order').eq('passage_id',passageId).order('display_order');
-      if(error)throw error;readQuestions=data||[];
+      if(error)throw error;
+      // Ignore an older request if the admin selected a different passage while this one was loading.
+      if($('vkReadPassageSelect')?.value!==passageId)return;
+      readQuestions=data||[];
       host.innerHTML=readQuestions.length?readQuestions.map(q=>`<div class="vk-gem-row"><div><strong>Q${q.question_number} · ${esc(q.question_type.replaceAll('_',' '))}</strong><small>${esc(q.prompt)} · ${q.marks} mark(s)</small></div></div>`).join(''):'<p>No questions added to this passage yet.</p>';
     }catch(e){host.textContent='Question load failed: '+(e.message||e);readStatus('Question load failed: '+(e.message||e),true);}
   }
@@ -20124,7 +20140,7 @@ window.vkIpStartTest = async function(id) {
   }
   window.vkReadSavePassage=readSavePassage;window.vkReadSaveQuestion=readSaveQuestion;
   window.vkReadResetPassage=readResetPassage;window.vkReadResetQuestion=readResetQuestion;
-  $('vkReadSection')?.addEventListener('change',()=>readLoadPassages());
+  $('vkReadSection')?.addEventListener('change',()=>{const ps=$('vkReadPassageSelect');if(ps)ps.value='';readLoadPassages('');});
   $('vkReadPassageSelect')?.addEventListener('change',e=>readLoadQuestions(e.target.value));
   document.addEventListener('DOMContentLoaded',()=>{const p=$('vkAdminMockBuilder');if(p&&!p.hidden&&getComputedStyle(p).display!=='none')setTimeout(readLoadSections,0);});
   const oldGemLoad=window.vkGemLoad;
