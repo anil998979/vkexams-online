@@ -20384,9 +20384,15 @@ window.vkIpStartTest = async function(id) {
      for(const sec of valid){
        const st=await sb.from('global_exam_stimuli').select('id,test_section_id,title,instructions,content,status,is_active,display_order,stimulus_type').eq('test_section_id',sec.id).order('display_order');if(st.error)throw st.error;
        const stimuli=st.data||[];
-       for(const stimulus of stimuli){
-         const qr=await sb.from('global_exam_questions').select('id,test_section_id,question_number,question_type,prompt,question_payload,marks,negative_marks,display_order,stimulus_id,status,is_active').eq('test_section_id',sec.id).eq('stimulus_id',stimulus.id).order('display_order');if(qr.error)throw qr.error;
-         for(const q of (qr.data||[]))items.push({section:sec,stimulus,question:q});
+       // Load every question for this section. Older bulk-import batches may have
+       // stimulus_id = NULL because the optional "Attach stimulus" selector was
+       // left empty. Keep those questions visible in preview and associate them
+       // with the section's first stimulus for display only (no database changes).
+       const qr=await sb.from('global_exam_questions').select('id,test_section_id,question_number,question_type,prompt,question_payload,marks,negative_marks,display_order,stimulus_id,status,is_active').eq('test_section_id',sec.id).order('display_order');if(qr.error)throw qr.error;
+       const fallbackStimulus=stimuli[0]||{id:null,title:sec.name||'Section material',instructions:'',content:{},status:'draft',is_active:false,display_order:0,stimulus_type:'other'};
+       for(const q of (qr.data||[])){
+         const stimulus=stimuli.find(x=>x.id===q.stimulus_id)||fallbackStimulus;
+         items.push({section:sec,stimulus,question:q});
        }
        sections.push({section:sec,stimuli});
      }
