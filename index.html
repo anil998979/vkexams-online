@@ -20376,7 +20376,7 @@ window.vkIpStartTest = async function(id) {
    const {data:u,error:ue}=await sb.auth.getUser();if(ue||!u?.user){close();if(typeof openLogin==='function')openLogin();else alert('Please log in to attempt this mock test.');return;}
    try{
      const tr=await sb.from('tests').select('id,title,is_active,is_free,duration_minutes').eq('id',TEST_ID).maybeSingle();if(tr.error)throw tr.error;test=tr.data;if(!test)throw new Error('IELTS Academic test record was not found.');
-     const sr=await sb.from('test_sections').select('id,test_id,section_code,name,description,default_duration_seconds,display_order').eq('test_id',TEST_ID).order('display_order');if(sr.error)throw sr.error;
+     const sr=await sb.from('test_sections').select('id,test_id,section_code,name,duration_seconds,instructions,section_config,display_order').eq('test_id',TEST_ID).order('display_order');if(sr.error)throw sr.error;
      const valid=(sr.data||[]).filter(x=>['reading','listening'].includes(normalizeCode(x.section_code)));
      if(!valid.length)throw new Error('No Reading or Listening sections are configured for this IELTS test.');
      sections=[];items=[];
