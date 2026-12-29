@@ -20371,14 +20371,15 @@ window.vkIpStartTest = async function(id) {
  function close(){if(timer){clearInterval(timer);timer=null;}if(active&&!started){active=false;}$('vkIELTSPlayer').style.display='none';document.body.style.overflow='';}
  function normalizeCode(v){return String(v||'').toLowerCase().trim();}
  async function open(preferred){
+   const requestedMode=['reading','listening'].includes(normalizeCode(preferred))?normalizeCode(preferred):'both';
    show();$('vkIELTSWorkspace').style.display='none';$('vkIELTSSubmit').disabled=true;notice('Checking your login and IELTS Academic sections…');
    sb=client();if(!sb){notice('VK Exams connection is still loading. Refresh the page and try again.',true);return;}
    const {data:u,error:ue}=await sb.auth.getUser();if(ue||!u?.user){close();if(typeof openLogin==='function')openLogin();else alert('Please log in to attempt this mock test.');return;}
    try{
      const tr=await sb.from('tests').select('id,title,is_active,is_free,duration_minutes').eq('id',TEST_ID).maybeSingle();if(tr.error)throw tr.error;test=tr.data;if(!test)throw new Error('IELTS Academic test record was not found.');
      const sr=await sb.from('test_sections').select('id,test_id,section_code,name,duration_seconds,instructions,section_config,display_order').eq('test_id',TEST_ID).order('display_order');if(sr.error)throw sr.error;
-     const valid=(sr.data||[]).filter(x=>['reading','listening'].includes(normalizeCode(x.section_code)));
-     if(!valid.length)throw new Error('No Reading or Listening sections are configured for this IELTS test.');
+     const valid=(sr.data||[]).filter(x=>['reading','listening'].includes(normalizeCode(x.section_code)) && (requestedMode==='both'||normalizeCode(x.section_code)===requestedMode));
+     if(!valid.length)throw new Error(requestedMode==='both'?'No Reading or Listening sections are configured for this IELTS test.':`No ${requestedMode} section is configured for this IELTS test.`);
      sections=[];items=[];
      for(const sec of valid){
        const st=await sb.from('global_exam_stimuli').select('id,test_section_id,title,instructions,content,status,is_active,display_order,stimulus_type').eq('test_section_id',sec.id).order('display_order');if(st.error)throw st.error;
@@ -20389,15 +20390,15 @@ window.vkIpStartTest = async function(id) {
        }
        sections.push({section:sec,stimuli});
      }
-     if(!items.length)throw new Error('No Reading or Listening questions are available in the Universal Exam Builder yet. Add and publish the questions first.');
+     if(!items.length)throw new Error(requestedMode==='listening'?'Listening section is configured, but no Listening stimuli or questions have been added yet. Add its four original audio scripts and 40 Listening questions in the Universal Exam Builder. Reading content will not be shown here.':requestedMode==='reading'?'Reading section is configured, but no Reading stimuli or questions are available.':'No Reading or Listening questions are available in the Universal Exam Builder yet. Add and publish the questions first.');
      items.sort((a,b)=>(Number(a.section.display_order)-Number(b.section.display_order))||(Number(a.stimulus.display_order)-Number(b.stimulus.display_order))||(Number(a.question.display_order)-Number(b.question.display_order)));
      answers={};index=0;started=false;active=false;
-     $('vkIELTSSubhead').textContent=(test.title||'IELTS Academic')+' · '+items.length+' questions';
+     $('vkIELTSSubhead').textContent=(test.title||'IELTS Academic')+' · '+(requestedMode==='both'?'Full Mock Test':requestedMode.charAt(0).toUpperCase()+requestedMode.slice(1))+' · '+items.length+' questions';
      $('vkIELTSWorkspace').style.display='block';$('vkIELTSSubmit').disabled=true;render();
      const published=items.every(x=>x.section && x.stimulus.status==='published'&&x.stimulus.is_active===true&&x.question.status==='published'&&x.question.is_active===true);
      if(!test.is_active||!published){notice('Admin preview: '+items.length+' questions loaded across '+sections.length+' sections. Student Start is disabled until the test, stimuli and questions are published and active.');return;}
-     notice('IELTS Academic Reading + Listening are ready. Start the combined mock test when approved.');
-     const b=document.createElement('button');b.textContent='Start IELTS Academic Mock Test';b.style='display:block;margin-top:12px;padding:11px 18px;background:#4f46e5;color:white;border:0;border-radius:10px;font-weight:700';b.onclick=start;$('vkIELTSNotice').appendChild(b);
+     notice(requestedMode==='both'?'IELTS Academic Reading + Listening are ready. Start the combined mock test when approved.':`IELTS Academic ${requestedMode} preview is ready. Start the test when approved.`);
+     const b=document.createElement('button');b.textContent=requestedMode==='both'?'Start IELTS Academic Mock Test':`Start IELTS Academic ${requestedMode.charAt(0).toUpperCase()+requestedMode.slice(1)} Test`;b.style='display:block;margin-top:12px;padding:11px 18px;background:#4f46e5;color:white;border:0;border-radius:10px;font-weight:700';b.onclick=start;$('vkIELTSNotice').appendChild(b);
    }catch(e){$('vkIELTSWorkspace').style.display='none';notice('IELTS Academic could not be loaded: '+(e.message||e),true);}
  }
  async function start(){
