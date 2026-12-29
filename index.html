@@ -20402,7 +20402,7 @@ window.vkIpStartTest = async function(id) {
      $('vkIELTSSubhead').textContent=(test.title||'IELTS Academic')+' · '+(requestedMode==='both'?'Full Mock Test':requestedMode.charAt(0).toUpperCase()+requestedMode.slice(1))+' · '+items.length+' questions';
      $('vkIELTSWorkspace').style.display='block';$('vkIELTSSubmit').disabled=true;render();
      const published=items.every(x=>x.section && x.stimulus.status==='published'&&x.stimulus.is_active===true&&x.question.status==='published'&&x.question.is_active===true);
-     if(!test.is_active||!published){notice('Admin preview: '+items.length+' questions loaded across '+sections.length+' sections. Student Start is disabled until the test, stimuli and questions are published and active.');return;}
+     if(!test.is_active||!published){notice('Admin preview: '+items.length+' questions loaded across '+new Set(items.map(x=>x.stimulus?.id||x.stimulus?.title||x.section.id)).size+' content sections. Student Start is disabled until the test, stimuli and questions are published and active.');return;}
      notice(requestedMode==='both'?'IELTS Academic Reading + Listening are ready. Start the combined mock test when approved.':`IELTS Academic ${requestedMode} preview is ready. Start the test when approved.`);
      const b=document.createElement('button');b.textContent=requestedMode==='both'?'Start IELTS Academic Mock Test':`Start IELTS Academic ${requestedMode.charAt(0).toUpperCase()+requestedMode.slice(1)} Test`;b.style='display:block;margin-top:12px;padding:11px 18px;background:#4f46e5;color:white;border:0;border-radius:10px;font-weight:700';b.onclick=start;$('vkIELTSNotice').appendChild(b);
    }catch(e){$('vkIELTSWorkspace').style.display='none';notice('IELTS Academic could not be loaded: '+(e.message||e),true);}
@@ -20417,7 +20417,7 @@ window.vkIpStartTest = async function(id) {
  function optionsFor(q){const p=q.question_payload||{};let a=p.options||p.choices||p.answers||[];if(!Array.isArray(a)&&a&&typeof a==='object')a=Object.entries(a).map(([value,label])=>({value,label}));return Array.isArray(a)?a:[];}
  function render(){
    const item=items[index];if(!item)return;const q=item.question,sec=item.section,stim=item.stimulus,code=normalizeCode(sec.section_code);
-   $('vkIELTSProgress').textContent=`Question ${index+1} of ${items.length}`;$('vkIELTSSectionName').textContent=' · '+(sec.name||sec.section_code);
+   $('vkIELTSProgress').textContent=`Question ${index+1} of ${items.length}`;$('vkIELTSSectionName').textContent=' · '+(stim.title||sec.name||sec.section_code);
    const stimPanel=$('vkIELTSStimulusPanel');$('vkIELTSPassageTitle').textContent=stim.title||sec.name||'Section material';
    const content=stim.content||{};if(code==='reading'){$('vkIELTSPassage').textContent=content.passage_text||content.text||content.content||JSON.stringify(content,null,2);}
    else {$('vkIELTSPassage').textContent='Listening audio will be added in the final audio-integration stage. You can preview the question layout now; the listening test must not be published to students until the audio is attached.';}
@@ -20430,7 +20430,19 @@ window.vkIpStartTest = async function(id) {
    renderNav();renderSectionTabs();
  }
  function renderNav(){$('vkIELTSNav').innerHTML=items.map((x,i)=>`<button type="button" class="${answers[x.question.id]?'answered ':''}${i===index?'current':''}" onclick="window.vkIELTS.go(${i})">${i+1}</button>`).join('');}
- function renderSectionTabs(){const activeCode=normalizeCode(items[index].section.section_code);$('vkIELTSSections').innerHTML=sections.map(x=>{const code=normalizeCode(x.section.section_code),first=items.findIndex(y=>y.section.id===x.section.id);if(first<0)return '';const count=items.filter(y=>y.section.id===x.section.id).length;return `<button type="button" class="vk-ielts-section-tab ${code===activeCode?'active':''}" onclick="window.vkIELTS.go(${first})">${esc(x.section.name||x.section.section_code)} · ${count}</button>`;}).join('');}
+ function renderSectionTabs(){
+   // In the current database, Listening is one test_section with four stimulus
+   // records. Present each stimulus as its own IELTS part in the student/admin UI.
+   const groups=[];
+   for(let i=0;i<items.length;i++){
+     const x=items[i],key=x.stimulus?.id||x.stimulus?.title||('section-'+x.section.id);
+     let g=groups.find(v=>v.key===key);
+     if(!g){g={key,title:x.stimulus?.title||x.section.name||x.section.section_code,first:i,count:0};groups.push(g);}
+     g.count++;
+   }
+   const activeKey=items[index].stimulus?.id||items[index].stimulus?.title||('section-'+items[index].section.id);
+   $('vkIELTSSections').innerHTML=groups.map(g=>`<button type="button" class="vk-ielts-section-tab ${g.key===activeKey?'active':''}" onclick="window.vkIELTS.go(${g.first})">${esc(g.title)} · ${g.count}</button>`).join('');
+ }
  function move(d){if(!started)return;index=Math.max(0,Math.min(items.length-1,index+d));render();}
  function go(i){if(!Number.isInteger(i)||i<0||i>=items.length)return;index=i;render();}
  async function submit(auto=false){
