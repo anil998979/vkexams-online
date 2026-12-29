@@ -3982,18 +3982,11 @@ Login
   </section>
 
 
-  <section class="vkg-section" id="vk-ielts-reading-pilot" style="padding-top:0">
-    <div style="max-width:1180px;margin:0 auto;padding:22px;border:1px solid #dbeafe;border-radius:22px;background:linear-gradient(120deg,#eff6ff,#f5f3ff)">
-      <div style="display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-        <div><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#4f46e5">IELTS ACADEMIC · READING PILOT</div>
-          <h2 style="margin:7px 0;color:#172554">Practice Reading on VK Exams</h2>
-          <p style="margin:0;color:#475569">A dedicated passage-and-questions experience. The pilot will open after the test content is reviewed and published.</p>
-        </div>
-        <button type="button" class="vkg-action vkg-action-primary" onclick="vkIELTS.open()">Open IELTS Reading <span>→</span></button>
-      </div>
-    </div>
-  </section>
-
+<style id="vk-ielts-inline-entry-style">
+.vk-ielts-inline-entry{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin:12px 0 4px;padding:12px 14px;border:1px solid rgba(255,255,255,.45);border-radius:12px;background:rgba(255,255,255,.96);color:#172554;cursor:pointer;box-shadow:0 5px 14px rgba(15,23,42,.12);position:relative;z-index:2}
+.vk-ielts-inline-entry span{display:grid;gap:3px}.vk-ielts-inline-entry small{font-size:9px;letter-spacing:.12em;font-weight:800;color:#6d28d9}.vk-ielts-inline-entry b{font-size:13px}.vk-ielts-inline-entry em{font-size:10px;font-style:normal;color:#475569}.vk-ielts-inline-entry>strong{white-space:nowrap;font-size:11px;color:#6d28d9}
+.vk-ielts-inline-entry:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(15,23,42,.18)}
+</style>
   <section class="vkg-section" id="vkg-international-exams">
     <div class="vkg-section-head"><div><div class="vkg-section-kicker">GLOBAL MOCK TESTS</div><h2>International Exams</h2><p>One platform for learners and exam candidates worldwide.</p></div></div>
     <div class="vkg-exam-grid">
@@ -4001,6 +3994,9 @@ Login
         <div class="vkg-exam-top"><div class="vkg-exam-icon">🌐</div><span class="vkg-status">GLOBAL PRIORITY 1</span></div>
         <h3>English Proficiency Exams</h3><p>English language tests for study, work and migration.</p>
         <div class="vkg-exam-meta"><span>IELTS</span><span>PTE</span><span>TOEFL</span><span>Duolingo</span><span>OET</span><span>CELPIP</span><span>TOEIC</span><span>Cambridge English</span></div>
+        <button type="button" class="vk-ielts-inline-entry" onclick="event.stopPropagation();vkIELTS.open();">
+          <span><small>IELTS ACADEMIC</small><b>Reading Mock Test</b><em>Passage · 14 Questions · 60 Minutes</em></span><strong>Open →</strong>
+        </button>
         <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
       </article>
 <article class="vkg-exam-card vkg-cat-graduate" role="button" tabindex="0" aria-label="Explore Graduate Admission Exams" onclick="openGlobalCategory('graduate')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGlobalCategory('graduate');}">
@@ -20370,18 +20366,28 @@ window.vkIpStartTest = async function(id) {
    sb=client();if(!sb){notice('VK Exams connection is still loading. Please refresh and try again.',true);return;}
    const {data:u,error:ue}=await sb.auth.getUser();if(ue||!u?.user){close();if(typeof openLogin==='function')openLogin();else alert('Please log in to attempt this mock test.');return;}
    try{
-     const {data:t,error:te}=await sb.from('tests').select('id,title,is_active,is_free').eq('id',TEST_ID).single();if(te)throw te;
-     const {data:ss,error:se}=await sb.from('global_exam_stimuli').select('id,title,instructions,content').eq('test_section_id',SECTION_ID).eq('status','published').eq('is_active',true).order('display_order').limit(1).single();if(se)throw se;
-     const {data:qq,error:qe}=await sb.from('global_exam_questions').select('id,question_number,question_type,prompt,question_payload,marks,display_order,stimulus_id').eq('test_section_id',SECTION_ID).eq('stimulus_id',ss.id).eq('status','published').eq('is_active',true).order('display_order');if(qe)throw qe;
-     if(!qq?.length)throw new Error('No published questions are available yet.');
-     stimulus=ss;questions=qq;
+     const {data:t,error:te}=await sb.from('tests').select('id,title,is_active,is_free').eq('id',TEST_ID).maybeSingle();
+     if(te)throw te;if(!t)throw new Error('IELTS test record was not found.');
+     // Do not hard-filter to published here. RLS exposes Draft rows only to exam admins;
+     // ordinary students still receive only published/active rows through the existing policies.
+     const {data:stimuli,error:se}=await sb.from('global_exam_stimuli').select('id,title,instructions,content,status,is_active').eq('test_section_id',SECTION_ID).order('display_order').limit(1);
+     if(se)throw se;const ss=(stimuli||[])[0];
+     if(!ss)throw new Error('No Reading passage is visible. It may still be Draft, or the IELTS test is not active. Admins can preview Draft content; students can access published content only.');
+     const {data:qq,error:qe}=await sb.from('global_exam_questions').select('id,question_number,question_type,prompt,question_payload,marks,display_order,stimulus_id,status,is_active').eq('test_section_id',SECTION_ID).eq('stimulus_id',ss.id).order('display_order');
+     if(qe)throw qe;if(!qq?.length)throw new Error('No Reading questions are visible for this passage.');
+     stimulus=ss;questions=qq;answers={};index=0;
      $('vkIELTSPassageTitle').textContent=ss.title||'Reading Passage';
      const c=ss.content||{};$('vkIELTSPassage').textContent=c.passage_text||c.text||c.content||JSON.stringify(c,null,2);
-     $('vkIELTSSubhead').textContent=ss.title||'Reading practice';
-     if(!t.is_active){notice('IELTS Reading content is ready for review, but this test is not active yet. The test will open after the Admin completes review and activation.');return;}
+     $('vkIELTSSubhead').textContent=(ss.title||'Reading practice')+' · '+(ss.status||'');
+     $('vkIELTSWorkspace').style.display='block';render();
+     const isPublished=ss.status==='published'&&ss.is_active===true&&qq.every(q=>q.status==='published'&&q.is_active===true);
+     if(!t.is_active||!isPublished){
+       notice('Admin preview only — '+(questions.length)+' questions loaded. This test/content is not fully published and active, so Start is disabled. Review the passage and questions here; do not activate until final testing.');
+       return;
+     }
      notice('IELTS Reading is available. Select Start to begin your 60-minute attempt.');
      const b=document.createElement('button');b.textContent='Start 60-minute Reading Test';b.style='margin-top:12px;padding:11px 18px;background:#4f46e5;color:white;border:0;border-radius:10px;font-weight:700';b.onclick=start;b.id='vkIELTSStart';$('vkIELTSNotice').appendChild(b);
-   }catch(e){notice('IELTS Reading is not published yet, or could not be loaded: '+(e.message||e),true);}
+   }catch(e){notice('IELTS Reading could not be loaded: '+(e.message||e),true);}
  }
  async function start(){
    const {data,error}=await sb.rpc('start_global_exam_attempt',{p_test_id:TEST_ID});if(error){notice('Could not start the test: '+error.message,true);return;}attemptId=data;answers={};index=0;seconds=3600;active=true;$('vkIELTSNotice').style.display='none';$('vkIELTSWorkspace').style.display='block';render();tick();timer=setInterval(tick,1000);
