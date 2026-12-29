@@ -3986,6 +3986,9 @@ Login
 .vk-ielts-inline-entry{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;margin:12px 0 4px;padding:12px 14px;border:1px solid rgba(255,255,255,.45);border-radius:12px;background:rgba(255,255,255,.96);color:#172554;cursor:pointer;box-shadow:0 5px 14px rgba(15,23,42,.12);position:relative;z-index:2}
 .vk-ielts-inline-entry span{display:grid;gap:3px}.vk-ielts-inline-entry small{font-size:9px;letter-spacing:.12em;font-weight:800;color:#6d28d9}.vk-ielts-inline-entry b{font-size:13px}.vk-ielts-inline-entry em{font-size:10px;font-style:normal;color:#475569}.vk-ielts-inline-entry>strong{white-space:nowrap;font-size:11px;color:#6d28d9}
 .vk-ielts-inline-entry:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(15,23,42,.18)}
+.vk-ielts-catalogue-entry{margin:14px 0 10px;background:linear-gradient(110deg,#fff,#f5f3ff);border:1px solid #ddd6fe;box-shadow:0 5px 16px rgba(79,70,229,.10)}
+.vk-ielts-catalogue-entry strong{color:#4f46e5}
+.vkg-ielts-catalogue-card{border-color:#c4b5fd;box-shadow:0 8px 22px rgba(79,70,229,.10)}
 </style>
   <section class="vkg-section" id="vkg-international-exams">
     <div class="vkg-section-head"><div><div class="vkg-section-kicker">GLOBAL MOCK TESTS</div><h2>International Exams</h2><p>One platform for learners and exam candidates worldwide.</p></div></div>
@@ -3994,9 +3997,6 @@ Login
         <div class="vkg-exam-top"><div class="vkg-exam-icon">🌐</div><span class="vkg-status">GLOBAL PRIORITY 1</span></div>
         <h3>English Proficiency Exams</h3><p>English language tests for study, work and migration.</p>
         <div class="vkg-exam-meta"><span>IELTS</span><span>PTE</span><span>TOEFL</span><span>Duolingo</span><span>OET</span><span>CELPIP</span><span>TOEIC</span><span>Cambridge English</span></div>
-        <button type="button" class="vk-ielts-inline-entry" onclick="event.stopPropagation();vkIELTS.open();">
-          <span><small>IELTS ACADEMIC</small><b>Reading Mock Test</b><em>Passage · 14 Questions · 60 Minutes</em></span><strong>Open →</strong>
-        </button>
         <div class="vkg-category-cta">Explore Exams <strong>→</strong></div>
       </article>
 <article class="vkg-exam-card vkg-cat-graduate" role="button" tabindex="0" aria-label="Explore Graduate Admission Exams" onclick="openGlobalCategory('graduate')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGlobalCategory('graduate');}">
@@ -6017,6 +6017,9 @@ function openGlobalCategory(categoryKey, addHistory = true){
   title.textContent = category.title;
   description.textContent = category.description;
   grid.innerHTML = category.exams.map(function(exam){
+    if(categoryKey === "english" && exam === "IELTS Academic"){
+      return '<article class="vkg-global-exam-item vkg-ielts-catalogue-card"><h3>'+exam+'</h3><p>Academic English test preparation for higher education and international study.</p><button type="button" class="vk-ielts-inline-entry vk-ielts-catalogue-entry" onclick="event.stopPropagation();window.vkIELTS.open();"><span><small>IELTS ACADEMIC · READING</small><b>Reading Mock Test</b><em>1 passage · 14 questions · 60 minutes</em></span><strong>Open test →</strong></button><span class="vkg-exam-state">Other IELTS sections will be added in phases</span></article>';
+    }
     return '<article class="vkg-global-exam-item"><h3>'+exam+'</h3><p>Exam catalogue entry. Practice format and test availability will be added after validation.</p><span class="vkg-exam-state">Mock tests: publishing in phases</span></article>';
   }).join("");
   // Persist the selected category in the URL so refresh, direct links and browser
