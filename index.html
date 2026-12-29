@@ -20255,10 +20255,6 @@ window.vkIpStartTest = async function(id) {
   background:#fff;
 }
 #vkUniversalExamBuilder textarea{resize:vertical;min-height:82px}
-#vkUniversalExamBuilder #vkReadText{min-height:360px;line-height:1.7}
-#vkUniversalExamBuilder #vkReadPrompt{min-height:105px}
-#vkUniversalExamBuilder #vkReadPayload{min-height:190px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
-#vkUniversalExamBuilder #vkReadExplanation{min-height:90px}
 #vkUniversalExamBuilder .vk-gem-two{
   display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
   gap:14px!important;margin:12px 0!important;
@@ -20402,7 +20398,7 @@ window.vkIpStartTest = async function(id) {
  async function start(){
    const {data,error}=await sb.rpc('start_global_exam_attempt',{p_test_id:TEST_ID});if(error){notice('Could not start the test: '+error.message,true);return;}attemptId=data;answers={};index=0;seconds=3600;active=true;$('vkIELTSNotice').style.display='none';$('vkIELTSWorkspace').style.display='block';render();tick();timer=setInterval(tick,1000);
  }
- function tick(){const m=Math.floor(seconds/60),s=seconds%60;$('vkIELTSTimer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(seconds<=0){clearInterval(timer);timer=null;submit();}else seconds--;}
+ function tick(){const m=Math.floor(seconds/60),s=seconds%60;$('vkIELTSTimer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(seconds<=0){clearInterval(timer);timer=null;submit(true);}else seconds--;}
  function optionsFor(q){const p=q.question_payload||{};let a=p.options||p.choices||p.answers||[];if(!Array.isArray(a)&&a&&typeof a==='object')a=Object.entries(a).map(([value,label])=>({value,label}));return Array.isArray(a)?a:[];}
  function render(){
    const q=questions[index];if(!q)return;$('vkIELTSProgress').textContent=`Question ${index+1} of ${questions.length}`;
@@ -20417,8 +20413,8 @@ window.vkIpStartTest = async function(id) {
  function renderNav(){$('vkIELTSNav').innerHTML=questions.map((q,i)=>`<button type="button" class="${answers[q.id]?'answered ':''}${i===index?'current':''}" onclick="window.vkIELTS.go(${i})">${i+1}</button>`).join('');}
  function move(d){index=Math.max(0,Math.min(questions.length-1,index+d));render();}
  function go(i){index=i;render();}
- async function submit(){
-   if(!attemptId||!active)return;if(!confirm('Submit your IELTS Reading answers now?'))return;
+ async function submit(autoSubmit=false){
+   if(!attemptId||!active)return;if(!autoSubmit&&!confirm('Submit your IELTS Reading answers now?'))return;
    if(timer){clearInterval(timer);timer=null;}
    $('vkIELTSSubmit').disabled=true;
    const {data,error}=await sb.rpc('submit_global_exam_attempt',{p_attempt_id:attemptId,p_answers:answers});
