@@ -6025,7 +6025,7 @@ function openGlobalCategory(categoryKey, addHistory = true){
   description.textContent = category.description;
   grid.innerHTML = category.exams.map(function(exam){
     if(categoryKey === "english" && exam === "IELTS Academic"){
-      return '<article class="vkg-global-exam-item vkg-ielts-catalogue-card"><h3>'+exam+'</h3><p>Academic English test preparation for higher education and international study.</p><div class="vk-ielts-section-list"><button type="button" class="vk-ielts-inline-entry vk-ielts-catalogue-entry" onclick="event.stopPropagation();window.vkIELTS.open('reading');"><span><small>IELTS ACADEMIC · READING</small><b>Reading Mock Test</b><em>1 passage · 14 questions · 60 minutes</em></span><strong>Open test →</strong></button><button type="button" class="vk-ielts-inline-entry vk-ielts-catalogue-entry" onclick="event.stopPropagation();window.vkIELTS.open('listening');"><span><small>IELTS ACADEMIC · LISTENING</small><b>Listening Mock Test</b><em>4 sections · 40 questions · audio integration pending</em></span><strong>Preview →</strong></button><div class="vk-ielts-coming-entry"><span><small>IELTS ACADEMIC · WRITING</small><b>Writing Mock Test</b><em>Task 1 and Task 2 · 60 minutes</em></span><span class="vk-ielts-coming-label">Coming soon</span></div><div class="vk-ielts-coming-entry"><span><small>IELTS ACADEMIC · SPEAKING</small><b>Speaking Mock Test</b><em>Part 1, Part 2 and Part 3 · 11–14 minutes</em></span><span class="vk-ielts-coming-label">Coming soon</span></div></div></article>';
+      return '<article class="vkg-global-exam-item vkg-ielts-catalogue-card"><h3>'+exam+'</h3><p>Academic English test preparation for higher education and international study.</p><div class="vk-ielts-section-list"><button type="button" class="vk-ielts-inline-entry vk-ielts-catalogue-entry" onclick="event.stopPropagation();window.vkIELTS.open(&#39;reading&#39;);"><span><small>IELTS ACADEMIC · READING</small><b>Reading Mock Test</b><em>1 passage · 14 questions · 60 minutes</em></span><strong>Open test →</strong></button><button type="button" class="vk-ielts-inline-entry vk-ielts-catalogue-entry" onclick="event.stopPropagation();window.vkIELTS.open(&#39;listening&#39;);"><span><small>IELTS ACADEMIC · LISTENING</small><b>Listening Mock Test</b><em>4 sections · 40 questions · audio integration pending</em></span><strong>Preview →</strong></button><div class="vk-ielts-coming-entry"><span><small>IELTS ACADEMIC · WRITING</small><b>Writing Mock Test</b><em>Task 1 and Task 2 · 60 minutes</em></span><span class="vk-ielts-coming-label">Coming soon</span></div><div class="vk-ielts-coming-entry"><span><small>IELTS ACADEMIC · SPEAKING</small><b>Speaking Mock Test</b><em>Part 1, Part 2 and Part 3 · 11–14 minutes</em></span><span class="vk-ielts-coming-label">Coming soon</span></div></div></article>';
     }
     return '<article class="vkg-global-exam-item"><h3>'+exam+'</h3><p>Exam catalogue entry. Practice format and test availability will be added after validation.</p><span class="vkg-exam-state">Mock tests: publishing in phases</span></article>';
   }).join("");
@@ -20030,8 +20030,6 @@ window.vkIpStartTest = async function(id) {
   window.addEventListener('pageshow',()=>setTimeout(loadSections,350));
 })();
 </script>
-</body> on EVERY public page.
-     Keep the Supabase URL and publishable/anon key identical to your existing site setup. -->
 <script>
 (() => {
   const SUPABASE_URL = 'https://uhxudsqndyxekybwtzar.supabase.co';
