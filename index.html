@@ -3981,6 +3981,19 @@ Login
     </div>
   </section>
 
+
+  <section class="vkg-section" id="vk-ielts-reading-pilot" style="padding-top:0">
+    <div style="max-width:1180px;margin:0 auto;padding:22px;border:1px solid #dbeafe;border-radius:22px;background:linear-gradient(120deg,#eff6ff,#f5f3ff)">
+      <div style="display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div><div style="font-size:12px;font-weight:800;letter-spacing:.12em;color:#4f46e5">IELTS ACADEMIC · READING PILOT</div>
+          <h2 style="margin:7px 0;color:#172554">Practice Reading on VK Exams</h2>
+          <p style="margin:0;color:#475569">A dedicated passage-and-questions experience. The pilot will open after the test content is reviewed and published.</p>
+        </div>
+        <button type="button" class="vkg-action vkg-action-primary" onclick="vkIELTS.open()">Open IELTS Reading <span>→</span></button>
+      </div>
+    </div>
+  </section>
+
   <section class="vkg-section" id="vkg-international-exams">
     <div class="vkg-section-head"><div><div class="vkg-section-kicker">GLOBAL MOCK TESTS</div><h2>International Exams</h2><p>One platform for learners and exam candidates worldwide.</p></div></div>
     <div class="vkg-exam-grid">
@@ -20317,6 +20330,89 @@ window.vkIpStartTest = async function(id) {
  #vkAdminMockBuilder #vkUniversalExamBuilder .vk-gem-actions .vk-admin-btn{flex:1 1 auto;}
 }
 </style>
+
+
+<div id="vkIELTSPlayer" style="display:none;position:fixed;inset:0;z-index:100050;background:#f8fafc;overflow:auto">
+  <header style="position:sticky;top:0;z-index:3;background:#111827;color:white;padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+    <div><b>VK EXAMS · IELTS ACADEMIC READING</b><div id="vkIELTSSubhead" style="font-size:12px;color:#cbd5e1">Practice test</div></div>
+    <div style="display:flex;align-items:center;gap:14px"><strong id="vkIELTSTimer">60:00</strong><button type="button" onclick="vkIELTS.close()" style="border:1px solid #64748b;border-radius:9px;padding:8px 12px;background:#1f2937;color:white">Close</button></div>
+  </header>
+  <div id="vkIELTSNotice" style="max-width:1100px;margin:24px auto;padding:18px;border-radius:14px;background:#fff;border:1px solid #e2e8f0;color:#334155">Checking IELTS Reading availability…</div>
+  <main id="vkIELTSWorkspace" style="display:none;max-width:1400px;margin:18px auto;padding:0 16px 32px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px"><div><b id="vkIELTSProgress">Question 1</b><span style="color:#64748b"> · IELTS Academic Reading</span></div><button id="vkIELTSSubmit" type="button" onclick="vkIELTS.submit()" style="background:#dc2626;color:white;border:0;border-radius:10px;padding:10px 16px;font-weight:700">Submit test</button></div>
+    <div style="display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:16px">
+      <section style="background:white;border:1px solid #e2e8f0;border-radius:16px;padding:22px;max-height:calc(100vh - 170px);overflow:auto"><h2 id="vkIELTSPassageTitle" style="margin-top:0"></h2><div id="vkIELTSPassage" style="white-space:pre-wrap;line-height:1.8;color:#334155"></div></section>
+      <section style="background:white;border:1px solid #e2e8f0;border-radius:16px;padding:22px;max-height:calc(100vh - 170px);overflow:auto"><div id="vkIELTSQuestion"></div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:20px"><button type="button" onclick="vkIELTS.move(-1)" style="padding:10px 16px;border:1px solid #cbd5e1;border-radius:9px;background:white">← Previous</button><button type="button" onclick="vkIELTS.move(1)" style="padding:10px 16px;border:0;border-radius:9px;background:#4f46e5;color:white">Next →</button></div><div id="vkIELTSNav" style="display:flex;flex-wrap:wrap;gap:7px;margin-top:18px"></div></section>
+    </div>
+  </main>
+</div>
+<style>
+@media(max-width:800px){#vkIELTSWorkspace>div:last-child{grid-template-columns:1fr!important}#vkIELTSWorkspace section{max-height:none!important}}
+#vkIELTSNav button{width:36px;height:36px;border:1px solid #cbd5e1;border-radius:8px;background:white;color:#334155}
+#vkIELTSNav button.answered{background:#dcfce7;border-color:#16a34a}
+#vkIELTSNav button.current{outline:2px solid #4f46e5}
+.vk-ielts-option{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid #e2e8f0;border-radius:10px;margin:8px 0;cursor:pointer}
+.vk-ielts-option:hover{background:#f8fafc}
+</style>
+<script>
+(function(){
+ const TEST_ID='c2f7163b-ea0e-4e1f-a3b2-beacd5963294';
+ const SECTION_ID='76f140c5-ef57-4ff4-954f-31de091f1bc2';
+ const $=id=>document.getElementById(id);
+ let sb=null, questions=[], stimulus=null, answers={}, index=0, attemptId=null, timer=null, seconds=3600, active=false;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function client(){return window.supabaseClient||(typeof supabaseClient!=='undefined'?supabaseClient:null);}
+ function notice(msg,error=false){$('vkIELTSNotice').style.background=error?'#fef2f2':'#fff';$('vkIELTSNotice').style.color=error?'#991b1b':'#334155';$('vkIELTSNotice').textContent=msg;}
+ function show(){ $('vkIELTSPlayer').style.display='block';document.body.style.overflow='hidden';}
+ function close(){if(timer){clearInterval(timer);timer=null;} $('vkIELTSPlayer').style.display='none';document.body.style.overflow='';}
+ async function open(){
+   show(); $('vkIELTSWorkspace').style.display='none';notice('Checking your login and IELTS Reading availability…');
+   sb=client();if(!sb){notice('VK Exams connection is still loading. Please refresh and try again.',true);return;}
+   const {data:u,error:ue}=await sb.auth.getUser();if(ue||!u?.user){close();if(typeof openLogin==='function')openLogin();else alert('Please log in to attempt this mock test.');return;}
+   try{
+     const {data:t,error:te}=await sb.from('tests').select('id,title,is_active,is_free').eq('id',TEST_ID).single();if(te)throw te;
+     const {data:ss,error:se}=await sb.from('global_exam_stimuli').select('id,title,instructions,content').eq('test_section_id',SECTION_ID).eq('status','published').eq('is_active',true).order('display_order').limit(1).single();if(se)throw se;
+     const {data:qq,error:qe}=await sb.from('global_exam_questions').select('id,question_number,question_type,prompt,question_payload,marks,display_order,stimulus_id').eq('test_section_id',SECTION_ID).eq('stimulus_id',ss.id).eq('status','published').eq('is_active',true).order('display_order');if(qe)throw qe;
+     if(!qq?.length)throw new Error('No published questions are available yet.');
+     stimulus=ss;questions=qq;
+     $('vkIELTSPassageTitle').textContent=ss.title||'Reading Passage';
+     const c=ss.content||{};$('vkIELTSPassage').textContent=c.passage_text||c.text||c.content||JSON.stringify(c,null,2);
+     $('vkIELTSSubhead').textContent=ss.title||'Reading practice';
+     if(!t.is_active){notice('IELTS Reading content is ready for review, but this test is not active yet. The test will open after the Admin completes review and activation.');return;}
+     notice('IELTS Reading is available. Select Start to begin your 60-minute attempt.');
+     const b=document.createElement('button');b.textContent='Start 60-minute Reading Test';b.style='margin-top:12px;padding:11px 18px;background:#4f46e5;color:white;border:0;border-radius:10px;font-weight:700';b.onclick=start;b.id='vkIELTSStart';$('vkIELTSNotice').appendChild(b);
+   }catch(e){notice('IELTS Reading is not published yet, or could not be loaded: '+(e.message||e),true);}
+ }
+ async function start(){
+   const {data,error}=await sb.rpc('start_global_exam_attempt',{p_test_id:TEST_ID});if(error){notice('Could not start the test: '+error.message,true);return;}attemptId=data;answers={};index=0;seconds=3600;active=true;$('vkIELTSNotice').style.display='none';$('vkIELTSWorkspace').style.display='block';render();tick();timer=setInterval(tick,1000);
+ }
+ function tick(){const m=Math.floor(seconds/60),s=seconds%60;$('vkIELTSTimer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');if(seconds<=0){clearInterval(timer);timer=null;submit();}else seconds--;}
+ function optionsFor(q){const p=q.question_payload||{};let a=p.options||p.choices||p.answers||[];if(!Array.isArray(a)&&a&&typeof a==='object')a=Object.entries(a).map(([value,label])=>({value,label}));return Array.isArray(a)?a:[];}
+ function render(){
+   const q=questions[index];if(!q)return;$('vkIELTSProgress').textContent=`Question ${index+1} of ${questions.length}`;
+   const opts=optionsFor(q);let control='';
+   if(opts.length){control=opts.map((o,i)=>{const val=typeof o==='string'?o:(o.value??o.id??o.label??String(i+1));const label=typeof o==='string'?o:(o.label??o.text??o.value??o.id??'Option');return `<label class="vk-ielts-option"><input type="radio" name="vkIELTSAnswer" value="${esc(val)}" ${answers[q.id]===String(val)?'checked':''}><span>${esc(label)}</span></label>`}).join('');}
+   else {control=`<label style="display:block;font-weight:700;margin:14px 0 6px">Your answer</label><textarea id="vkIELTSFreeAnswer" rows="3" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #cbd5e1;border-radius:10px">${esc(answers[q.id]||'')}</textarea>`;}
+   $('vkIELTSQuestion').innerHTML=`<div style="font-size:12px;font-weight:800;color:#4f46e5">QUESTION ${index+1} · ${esc(q.question_type)}</div><h3 style="line-height:1.5">${esc(q.prompt)}</h3>${control}`;
+   $('vkIELTSQuestion').querySelectorAll('input[name="vkIELTSAnswer"]').forEach(el=>el.addEventListener('change',()=>{answers[q.id]=el.value;renderNav();}));
+   const free=$('vkIELTSFreeAnswer');if(free)free.addEventListener('input',()=>{answers[q.id]=free.value;renderNav();});
+   renderNav();
+ }
+ function renderNav(){$('vkIELTSNav').innerHTML=questions.map((q,i)=>`<button type="button" class="${answers[q.id]?'answered ':''}${i===index?'current':''}" onclick="window.vkIELTS.go(${i})">${i+1}</button>`).join('');}
+ function move(d){index=Math.max(0,Math.min(questions.length-1,index+d));render();}
+ function go(i){index=i;render();}
+ async function submit(){
+   if(!attemptId||!active)return;if(!confirm('Submit your IELTS Reading answers now?'))return;
+   if(timer){clearInterval(timer);timer=null;}
+   $('vkIELTSSubmit').disabled=true;
+   const {data,error}=await sb.rpc('submit_global_exam_attempt',{p_attempt_id:attemptId,p_answers:answers});
+   if(error){$('vkIELTSSubmit').disabled=false;notice('Submission failed: '+error.message,true);return;}
+   active=false;$('vkIELTSWorkspace').style.display='none';$('vkIELTSNotice').style.display='block';
+   notice(`Test submitted successfully. Score: ${data.score} / ${data.total_marks} (${data.percentage}%). Correct: ${data.correct_answers}; Wrong: ${data.wrong_answers}; Unanswered: ${data.unanswered}.`);
+ }
+ window.vkIELTS={open,close,move,go,submit};
+})();
+</script>
 
 </body>
 </html>
